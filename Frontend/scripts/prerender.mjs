@@ -155,6 +155,15 @@ function setPageMetadata(html, { title, description, canonical, indexable, struc
   if (ogLocale) {
     page = replaceMeta(page, 'property', 'og:locale', ogLocale)
   }
+  if (lang === 'en') {
+    page = replaceMeta(page, 'property', 'og:site_name', 'Lejka')
+    page = replaceMeta(page, 'name', 'author', 'Ivan Nikitin')
+    if (!ogImageAlt) {
+      const enAlt = 'Lejka — houseplant watering schedule and reminders'
+      page = replaceMeta(page, 'property', 'og:image:alt', enAlt)
+      page = replaceMeta(page, 'name', 'twitter:image:alt', enAlt)
+    }
+  }
   page = page.replace(/\s*<link\s+rel="alternate"\s+hreflang="[^"]*"[^>]*>/gi, '')
   if (Array.isArray(alternates) && alternates.length) {
     const alternateTags = alternates

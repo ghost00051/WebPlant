@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   BrowserRouter as Router,
   Routes,
@@ -371,6 +371,12 @@ function AppContent () {
   const location = useLocation()
   const navigate = useNavigate()
   const privateRoute = isPrivateAppRoute(location.pathname)
+  const pathIsEnglish = location.pathname === '/en' || location.pathname.startsWith('/en/')
+  const [uiLang, setUiLang] = useState(pathIsEnglish ? 'en' : 'ru')
+
+  useEffect(() => {
+    setUiLang(pathIsEnglish ? 'en' : getUiLang())
+  }, [location.pathname, pathIsEnglish])
 
   useEffect(() => {
     if (!shouldAutoRedirectToEnglish(location.pathname)) return
@@ -392,7 +398,7 @@ function AppContent () {
 
       <ScrollManager />
       <a className='skipLink' href='#main-content'>
-        {getUiLang() === 'en' ? 'Skip to content' : 'Перейти к содержимому'}
+        {uiLang === 'en' ? 'Skip to content' : 'Перейти к содержимому'}
       </a>
       <SeoMetadata />
       <div id='main-content' className='appMain' tabIndex={-1}>
