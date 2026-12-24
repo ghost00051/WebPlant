@@ -1,4 +1,5 @@
 import { APP_TIME_ZONE } from './date.js'
+import { t } from '../i18n/ui.js'
 
 const MS_PER_DAY = 86_400_000
 const ISO_DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
@@ -130,7 +131,10 @@ export function splitNeedWateringPlants(
 
 export function missedWateringLabel(daysLate) {
   const days = Number(daysLate)
-  if (!Number.isInteger(days) || days < 1) return 'Пропущен полив'
-  if (days === 1) return 'Полив просрочен на 1 день'
-  return `Полив просрочен на ${days} ${plural(days, DAY_WORD_FORMS)}`
+  if (!Number.isInteger(days) || days < 1) return t('Пропущен полив', 'Watering missed')
+  if (days === 1) return t('Полив просрочен на 1 день', 'Watering is 1 day overdue')
+  return t(
+    `Полив просрочен на ${days} ${plural(days, DAY_WORD_FORMS)}`,
+    `Watering is ${days} ${days === 1 ? 'day' : 'days'} overdue`
+  )
 }

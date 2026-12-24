@@ -22,6 +22,7 @@ import ThemedIcon from '../ThemedIcon/ThemedIcon'
 import { loginWithPasskey } from '../../utils/passkey.js'
 import { API_URL } from '../../utils/api.js'
 import { trackEvent } from '../../utils/productEvents.js'
+import { getUiLang, t } from '../../i18n/ui.js'
 import {
   clearGuestChatHistory,
   countGuestChatAnswers,
@@ -40,12 +41,13 @@ import {
   readUtmShareToken
 } from '../../utils/gardenShare.js'
 import { detectTimeZone } from '../../utils/timeZone.js'
-import personalDataDocument from '../../../document/soglasieNaObrabotkuPD.pdf'
-import privacyPolicyDocument from '../../../document/PrivacyPolicy.pdf'
-import termsDocument from '../../../document/UserAgreementTemplate.pdf'
+import { LEGAL_DOCS } from '../../i18n/legalDocs.js'
 
 function formatAnswersCount (count) {
   const value = Math.abs(Number(count)) || 0
+  if (getUiLang() === 'en') {
+    return `${value} ${value === 1 ? 'answer' : 'answers'}`
+  }
   const mod100 = value % 100
   const mod10 = value % 10
   if (mod100 >= 11 && mod100 <= 14) return `${value} ответов`
@@ -65,9 +67,6 @@ async function getResponseMessage (response, fallback) {
 
 const PUSH_REATTACH_TIMEOUT_MS = 3000
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const NEUTRAL_REGISTRATION_CONFLICT =
-  'Не удалось создать аккаунт. Если этот email уже зарегистрирован, войдите в аккаунт или восстановите пароль.'
-
 
 function waitAtMost (promise, timeoutMs) {
   return Promise.race([
@@ -241,17 +240,28 @@ function Registration ({ initialMode = 'login' }) {
 
   const validateLoginForm = () => {
     if (!emailEntr.trim()) {
-      return { field: 'email', message: 'Введите email.', ref: loginEmailRef }
+      return {
+        field: 'email',
+        message: t('Введите email.', 'Enter your email.'),
+        ref: loginEmailRef
+      }
     }
     if (!EMAIL_PATTERN.test(emailEntr.trim())) {
       return {
         field: 'email',
-        message: 'Введите email в формате name@example.com.',
+        message: t(
+          'Введите email в формате name@example.com.',
+          'Enter an email in the format name@example.com.'
+        ),
         ref: loginEmailRef
       }
     }
     if (!passwordEntr) {
-      return { field: 'password', message: 'Введите пароль.', ref: loginPasswordRef }
+      return {
+        field: 'password',
+        message: t('Введите пароль.', 'Enter your password.'),
+        ref: loginPasswordRef
+      }
     }
     return null
   }
@@ -259,46 +269,73 @@ function Registration ({ initialMode = 'login' }) {
   const validateRegistrationForm = () => {
     const normalizedName = name.trim()
     if (!normalizedName) {
-      return { field: 'name', message: 'Введите имя.', ref: registerNameRef }
+      return {
+        field: 'name',
+        message: t('Введите имя.', 'Enter your name.'),
+        ref: registerNameRef
+      }
     }
     if (normalizedName.length > 20) {
       return {
         field: 'name',
-        message: 'Имя должно содержать не более 20 символов.',
+        message: t(
+          'Имя должно содержать не более 20 символов.',
+          'The name must be no more than 20 characters long.'
+        ),
         ref: registerNameRef
       }
     }
     if (!email.trim()) {
-      return { field: 'email', message: 'Введите email.', ref: registerEmailRef }
+      return {
+        field: 'email',
+        message: t('Введите email.', 'Enter your email.'),
+        ref: registerEmailRef
+      }
     }
     if (!EMAIL_PATTERN.test(email.trim())) {
       return {
         field: 'email',
-        message: 'Введите email в формате name@example.com.',
+        message: t(
+          'Введите email в формате name@example.com.',
+          'Enter an email in the format name@example.com.'
+        ),
         ref: registerEmailRef
       }
     }
     if (!password) {
-      return { field: 'password', message: 'Придумайте пароль.', ref: registerPasswordRef }
+      return {
+        field: 'password',
+        message: t('Придумайте пароль.', 'Create a password.'),
+        ref: registerPasswordRef
+      }
     }
     if (password.length < 8) {
       return {
         field: 'password',
-        message: 'Пароль должен содержать не менее 8 символов.',
+        message: t(
+          'Пароль должен содержать не менее 8 символов.',
+          'The password must be at least 8 characters long.'
+        ),
         ref: registerPasswordRef
       }
     }
     if (!privacyPolicyAccepted) {
       return {
         field: 'consent',
-        message: 'Отметьте согласие на обработку персональных данных.',
+        message: t(
+          'Отметьте согласие на обработку персональных данных.',
+          'Tick the consent to personal data processing.'
+        ),
         ref: privacyConsentRef
       }
     }
     if (!termsAccepted) {
       return {
         field: 'consent',
-        message: 'Примите пользовательское соглашение.',
+        message: t(
+          'Примите пользовательское соглашение.',
+          'Accept the user agreement.'
+        ),
         ref: termsConsentRef
       }
     }
@@ -343,13 +380,21 @@ function Registration ({ initialMode = 'login' }) {
       })
 
       if (response.status === 409) {
-        setFormError(NEUTRAL_REGISTRATION_CONFLICT)
+        setFormError(
+          t(
+            'Не удалось создать аккаунт. Если этот email уже зарегистрирован, войдите в аккаунт или восстановите пароль.',
+            'Could not create the account. If this email is already registered, log in or reset your password.'
+          )
+        )
         return
       }
 
       if (!response.ok) {
         throw new Error(
-          await getResponseMessage(response, 'Не удалось зарегистрироваться.')
+          await getResponseMessage(
+            response,
+            t('Не удалось зарегистрироваться.', 'Could not sign up.')
+          )
         )
       }
 
@@ -366,7 +411,11 @@ function Registration ({ initialMode = 'login' }) {
     } catch (error) {
       console.error('Ошибка регистрации:', error)
       setFormError(
-        error.message || 'Ошибка при регистрации. Попробуйте ещё раз.'
+        error.message ||
+          t(
+            'Ошибка при регистрации. Попробуйте ещё раз.',
+            'Sign-up failed. Please try again.'
+          )
       )
     } finally {
       setIsSubmitting(false)
@@ -403,7 +452,10 @@ function Registration ({ initialMode = 'login' }) {
 
       if (!response.ok) {
         throw new Error(
-          await getResponseMessage(response, 'Неверный email или пароль.')
+          await getResponseMessage(
+            response,
+            t('Неверный email или пароль.', 'Incorrect email or password.')
+          )
         )
       }
 
@@ -413,7 +465,13 @@ function Registration ({ initialMode = 'login' }) {
       navigate('/home', { replace: true })
     } catch (error) {
       console.error('Ошибка входа:', error)
-      setFormError(error.message || 'Ошибка при входе. Попробуйте ещё раз.')
+      setFormError(
+        error.message ||
+          t(
+            'Ошибка при входе. Попробуйте ещё раз.',
+            'Login failed. Please try again.'
+          )
+      )
     } finally {
       setIsSubmitting(false)
     }
@@ -432,9 +490,14 @@ function Registration ({ initialMode = 'login' }) {
     } catch (error) {
       console.error('Ошибка входа по ключу доступа:', error)
       setFormError(
-        `Не удалось войти с ключом доступа: ${
-          error.message || 'попробуйте ещё раз.'
-        }`
+        t(
+          `Не удалось войти с ключом доступа: ${
+            error.message || 'попробуйте ещё раз.'
+          }`,
+          `Could not log in with the passkey: ${
+            error.message || 'please try again.'
+          }`
+        )
       )
     } finally {
       setIsPasskeyLoginLoading(false)
@@ -454,10 +517,10 @@ function Registration ({ initialMode = 'login' }) {
   }
 
   const strengthLevels = [
-    { label: 'Очень слабый', color: '#8B3A3A' },
-    { label: 'Слабый', color: '#B5714B' },
-    { label: 'Средний', color: '#C9A227' },
-    { label: 'Надёжный', color: '#5A6E60' }
+    { label: t('Очень слабый', 'Very weak'), color: '#8B3A3A' },
+    { label: t('Слабый', 'Weak'), color: '#B5714B' },
+    { label: t('Средний', 'Medium'), color: '#C9A227' },
+    { label: t('Надёжный', 'Strong'), color: '#5A6E60' }
   ]
   const passwordStrength = getPasswordStrength(password)
   const currentLevel =
@@ -479,23 +542,40 @@ function Registration ({ initialMode = 'login' }) {
       }`}
     >
       <header className='authBrand'>
-        <Link to='/' className='authBrandLink' aria-label='Лейка — на главную страницу'>
+        <Link
+          to='/'
+          className='authBrandLink'
+          aria-label={t('Лейка — на главную страницу', 'Lejka — home page')}
+        >
           <ThemedIcon src={LogoBox} alt='' />
-          <span className='authBrandName'>Лейка</span>
+          <span className='authBrandName'>{t('Лейка', 'Lejka')}</span>
         </Link>
         <Link to='/' className='authHomeLink'>
-          На главную
+          {t('На главную', 'Home')}
         </Link>
       </header>
-      <section className='borderOther' aria-label='Вход и регистрация'>
+      <section
+        className='borderOther'
+        aria-label={t('Вход и регистрация', 'Log in and sign up')}
+      >
         <div className='borderInner'>
           <div className={`slider-panel ${isLogin ? 'right' : 'left'}`}>
             <ThemedIcon src={LogoBox} alt='' />
-            <h1>{isLogin ? 'С возвращением' : 'Создать аккаунт'}</h1>
+            <h1>
+              {isLogin
+                ? t('С возвращением', 'Welcome back')
+                : t('Создать аккаунт', 'Create an account')}
+            </h1>
             <p>
               {isLogin
-                ? 'Войдите, чтобы продолжить уход за растениями'
-                : 'Начните ухаживать за растениями вместе с «Лейкой»'}
+                ? t(
+                    'Войдите, чтобы продолжить уход за растениями',
+                    'Log in to keep caring for your plants'
+                  )
+                : t(
+                    'Начните ухаживать за растениями вместе с «Лейкой»',
+                    'Start caring for your plants with Lejka'
+                  )}
             </p>
           </div>
 
@@ -510,7 +590,7 @@ function Registration ({ initialMode = 'login' }) {
           >
             <section
               className='blocksOfEntrance'
-              aria-label='Вход в аккаунт'
+              aria-label={t('Вход в аккаунт', 'Log in to your account')}
               aria-hidden={!isLogin}
               inert={!isLogin}
               ref={loginPanelRef}
@@ -550,14 +630,14 @@ function Registration ({ initialMode = 'login' }) {
                 </label>
 
                 <div className='passwordEntrance'>
-                  <label htmlFor='login-password'>Пароль</label>
+                  <label htmlFor='login-password'>{t('Пароль', 'Password')}</label>
                   <div className='inputShell'>
                     <img src={lock} alt='' />
                     <input
                       id='login-password'
                       type={showLoginPassword ? 'text' : 'password'}
                       name='login-password'
-                      placeholder='Пароль'
+                      placeholder={t('Пароль', 'Password')}
                       autoComplete='current-password'
                       required
                       ref={loginPasswordRef}
@@ -582,7 +662,9 @@ function Registration ({ initialMode = 'login' }) {
                       type='button'
                       aria-controls='login-password'
                       aria-label={
-                        showLoginPassword ? 'Скрыть пароль' : 'Показать пароль'
+                        showLoginPassword
+                          ? t('Скрыть пароль', 'Hide password')
+                          : t('Показать пароль', 'Show password')
                       }
                       aria-pressed={showLoginPassword}
                       onClick={() => setShowLoginPassword(value => !value)}
@@ -599,14 +681,14 @@ function Registration ({ initialMode = 'login' }) {
                       checked={rememberMe}
                       onChange={event => setRememberMe(event.target.checked)}
                     />
-                    <span>Запомнить меня</span>
+                    <span>{t('Запомнить меня', 'Remember me')}</span>
                   </label>
                   <button
                     className='resetPassword'
                     type='button'
                     onClick={() => navigate('/reset-password')}
                   >
-                    Забыли пароль?
+                    {t('Забыли пароль?', 'Forgot your password?')}
                   </button>
                 </div>
                 {formError && (
@@ -620,12 +702,14 @@ function Registration ({ initialMode = 'login' }) {
                   type='submit'
                   disabled={isSubmitting || isPasskeyLoginLoading}
                 >
-                  {isSubmitting ? 'Выполняется вход...' : 'Войти'}
+                  {isSubmitting
+                    ? t('Выполняется вход...', 'Logging in...')
+                    : t('Войти', 'Log in')}
                 </button>
 
                 <div className='orEntrance' aria-hidden='true'>
                   <span />
-                  <p>или</p>
+                  <p>{t('или', 'or')}</p>
                   <span />
                 </div>
 
@@ -638,41 +722,41 @@ function Registration ({ initialMode = 'login' }) {
                   <img src={fingerprint} alt='' />
                   <span>
                     {isPasskeyLoginLoading
-                      ? 'Подтвердите вход...'
-                      : 'Войти с ключом доступа'}
+                      ? t('Подтвердите вход...', 'Confirm your login...')
+                      : t('Войти с ключом доступа', 'Log in with a passkey')}
                   </span>
                 </button>
               </form>
 
               <div className='formSwitch'>
-                <span>Нет аккаунта?</span>
+                <span>{t('Нет аккаунта?', "Don't have an account?")}</span>
                 <button
                   className='switch-btn'
                   type='button'
                   onClick={handleSwitch}
                 >
-                  Создать аккаунт
+                  {t('Создать аккаунт', 'Create an account')}
                 </button>
               </div>
             </section>
 
             <section
               className='blocksRegistration'
-              aria-label='Создание аккаунта'
+              aria-label={t('Создание аккаунта', 'Creating an account')}
               aria-hidden={isLogin}
               inert={isLogin}
               ref={registrationPanelRef}
             >
               <form onSubmit={handleRegister} noValidate>
                 <label className='goodOfRegistrationName' htmlFor='registration-name'>
-                  <span>Имя</span>
+                  <span>{t('Имя', 'Name')}</span>
                   <div className='inputShell'>
                     <img src={user} alt='' />
                     <input
                       id='registration-name'
                       type='text'
                       name='name'
-                      placeholder='Как вас зовут'
+                      placeholder={t('Как вас зовут', 'Your name')}
                       autoComplete='name'
                       maxLength={20}
                       required
@@ -730,14 +814,14 @@ function Registration ({ initialMode = 'login' }) {
                 </label>
 
                 <div className='goodOfRegistrationPassword'>
-                  <label htmlFor='registration-password'>Пароль</label>
+                  <label htmlFor='registration-password'>{t('Пароль', 'Password')}</label>
                   <div className='inputShell'>
                     <img src={lock} alt='' />
                     <input
                       id='registration-password'
                       type={showRegistrationPassword ? 'text' : 'password'}
                       name='registration-password'
-                      placeholder='Не менее 8 символов'
+                      placeholder={t('Не менее 8 символов', 'At least 8 characters')}
                       autoComplete='new-password'
                       minLength={8}
                       required
@@ -764,8 +848,8 @@ function Registration ({ initialMode = 'login' }) {
                       aria-controls='registration-password'
                       aria-label={
                         showRegistrationPassword
-                          ? 'Скрыть пароль'
-                          : 'Показать пароль'
+                          ? t('Скрыть пароль', 'Hide password')
+                          : t('Показать пароль', 'Show password')
                       }
                       aria-pressed={showRegistrationPassword}
                       onClick={() =>
@@ -788,11 +872,13 @@ function Registration ({ initialMode = 'login' }) {
                   <div
                     className='passwordStrength'
                     role='meter'
-                    aria-label='Надёжность пароля'
+                    aria-label={t('Надёжность пароля', 'Password strength')}
                     aria-valuemin={0}
                     aria-valuemax={3}
                     aria-valuenow={Math.max(0, passwordStrength)}
-                    aria-valuetext={currentLevel?.label || 'Не указана'}
+                    aria-valuetext={
+                      currentLevel?.label || t('Не указана', 'Not specified')
+                    }
                   >
                     {strengthLevels.map((level, index) => (
                       <span
@@ -803,10 +889,15 @@ function Registration ({ initialMode = 'login' }) {
                   </div>
                   <div className='passwordStrengthText' aria-live='polite'>
                     <span className='strength-label'>
-                      {currentLevel ? currentLevel.label : 'Надёжность пароля'}
+                      {currentLevel
+                        ? currentLevel.label
+                        : t('Надёжность пароля', 'Password strength')}
                     </span>
                     <span className='strength-hint'>
-                      8+ символов, буквы и цифры
+                      {t(
+                        '8+ символов, буквы и цифры',
+                        '8+ characters, letters and numbers'
+                      )}
                     </span>
                   </div>
                 </div>
@@ -833,13 +924,16 @@ function Registration ({ initialMode = 'login' }) {
                       }}
                     />
                     <span>
-                      Даю отдельное согласие на обработку{' '}
+                      {t(
+                        'Даю отдельное согласие на обработку',
+                        'I give separate consent to the processing of'
+                      )}{' '}
                       <a
-                        href={personalDataDocument}
+                        href={LEGAL_DOCS.consent[getUiLang()]}
                         target='_blank'
                         rel='noreferrer'
                       >
-                        персональных данных
+                        {t('персональных данных', 'personal data')}
                       </a>
                     </span>
                   </label>
@@ -865,20 +959,26 @@ function Registration ({ initialMode = 'login' }) {
                       }}
                     />
                     <span>
-                      Принимаю{' '}
-                      <a href={termsDocument} target='_blank' rel='noreferrer'>
-                        пользовательское соглашение
+                      {t('Принимаю', 'I accept the')}{' '}
+                      <a href={LEGAL_DOCS.terms[getUiLang()]} target='_blank' rel='noreferrer'>
+                        {t('пользовательское соглашение', 'user agreement')}
                       </a>
                     </span>
                   </label>
                   <p className='consentPolicyNotice'>
-                    До регистрации ознакомьтесь с{' '}
+                    {t(
+                      'До регистрации ознакомьтесь с',
+                      'Before signing up, please read the'
+                    )}{' '}
                     <a
-                      href={privacyPolicyDocument}
+                      href={LEGAL_DOCS.privacy[getUiLang()]}
                       target='_blank'
                       rel='noreferrer'
                     >
-                      Политикой обработки персональных данных
+                      {t(
+                        'Политикой обработки персональных данных',
+                        'Personal Data Processing Policy'
+                      )}
                     </a>
                     .
                   </p>
@@ -886,11 +986,17 @@ function Registration ({ initialMode = 'login' }) {
                     <div className='marketingConsentHead'>
                       <img src={sparkles} alt='' />
                       <div>
-                        <strong>Итоги недели и советы по уходу</strong>
+                        <strong>
+                          {t(
+                            'Итоги недели и советы по уходу',
+                            'Weekly summary and care tips'
+                          )}
+                        </strong>
                         <p className='marketingConsentBenefit'>
-                          Раз в неделю пришлём, что полито и что пропущено, и
-                          один совет по вашим растениям. Без спама — отписка в
-                          один клик.
+                          {t(
+                            'Раз в неделю пришлём, что полито и что пропущено, и один совет по вашим растениям. Без спама — отписка в один клик.',
+                            'Once a week, we will send you what was watered and what was missed, plus one tip for your plants. No spam — unsubscribe in one click.'
+                          )}
                         </p>
                       </div>
                     </div>
@@ -902,17 +1008,24 @@ function Registration ({ initialMode = 'login' }) {
                           setMarketingConsent(event.target.checked)
                         }
                       />
-                      <span>Да, присылайте итоги недели и советы</span>
+                      <span>
+                        {t(
+                          'Да, присылайте итоги недели и советы',
+                          'Yes, send me the weekly summary and tips'
+                        )}
+                      </span>
                     </label>
                     <p className='consentPolicyNotice'>
-                      Необязательно: зарегистрироваться можно и без этого
-                      согласия. Отписаться можно в любом письме — подробнее в{' '}
+                      {t(
+                        'Необязательно: зарегистрироваться можно и без этого согласия. Отписаться можно в любом письме — подробнее в',
+                        'Optional: you can sign up without this consent. You can unsubscribe from any email — see the'
+                      )}{' '}
                       <a
-                        href={privacyPolicyDocument}
+                        href={LEGAL_DOCS.privacy[getUiLang()]}
                         target='_blank'
                         rel='noreferrer'
                       >
-                        Политике
+                        {t('Политике', 'Policy')}
                       </a>
                       .
                     </p>
@@ -929,7 +1042,9 @@ function Registration ({ initialMode = 'login' }) {
                   type='submit'
                   disabled={isSubmitting || isPasskeyLoginLoading}
                 >
-                  {isSubmitting ? 'Создаём аккаунт...' : 'Зарегистрироваться'}
+                  {isSubmitting
+                    ? t('Создаём аккаунт...', 'Creating your account...')
+                    : t('Зарегистрироваться', 'Sign up')}
                 </button>
               </form>
 
@@ -937,11 +1052,17 @@ function Registration ({ initialMode = 'login' }) {
                 <div className='registrationCarryNotice'>
                   <img src={sparkles} alt='' />
                   <div>
-                    <strong>Ваши вопросы и диагноз сохранятся</strong>
+                    <strong>
+                      {t(
+                        'Ваши вопросы и диагноз сохранятся',
+                        'Your questions and diagnosis will be saved'
+                      )}
+                    </strong>
                     <p>
-                      {formatAnswersCount(guestChatAnswers)} из гостевого чата
-                      остаются на этом устройстве. После входа перенесём их в
-                      аккаунт, если сервер подтвердит перенос.
+                      {t(
+                        `${formatAnswersCount(guestChatAnswers)} из гостевого чата остаются на этом устройстве. После входа перенесём их в аккаунт, если сервер подтвердит перенос.`,
+                        `${formatAnswersCount(guestChatAnswers)} from the guest chat will stay on this device. After you log in, we will move them to your account if the server confirms the transfer.`
+                      )}
                     </p>
                   </div>
                 </div>
@@ -949,17 +1070,22 @@ function Registration ({ initialMode = 'login' }) {
 
               <div className='securityTransfer'>
                 <img src={shieldcheck} alt='' />
-                <span>Данные передаются по защищённому каналу</span>
+                <span>
+                  {t(
+                    'Данные передаются по защищённому каналу',
+                    'Your data is sent over a secure channel'
+                  )}
+                </span>
               </div>
 
               <div className='formSwitch'>
-                <span>Уже есть аккаунт?</span>
+                <span>{t('Уже есть аккаунт?', 'Already have an account?')}</span>
                 <button
                   className='switch-btn'
                   type='button'
                   onClick={handleSwitch}
                 >
-                  Войти
+                  {t('Войти', 'Log in')}
                 </button>
               </div>
             </section>

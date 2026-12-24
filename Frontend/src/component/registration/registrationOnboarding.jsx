@@ -1,9 +1,19 @@
 import { useEffect, useRef } from 'react'
 import { PLANT_COUNT_PRESETS } from '../../utils/registrationOnboarding.js'
+import { getUiLang, t } from '../../i18n/ui.js'
 import './registrationOnboarding.css'
+
+const PRESET_EN = {
+    'one-three': { label: '1–3', description: 'A couple of favorite plants' },
+    'four-ten': { label: '4–10', description: 'A small collection' },
+    many: { label: 'Many', description: 'More than 10 — a whole garden' }
+}
 
 function answersLabel(count) {
     const value = Math.abs(Number(count)) || 0
+    if (getUiLang() === 'en') {
+        return `${value} ${value === 1 ? 'answer' : 'answers'}`
+    }
     const mod100 = value % 100
     const mod10 = value % 10
     if (mod100 >= 11 && mod100 <= 14) return `${value} ответов`
@@ -14,6 +24,9 @@ function answersLabel(count) {
 
 function plantsLabel(count) {
     const value = Math.abs(Number(count)) || 0
+    if (getUiLang() === 'en') {
+        return `${value} ${value === 1 ? 'plant' : 'plants'}`
+    }
     const mod100 = value % 100
     const mod10 = value % 10
     if (mod100 >= 11 && mod100 <= 14) return `${value} растений`
@@ -32,6 +45,7 @@ function RegistrationOnboarding({
     const carried = Number(carriedChatAnswers) > 0 ? Number(carriedChatAnswers) : 0
     const wanted = Number(wantedPlantsCount) > 0 ? Number(wantedPlantsCount) : 0
     const chatLinked = guestChatLinked === true
+    const isEnglish = getUiLang() === 'en'
 
     useEffect(() => {
         const dialog = dialogRef.current
@@ -88,11 +102,17 @@ function RegistrationOnboarding({
                 ref={dialogRef}
                 onKeyDown={handleKeyDown}
             >
-                <p className='registrationOnboardingEyebrow'>Аккаунт создан</p>
-                <h2 id='registrationOnboardingTitle'>Сколько у вас растений?</h2>
+                <p className='registrationOnboardingEyebrow'>
+                    {t('Аккаунт создан', 'Account created')}
+                </p>
+                <h2 id='registrationOnboardingTitle'>
+                    {t('Сколько у вас растений?', 'How many plants do you have?')}
+                </h2>
                 <p id='registrationOnboardingDescription'>
-                    Подскажем, с чего начать: интервал полива, напоминания и первые
-                    шаги в «Лейке» — под размер вашего сада.
+                    {t(
+                        'Подскажем, с чего начать: интервал полива, напоминания и первые шаги в «Лейке» — под размер вашего сада.',
+                        'We will suggest where to start: watering intervals, reminders and first steps in Lejka — tailored to the size of your garden.'
+                    )}
                 </p>
 
                 {carried > 0 && (
@@ -102,16 +122,30 @@ function RegistrationOnboarding({
                             {chatLinked
                                 ? (
                                     <>
-                                        <strong>Ваши вопросы и диагноз уже в аккаунте.</strong>{' '}
-                                        Перенесли {answersLabel(carried)} из демо-чата Алисы.
+                                        <strong>
+                                            {t(
+                                                'Ваши вопросы и диагноз уже в аккаунте.',
+                                                'Your questions and diagnosis are already in your account.'
+                                            )}
+                                        </strong>{' '}
+                                        {t(
+                                            `Перенесли ${answersLabel(carried)} из демо-чата Алисы.`,
+                                            `We moved ${answersLabel(carried)} from Alice's demo chat.`
+                                        )}
                                     </>
                                     )
                                 : (
                                     <>
-                                        <strong>Вопросы и диагноз сохранены на этом устройстве.</strong>{' '}
-                                        {answersLabel(carried)} из демо-чата Алисы остаются в
-                                        памяти браузера — перенесём их в аккаунт, когда сервер
-                                        подтвердит перенос.
+                                        <strong>
+                                            {t(
+                                                'Вопросы и диагноз сохранены на этом устройстве.',
+                                                'Your questions and diagnosis are saved on this device.'
+                                            )}
+                                        </strong>{' '}
+                                        {t(
+                                            `${answersLabel(carried)} из демо-чата Алисы остаются в памяти браузера — перенесём их в аккаунт, когда сервер подтвердит перенос.`,
+                                            `${answersLabel(carried)} from Alice's demo chat ${carried === 1 ? 'stays' : 'stay'} in your browser's memory — we will move ${carried === 1 ? 'it' : 'them'} to your account when the server confirms the transfer.`
+                                        )}
                                     </>
                                     )}
                         </span>
@@ -122,9 +156,16 @@ function RegistrationOnboarding({
                     <p className='registrationOnboardingGarden' role='status'>
                         <span aria-hidden='true'>✦</span>
                         <span>
-                            <strong>Растения из общего сада ждут.</strong> Перенесём{' '}
-                            {plantsLabel(wanted)} — нажмите «Добавить», и мы откроем
-                            добавление с уже отмеченными растениями.
+                            <strong>
+                                {t(
+                                    'Растения из общего сада ждут.',
+                                    'Plants from the shared garden are waiting.'
+                                )}
+                            </strong>{' '}
+                            {t(
+                                `Перенесём ${plantsLabel(wanted)} — нажмите «Добавить», и мы откроем добавление с уже отмеченными растениями.`,
+                                `We will move ${plantsLabel(wanted)} — tap “Add” and we will open the add form with ${wanted === 1 ? 'the plant' : 'the plants'} already selected.`
+                            )}
                         </span>
                     </p>
                 )}
@@ -132,23 +173,28 @@ function RegistrationOnboarding({
                 <div
                     className='registrationOnboardingPresets'
                     role='group'
-                    aria-label='Количество растений'
+                    aria-label={t('Количество растений', 'Number of plants')}
                 >
-                    {PLANT_COUNT_PRESETS.map(preset => (
-                        <button
-                            type='button'
-                            key={preset.id}
-                            className='registrationOnboardingPreset'
-                            onClick={() => onFinish({ preset: preset.id })}
-                        >
-                            <span className='registrationOnboardingPresetLabel'>
-                                {preset.label}
-                            </span>
-                            <span className='registrationOnboardingPresetHint'>
-                                {preset.description}
-                            </span>
-                        </button>
-                    ))}
+                    {PLANT_COUNT_PRESETS.map(preset => {
+                        const localizedPreset = isEnglish
+                            ? PRESET_EN[preset.id] || preset
+                            : preset
+                        return (
+                            <button
+                                type='button'
+                                key={preset.id}
+                                className='registrationOnboardingPreset'
+                                onClick={() => onFinish({ preset: preset.id })}
+                            >
+                                <span className='registrationOnboardingPresetLabel'>
+                                    {localizedPreset.label}
+                                </span>
+                                <span className='registrationOnboardingPresetHint'>
+                                    {localizedPreset.description}
+                                </span>
+                            </button>
+                        )
+                    })}
                 </div>
 
                 <div className='registrationOnboardingActions'>
@@ -158,7 +204,10 @@ function RegistrationOnboarding({
                             className='registrationOnboardingChat'
                             onClick={() => onFinish({ transferWanted: true })}
                         >
-                            Добавить {plantsLabel(wanted)} из общего сада
+                            {t(
+                                `Добавить ${plantsLabel(wanted)} из общего сада`,
+                                `Add ${plantsLabel(wanted)} from the shared garden`
+                            )}
                         </button>
                     )}
                     {carried > 0 && (
@@ -167,7 +216,7 @@ function RegistrationOnboarding({
                             className='registrationOnboardingChat'
                             onClick={() => onFinish({ openChat: true })}
                         >
-                            Открыть чат с Алисой
+                            {t('Открыть чат с Алисой', 'Open chat with Alice')}
                         </button>
                     )}
                     <button
@@ -175,7 +224,7 @@ function RegistrationOnboarding({
                         className='registrationOnboardingSkip'
                         onClick={() => onFinish({ skip: true })}
                     >
-                        Пропустить
+                        {t('Пропустить', 'Skip')}
                     </button>
                 </div>
             </section>

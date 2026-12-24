@@ -1,0 +1,477 @@
+[
+  {
+    "slug": "chlorophytum",
+    "name": "Spider plant",
+    "latin": "Chlorophytum comosum",
+    "intervalLabel": "every 3–7 days",
+    "intervalDays": "3–7",
+    "light": "Bright indirect light, partial shade",
+    "lightDetail": "It grows almost anywhere, but variegated cultivars turn solid green when they get too little light.",
+    "watering": "Water when the top layer of soil has dried out. In summer it may need water twice a week.",
+    "humidity": "It is not fussy about humidity, but responds to misting with juicier leaves.",
+    "updated": "2026-11-10",
+    "image": "/plants/chlorophytum.svg",
+    "imageAlt": "Spider plant with long striped leaves and plantlets on runners",
+    "soil": "An all-purpose potting mix with added sand and humus will do: it should hold moisture but not pack down into a dense clod. A 2–3 cm drainage layer is a must. Spider plant's thick, fleshy roots quickly fill the pot and start pushing the plant up out of the soil, so repot young plants every year and mature ones every 2 years, preferably in spring. Choose a wide, shallow pot: the root system grows outward. When repotting, gently spread out the tuberous swellings and do not bury the crown, or the lower leaves will start to rot at the base.",
+    "seasonal": "In winter, when kept cool, water less often but do not let the root ball dry out completely: the leaf tips will turn brown right away. Cut back feeding to once every 1–2 months, and keep the temperature at 15–20 °C. In summer, spider plant actively grows leaves and plantlets, so water more often, feed every two weeks, and shade it from the scorching midday sun. On a balcony the plant does great, but in bright light variegated cultivars need to be acclimated gradually, or pale spots will appear on the leaves and the stripes will fade.",
+    "pests": "The most common pests are spider mites, aphids, and scale insects. Aphids gather on young leaves and leave a sticky residue, mites give themselves away with fine webbing and pale specks, and scale looks like brown bumps at the base of the leaf stalks. A warm shower with soapy water and an insecticide treatment repeated after 7–10 days helps. Among diseases, root rot from overwatering is the most common: the rosette falls apart, the leaves turn yellow, and the roots become brown and soft. Trim off the damaged roots, dust the cuts with charcoal, and repot the plant in fresh soil.",
+    "note": "Spider plant is easy to propagate from the plantlets on its runners: separate a rosette with the beginnings of roots and plant it straight into a small pot. You do not have to cut the plantlets off — you can pin them down to the soil nearby, and they will root on their own while still attached to the flower stalk.",
+    "problems": [
+      {
+        "title": "Leaf tips are drying out",
+        "reason": "The air is too dry or watering is too infrequent.",
+        "action": "Water more often and move the plant away from the radiator."
+      },
+      {
+        "title": "The stripes are fading",
+        "reason": "Not enough light.",
+        "action": "Move it to a brighter spot out of direct sun."
+      },
+      {
+        "title": "Leaves turn pale and stretch out",
+        "reason": "Too little light combined with excess nitrogen feeding.",
+        "action": "Move the plant closer to the window and stop feeding for a month, leaving only watering."
+      },
+      {
+        "title": "The rosette falls apart, roots are brown",
+        "reason": "Overwatering and water standing in the saucer.",
+        "action": "Trim the damaged roots, repot the plant in fresh soil, and pour off the water from the saucer 20 minutes after watering."
+      },
+      {
+        "title": "Leaf tips are dry and brown",
+        "reason": "Dry air (especially in winter), hard water, or irregular watering.",
+        "action": "Let tap water stand, add humidity, and keep watering consistent. Trim the dry tips along the leaf shape — they will not grow back."
+      },
+      {
+        "title": "Leaves are pale and losing their stripes",
+        "reason": "Not enough light or soil that is too dense and holds moisture.",
+        "action": "Move it to a brighter window out of direct sun and check drainage. If the soil is dense and smells musty, repot it in a loose mix with perlite."
+      }
+    ],
+    "faq": [
+      {
+        "question": "How often should I water spider plant in summer?",
+        "answer": "In hot weather and bright light the soil dries quickly, so you will need to water about twice a week. In winter, once every 5–7 days is enough. Always check the top layer of soil with your finger before picking up the watering can."
+      },
+      {
+        "question": "Why are my spider plant's leaf tips turning brown?",
+        "answer": "The cause is usually dry air, infrequent watering, or hard water. Move the plant away from the radiator, water with stood water, and mist the leaves: new tips will grow in evenly, and the dried ones can be trimmed neatly along the leaf shape."
+      },
+      {
+        "question": "How do I propagate spider plant from plantlets?",
+        "answer": "Small rosettes with the beginnings of roots form on the runners. Separate a plantlet and plant it in a light mix, covering it with a bag for a week to keep in moisture. The cutting will start growing quickly, and a mature plant can be divided when you repot it."
+      },
+      {
+        "question": "How often should I water spider plant in winter?",
+        "answer": "In winter, one watering every 7–14 days is usually enough. Spider plant keeps growing in warm air, but shorter days and heating mean the soil dries at different rates in different pots. Go by whether the top 2–3 cm are dry and by how heavy the pot feels."
+      },
+      {
+        "question": "Why are my spider plant's leaf tips turning brown?",
+        "answer": "Most often it is dry air, hard water, and letting the soil dry out too much. Spider plant responds well to extra humidity and soft water. Cut off the dry tips and add misting or a tray of wet expanded clay to your routine, especially in winter."
+      },
+      {
+        "question": "How do I propagate spider plant from plantlets?",
+        "answer": "Separate a plantlet with small roots from the flower stalk and plant it in a light mix, or stand it in water for 1–2 weeks until roots form. Water the young plant more often than a mature one — whenever the top layer dries, without overwatering."
+      },
+      {
+        "question": "Can I water spider plant from the bottom?",
+        "answer": "You can do it occasionally, as long as you drain the excess after 20–30 minutes. Constant bottom watering leads to standing water and root rot. Top watering with good drainage is safer and also flushes salts from the soil."
+      },
+      {
+        "question": "Why is my spider plant wilting even though the soil is wet?",
+        "answer": "Wet soil and limp leaves are a sign that the roots cannot keep up: most often because of overwatering, compacted soil, or cold. Check drainage, let the soil dry out, and if it smells musty, repot the plant and remove the damaged roots."
+      }
+    ],
+    "wateringTable": {
+      "caption": "How often to water spider plant: a seasonal chart",
+      "columns": [
+        "Period",
+        "How often",
+        "What to check"
+      ],
+      "rows": [
+        [
+          "Spring–summer (March–August)",
+          "every 3–7 days",
+          "The top 2–3 cm of soil should be dry"
+        ],
+        [
+          "Autumn (September–November)",
+          "every 5–10 days",
+          "The plant is still growing actively, but dries out more slowly"
+        ],
+        [
+          "Winter (December–February)",
+          "every 7–14 days",
+          "At 18–20 °C; check the soil more often near a radiator"
+        ],
+        [
+          "Heat above 26 °C",
+          "every 2–4 days",
+          "Misting and a tray of wet expanded clay help"
+        ],
+        [
+          "Cool 15–17 °C",
+          "every 10–14 days",
+          "Do not overwater: in the cold, roots rot easily"
+        ]
+      ]
+    },
+    "metaTitle": "Spider Plant Watering Guide: How Often to Water — Lejka",
+    "metaDescription": "How often to water spider plant (every 3–7 days), plus a seasonal schedule, light, humidity, brown tips and propagation — a practical Chlorophytum care guide."
+  },
+  {
+    "slug": "dracaena",
+    "name": "Dracaena",
+    "latin": "Dracaena marginata",
+    "intervalLabel": "every 7–10 days",
+    "intervalDays": "7–10",
+    "light": "Bright indirect light",
+    "lightDetail": "It needs steady light without direct rays. It does well by an east or west window.",
+    "watering": "Water when the soil has dried out to half its depth. Standing water in the saucer is not acceptable.",
+    "humidity": "Humidity of 50–60 % is beneficial. Hard water leaves a white residue on the leaves, so it is best to let water stand or filter it.",
+    "updated": "2026-11-10",
+    "image": "/plants/dracaena.svg",
+    "imageAlt": "Dracaena with narrow leaves and a woody stem in an interior",
+    "soil": "It needs a loose, neutral potting mix: an all-purpose blend with sand or perlite and a little peat. Drainage is essential, and the pot should be stable and 2–3 cm wider than the root ball: the heavy stem easily tips over a lightweight pot. Repot every 2–3 years in spring; right after purchase it is best to leave the plant alone and give it 2 weeks to adjust. When repotting, do not bury the root crown: the stem will start to rot at the base. If the soil is compacted and water drains slowly, replace the mix completely rather than just topping it up with fresh soil.",
+    "seasonal": "In winter, water less often, letting the soil dry out almost completely, and move the plant away from radiators and cold drafts. The optimal temperature is 18–22 °C; at 12 °C or below, the roots stop taking up water and the leaves turn yellow. In summer, in indirect light, water when half the root ball has dried and feed once a month with a fertilizer for foliage plants. Dracaena likes fresh air but not drafts: air the room without leaving the plant in the path of a cold stream. In summer, a warm shower is helpful for washing dust off the narrow leaves.",
+    "pests": "Dracaena can be attacked by spider mites, scale insects, and thrips. Mites appear in dry air and leave fine webbing, thrips leave silvery streaks and small black dots on the leaves, and scale shows up as raised bumps on the stem. A warm shower, wiping the leaves with soapy water, and two insecticide treatments 7–10 days apart help. Standing water causes stem rot: the tissue turns soft and a bad smell appears. Cut the affected part of the stem back to healthy wood, dust the cut with charcoal, and you can re-root the top.",
+    "note": "Dracaena is sensitive to fluoride and salts in tap water: these are what cause dry brown tips. Stood, filtered, or rainwater noticeably improves the look of the leaves within a month.",
+    "problems": [
+      {
+        "title": "Brown dry tips",
+        "reason": "Dry air, hard water, or cold drafts.",
+        "action": "Let the water stand, raise humidity, and move the plant away from drafts."
+      },
+      {
+        "title": "Soft stem",
+        "reason": "Rot from overwatering.",
+        "action": "Water less; if the stem softens, cut off the healthy top and re-root it."
+      },
+      {
+        "title": "Silvery streaks on the leaves",
+        "reason": "Thrips, which are active in warm, dry air.",
+        "action": "Wash the leaves with warm soapy water and treat the plant with an insecticide twice, a week apart."
+      },
+      {
+        "title": "Lower leaves turning yellow en masse",
+        "reason": "Overwatering or water that is too cold.",
+        "action": "Let the soil dry, check drainage, and water only with room-temperature water after half the root ball has dried."
+      },
+      {
+        "title": "Brown spots in the middle of the leaf",
+        "reason": "Overwatering combined with cool conditions, or watering with cold water.",
+        "action": "Let the soil dry out deeper, pour off the water from the saucer, and move the plant away from drafts. Damaged leaves will not recover, but new ones should come in clean."
+      },
+      {
+        "title": "Stem soft at the base",
+        "reason": "Root and root crown rot from constant moisture and dense soil.",
+        "action": "Take the plant out, cut off the soft dark roots, dry the cuts, and repot in a loose mix with perlite. Water only after a few days."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Why are my dracaena's leaf tips drying out?",
+        "answer": "Most often the culprit is hard tap water with fluoride and salts, as well as dry air. Switch to stood or filtered water, raise humidity, and move the plant away from the radiator. The dry tips can be trimmed carefully along the leaf shape."
+      },
+      {
+        "question": "How often should I water dracaena in winter?",
+        "answer": "In winter, at around 18–20 °C, you need to water rarely — about every 2 weeks and only after the soil has dried halfway. Standing water in the saucer is not acceptable: it rots the stem and the plant loses its leaves."
+      },
+      {
+        "question": "Can I prune dracaena?",
+        "answer": "Yes, pruning rejuvenates the plant. Cut the stem at the height you want, treat the cut with charcoal, and new shoots will grow from the side buds. The cut-off top can be rooted in water or damp sand, and a stem cutting produces several rosettes."
+      },
+      {
+        "question": "How often should I water dracaena in winter?",
+        "answer": "In winter, the guide is every 14–21 days, but the soil decides, not the calendar. With radiators running, the top layer dries quickly while the middle of the root ball can stay wet: check with a stick at a depth of 5–7 cm. If the root ball is cool and damp, postpone watering."
+      },
+      {
+        "question": "Why are my dracaena's leaf tips drying out?",
+        "answer": "Most often it is dry air in winter, hard water, and irregular watering. The tips will not recover — trim them carefully along the leaf shape. From there, stood or filtered water, extra humidity, and a steady schedule without letting the soil dry out too much help."
+      },
+      {
+        "question": "Can I water dracaena from the bottom?",
+        "answer": "Top watering is better: it washes salts out of the soil and lets you see how the water drains. Bottom watering is acceptable as a one-off if you drain the remainder after 20–30 minutes. A permanent 'swamp' in the saucer leads to root rot and yellowing of the lower leaves."
+      },
+      {
+        "question": "How many times a week should I water dracaena in summer?",
+        "answer": "Usually one watering every 7–10 days is enough: in a week the soil dries to just the right depth. In hot weather and on a sunny windowsill, a second watering may be needed, but only after checking the soil, not 'by the days of the week'."
+      },
+      {
+        "question": "Is it normal for dracaena to drop its lower leaves?",
+        "answer": "Gradual yellowing and dropping of the very lowest leaves on a mature dracaena is a natural process: the stem becomes bare from the bottom. It is a concern if leaves across the whole crown turn yellow, feel soft, or brown spots appear — a sign of overwatering or cold."
+      }
+    ],
+    "wateringTable": {
+      "caption": "How often to water dracaena: a seasonal chart",
+      "columns": [
+        "Period",
+        "How often",
+        "What to check"
+      ],
+      "rows": [
+        [
+          "Spring–summer (March–August)",
+          "every 7–10 days",
+          "The top 3–4 cm of soil should be dry"
+        ],
+        [
+          "Autumn (September–November)",
+          "every 10–14 days",
+          "Once the heating comes on the soil dries faster, but the plant drinks less"
+        ],
+        [
+          "Winter (December–February)",
+          "every 14–21 days",
+          "At 18–20 °C; check the soil more often near a radiator"
+        ],
+        [
+          "Heat above 26 °C",
+          "every 5–7 days",
+          "Water in the morning, and pour off the water from the saucer after 20–30 minutes"
+        ],
+        [
+          "Cool 15–17 °C",
+          "every 3–4 weeks",
+          "Do not water with cold water and do not leave water in the saucer"
+        ]
+      ]
+    },
+    "metaTitle": "Dracaena Watering & Care Guide — Lejka",
+    "metaDescription": "How often to water dracaena (every 7–10 days), a winter schedule, brown leaf tips, light and humidity — a practical Dracaena marginata care guide."
+  },
+  {
+    "slug": "begonia",
+    "name": "Begonia",
+    "latin": "Begonia rex",
+    "intervalLabel": "every 3–5 days",
+    "intervalDays": "3–5",
+    "light": "Bright indirect light",
+    "lightDetail": "The light should be bright but indirect: in direct sun the leaves scorch and dry out at the edges.",
+    "watering": "Water often but little at a time, without getting water on the leaves. The soil should stay slightly moist at all times.",
+    "humidity": "It needs humidity of 60 % or higher, but you must not mist the leaves themselves — water leaves spots. Better to place a container of water nearby.",
+    "updated": "2026-10-15",
+    "image": "/plants/begonia.svg",
+    "imageAlt": "Rex begonia with patterned silver-pink leaves in a pot",
+    "soil": "It needs a light, airy mix: leaf mold, peat, sand, and a little perlite. A 2–3 cm drainage layer is essential, and choose a wide, shallow pot — begonia has a shallow root system. Repot every year in spring, without burying the root crown, or it will rot easily. Do not repot right after purchase: let the plant adjust for 2 weeks in a bright spot without direct sun. If the shop soil is peaty and dries into a hard block, it is better to repot sooner, gently shaking the old mix off the roots without damaging the fragile leaves.",
+    "seasonal": "In winter, begonia needs a rest: water less often, keep the temperature at 16–18 °C, and keep it away from radiators. Stop feeding, and keep the light up if you can — in short days the leaves lose the brightness of their pattern. In summer, in indirect light, water more often but little at a time, feed every two weeks with a weak fertilizer solution, and protect the leaves from direct sun and drafts. Begonia leaves are fragile: turn the pot carefully and avoid touching the leaves unnecessarily, so no dents are left.",
+    "pests": "Begonia is most often affected by powdery mildew, gray mold, and spider mites. Powdery mildew shows as a white coating on the leaves, gray mold as soft brown spots in overly wet, stagnant air, and mites as webbing and pale specks. Removing diseased leaves, regular airing without drafts, and treatment with a fungicide help; against mites, a warm shower and an acaricide are effective. Water only at the roots: water on the leaves almost always ends in spots and fungus, yet high humidity is still essential.",
+    "note": "The main distinguishing feature of rex begonia is its fragile leaves, which do not tolerate water. Water only at the roots or from below, and blot any stray droplets off the leaf blades with a tissue, or dark spots will be left behind.",
+    "problems": [
+      {
+        "title": "Spots on the leaves",
+        "reason": "Water on the leaves or a fungal disease in high humidity.",
+        "action": "Water only at the roots, remove the damaged leaves, and make sure there is airflow."
+      },
+      {
+        "title": "Leaves drying at the edges",
+        "reason": "The air is too dry.",
+        "action": "Raise humidity without misting the leaf blades — for example, with a tray of wet expanded clay."
+      },
+      {
+        "title": "White coating on the leaves",
+        "reason": "Powdery mildew in cool conditions and stagnant air.",
+        "action": "Remove the affected leaves, air the room without drafts, and treat the plant with a fungicide according to the instructions."
+      },
+      {
+        "title": "The base of the stem is turning black and soft",
+        "reason": "Root crown rot from overwatering.",
+        "action": "Water less, loosen the top layer of soil, and repot the plant, removing the damaged parts and setting the crown no deeper than it was before."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Why are my begonia's leaf edges drying out?",
+        "answer": "Rex begonia needs humidity of around 60 %, and in an apartment with central heating the air is noticeably drier. Put a tray of wet expanded clay or a container of water nearby, but do not mist the leaves: droplets leave spots and encourage fungus."
+      },
+      {
+        "question": "Can I mist begonia?",
+        "answer": "No, it is best not to mist rex begonia leaves: water leaves dark spots and triggers fungal diseases. Raise humidity indirectly — with a tray of expanded clay, a humidifier, or by grouping plants together."
+      },
+      {
+        "question": "How often should I water begonia in winter?",
+        "answer": "In winter the plant rests, so water less often and little at a time, keeping the soil only slightly moist. Excess water in cool conditions quickly leads to root crown rot. Stop feeding until spring, and try to keep the light up."
+      }
+    ],
+    "metaTitle": "Begonia Watering & Care Guide — Lejka",
+    "metaDescription": "How often to water rex begonia (every 3–5 days), plus humidity, light, leaf spots and winter care — a practical Begonia rex care guide."
+  },
+  {
+    "slug": "kalanchoe",
+    "name": "Kalanchoe",
+    "latin": "Kalanchoe blossfeldiana",
+    "intervalLabel": "every 7–14 days",
+    "intervalDays": "7–14",
+    "light": "Bright light, direct sun is fine",
+    "lightDetail": "A succulent: it loves plenty of light and handles morning direct sun well. It needs short days to flower.",
+    "watering": "Water after the soil has dried out completely. Overwatering can be fatal; it handles drought easily.",
+    "humidity": "Dry air suits it. Misting is not needed and is even undesirable.",
+    "updated": "2026-10-15",
+    "image": "/plants/kalanchoe.svg",
+    "imageAlt": "Kalanchoe blossfeldiana with fleshy leaves and a crown of red flowers",
+    "soil": "A mix for succulents and cacti with added sand and perlite will do. A 2–3 cm drainage layer is essential, and choose a small pot: kalanchoe blooms more readily in a tight pot, while in a spacious one it only grows leaves. Repot every year after flowering, in late spring or summer, carefully transferring the plant with its root ball. The fleshy leaves and stems store water, so in dense peat mix the roots rot quickly. If the soil still has not dried after a week from purchase, repot the plant without waiting for flowering to end.",
+    "seasonal": "In winter, water rarely — every 2–3 weeks — and keep the plant at 15–18 °C in a bright spot. Flowering is triggered by short days, so from 18:00 to 8:00 it helps to cover the plant with a light-proof box. In summer, water after the soil dries completely and feed once a month with a succulent fertilizer. Morning direct sun is good, but it is better to shade the plant from the midday sun in hot weather: the leaves can get burned. Cut off spent flower clusters so the plant does not spend energy on seeds, and pinch the stretched shoots to keep it bushy.",
+    "pests": "Kalanchoe suffers from scale insects, aphids, and mealybugs, and from root and stem rot when overwatered. Scale shows as brown bumps on the stems, aphids gather on buds and young shoots, and mealybugs leave white cottony tufts in the leaf joints. Removing the pests with a cotton pad, treating with soapy water and an insecticide repeated after a week helps. Cut out rotted areas down to healthy tissue, dry the cuts and dust them with charcoal, then repot the plant in fresh dry soil and do not water it for the first week.",
+    "note": "Kalanchoe is easy to propagate from cuttings and even single leaves, which root in sand in 2–3 weeks. For repeat flowering, short days matter more than fertilizer.",
+    "problems": [
+      {
+        "title": "Not flowering again",
+        "reason": "Too long a daylight period.",
+        "action": "Cover the plant with a box from 18:00 to 8:00 for 3–4 weeks — that imitates short days."
+      },
+      {
+        "title": "Stretching and losing its shape",
+        "reason": "Not enough light.",
+        "action": "Move it to the brightest windowsill and pinch back the stretched shoots."
+      },
+      {
+        "title": "Leaves turning soft and watery",
+        "reason": "Overwatering and water standing in the saucer.",
+        "action": "Stop watering for 2 weeks, pour off the water from the saucer, and repot the plant if the roots have started to darken."
+      },
+      {
+        "title": "Buds dropping before they open",
+        "reason": "A sudden change of place, a draft, or cold water.",
+        "action": "Do not move the plant while it is in bud, water with warm stood water, and keep it away from drafts."
+      }
+    ],
+    "faq": [
+      {
+        "question": "How do I get kalanchoe to bloom again?",
+        "answer": "It needs short days: cover the plant with a box or an opaque bag from 18:00 to 8:00 for 3–4 weeks. During this time, water moderately and do not feed. Buds usually appear within a month, and flowering lasts several weeks."
+      },
+      {
+        "question": "How often should I water kalanchoe?",
+        "answer": "Water only after the soil has dried out completely: in summer about every 7–10 days, in winter every 2–3 weeks. Kalanchoe is a succulent and stores water in its leaves, so it handles drought easily, while overwatering quickly rots the roots."
+      },
+      {
+        "question": "Why are my kalanchoe's leaves turning yellow?",
+        "answer": "Most often it is a result of overwatering or watering with cold water. Check drainage, let the soil dry out, and switch to room-temperature water. If the stem at the base has become soft, you will have to cut the plant and re-root it."
+      }
+    ],
+    "metaTitle": "Kalanchoe Watering & Care Guide — Lejka",
+    "metaDescription": "How often to water kalanchoe (every 7–14 days), plus light, soil, repeat blooming and yellow leaves — a practical Kalanchoe blossfeldiana care guide."
+  },
+  {
+    "slug": "orchid-phalaenopsis",
+    "name": "Moth orchid",
+    "latin": "Phalaenopsis",
+    "intervalLabel": "every 5–7 days (by soaking)",
+    "intervalDays": "5–7",
+    "light": "Bright indirect light",
+    "lightDetail": "An east or west window is ideal. On a south window it needs protection from the midday sun.",
+    "watering": "It is easiest to water by soaking: put the pot in warm water for 15 minutes and let it drain. The medium should dry out completely between waterings.",
+    "humidity": "50–70 % is optimal. It is important that water does not stand in the leaf joints — that causes rot at the growing point.",
+    "updated": "2026-11-10",
+    "image": "/plants/orchid-phalaenopsis.svg",
+    "imageAlt": "Moth orchid with white flowers in a clear pot",
+    "soil": "Regular potting soil is not suitable for an orchid: it needs medium-grade bark with added sphagnum moss and expanded clay. In this mix the roots breathe and do not rot, and moisture is retained in moderation. A clear pot makes it easier to monitor the roots and watering, and a tight pot encourages flowering. Repot every 2–3 years, when the bark has broken down and turned to dust, and always after flowering has finished. When repotting, remove hollow and rotten roots, dust the cuts with cinnamon or charcoal, and leave the root crown above the bark level so it does not rot.",
+    "seasonal": "In winter, water less often, letting the roots and bark dry out completely, and provide a temperature difference of about 5 °C between day and night — it triggers the formation of a flower spike. Temperatures below 15 °C are dangerous, and being close to the glass in freezing weather ruins the leaves. In summer, water more often, in the morning, so that moisture in the leaf joints has time to evaporate by evening, and feed with a special orchid fertilizer every 2 weeks. On a south window, be sure to shade the plant: direct rays leave dry pale spots on the leaves, and overheating harms the roots in a clear pot.",
+    "pests": "The main enemies of Phalaenopsis are scale insects, spider mites, and mealybugs, which hide in the leaf joints and under the scales on the roots. Signs are a sticky coating, deformed buds, white cottony tufts, and small brown bumps. Remove the pests with a cotton pad moistened with soapy water, then wash the plant under a warm shower and treat it with an insecticide twice, a week apart. More often than pests, overwatering and standing water at the growing point cause trouble: the base of the leaves turns black and soft, and the only way to save the plant is to remove the affected tissue and dry it out.",
+    "note": "Phalaenopsis is easiest to keep in a clear pot: the color of the roots tells you when it is time to water. Silvery-gray roots are waiting for water, while deep green roots mean the bark is still wet and watering should be put off.",
+    "problems": [
+      {
+        "title": "Limp, wrinkled leaves",
+        "reason": "Lack of moisture or damaged roots.",
+        "action": "Check the roots: healthy ones are firm and green, rotten ones are brown and soft. Cut off the rot and adjust your watering."
+      },
+      {
+        "title": "No flower spike",
+        "reason": "Not enough temperature difference between day and night.",
+        "action": "For 3–4 weeks, provide a difference of about 5 °C between day and night temperatures."
+      },
+      {
+        "title": "Rot at the growing point",
+        "reason": "Water stayed in the leaf joints after watering.",
+        "action": "Blot the leaf joints with a tissue, water only in the morning, and for a while move the plant off the cold windowsill."
+      },
+      {
+        "title": "Buds turn yellow and drop",
+        "reason": "A draft, sudden temperature changes, or proximity to fruit.",
+        "action": "Move the orchid away from drafts and from the fruit bowl, do not move it while it is flowering, and keep the temperature stable."
+      },
+      {
+        "title": "Roots are dark and soft, and the pot smells musty",
+        "reason": "Overwatering and dense, poorly ventilated bark.",
+        "action": "Take the orchid out, cut the soft roots back to healthy tissue, treat the cuts, dry them, and plant in fresh bark. First watering — after 1–2 days."
+      },
+      {
+        "title": "Leaves are limp and wrinkled",
+        "reason": "Loss of roots: the plant cannot drink even when it is watered.",
+        "action": "Check the roots: healthy ones are firm and green/silvery, rotten ones are hollow and dark. Remove the damaged ones, plant in bark, and while the plant recovers keep it warm and do not overwater."
+      }
+    ],
+    "faq": [
+      {
+        "question": "How should I water a Phalaenopsis orchid?",
+        "answer": "Soaking is easiest: put the pot in warm stood water for 15 minutes, then let the excess drain. Between waterings the bark should dry out completely. Be sure to blot water from the leaf joints with a tissue so the growing point does not rot."
+      },
+      {
+        "question": "Why does my orchid have limp leaves?",
+        "answer": "Wrinkled, limp leaves point to root problems, not thirst. Take the plant out of the pot: rotten roots are brown and soft and need to be cut off, the cuts treated, and the orchid planted in fresh bark without burying the crown."
+      },
+      {
+        "question": "Should I cut the flower spike after flowering?",
+        "answer": "If the spike is green, cut it 1 cm above a dormant bud — a new branch with buds may grow from there. A completely dried stem is removed at the base so the plant does not spend energy maintaining unnecessary tissue."
+      },
+      {
+        "question": "How should I water an orchid: by pouring or by soaking?",
+        "answer": "Both methods are acceptable. Soaking: stand the pot with the orchid in room-temperature water for 10–15 minutes, then let it drain. Pouring: water from above with a watering can of warm water until it runs out of the drainage holes. The main thing is not to leave water in the saucer or in the leaf joints."
+      },
+      {
+        "question": "Why is my orchid dropping buds?",
+        "answer": "Most often because of sudden temperature changes, drafts, letting the medium dry out too much, or watering with cold water. During flowering the plant needs a stable routine: do not move the pot, water with warm water, and do not flood the medium."
+      },
+      {
+        "question": "How do I keep orchid roots from rotting when I water?",
+        "answer": "Water Phalaenopsis only after the bark has dried and the roots have turned silvery. Water should drain freely through the holes, and any remainder in the saucer should be poured off. A clear pot helps you see the color of the roots and spot rot in time."
+      },
+      {
+        "question": "How many times a week should I water an orchid in summer?",
+        "answer": "Usually one watering every 5–7 days is enough if the orchid is not in direct sun. In hot weather and with good air circulation, watering every 4 days may be needed. Check the condition of the bark and the color of the roots, not the days of the week."
+      },
+      {
+        "question": "Can I shower my orchid?",
+        "answer": "Yes, a warm shower is good for it: it washes off dust and moistens the roots. After showering, be sure to remove water from the growing point and leaf joints with a cotton pad, or standing water causes rot. Do not shower the plant right after repotting."
+      }
+    ],
+    "wateringTable": {
+      "caption": "How to water a Phalaenopsis orchid: a seasonal chart",
+      "columns": [
+        "Period",
+        "How often",
+        "Method and what to check"
+      ],
+      "rows": [
+        [
+          "Spring–summer (March–August)",
+          "every 5–7 days",
+          "Soak the roots in water for 15 minutes or give a warm shower"
+        ],
+        [
+          "Autumn (September–November)",
+          "every 7–10 days",
+          "The bark dries more slowly; keep an eye on root color"
+        ],
+        [
+          "Winter (December–February)",
+          "every 7–14 days",
+          "Water in the morning with warm water, and do not leave water in the leaf joints"
+        ],
+        [
+          "Flowering",
+          "every 7–10 days",
+          "Stood water at 30–35 °C, kept away from the growing point"
+        ],
+        [
+          "Heat above 26 °C",
+          "every 4–5 days",
+          "Only if the roots are silvery and the bark has dried out"
+        ]
+      ]
+    },
+    "metaTitle": "Orchid Watering & Care Guide: Phalaenopsis — Lejka",
+    "metaDescription": "How often to water a Phalaenopsis orchid (every 5–7 days by soaking), plus light, humidity, root rot, buds and winter care — a practical moth orchid guide."
+  }
+]

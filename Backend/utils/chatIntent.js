@@ -1,10 +1,12 @@
 import { appTimeZone, describePlantDay, diffLocalDays, localDayKey } from './localDay.js'
+import { CHAT_LANG_EN } from './chatLang.js'
 
 export { describePlantDay }
 
 const MAX_LOCAL_COMMAND_LENGTH = 120
 
 const POLITE_PREFIX = /^(?:алиса|лейка|пожалуйста|скажи|подскажи|покажи-ка|покажи|ну|а)[\s,]+/
+const EN_POLITE_PREFIX = /^(?:alice|lejka|please|hey|hi|hello)[\s,]+/
 
 const CARE_PROBLEM = /почему|отчего|желт|сохн|вянет|вянут|засыха|боле|пятн|гнил|гниёт|гниет|опал|сбросил|спасти|что\s+делать|не\s+растёт|не\s+растет|плохо\s+себя/
 
@@ -27,21 +29,44 @@ const COMMAND_PATTERNS = [
     }
 ]
 
-export function normalizeLocalCommand(message) {
+const EN_COMMAND_PATTERNS = [
+    {
+        intent: 'what_to_water',
+        pattern: /^(?:what|which)(?:\s+plants?)?\s+(?:should|do|can)\s+i\s+water(?:\s+today)?$|^what\s+to\s+water(?:\s+today)?$|^what\s+needs?\s+water(?:ing)?(?:\s+today)?$/
+    },
+    {
+        intent: 'schedule',
+        pattern: /^(?:show(?:\s+me)?\s+)?(?:my\s+)?(?:watering\s+)?(?:schedule|plan)$|^(?:show(?:\s+me)?\s+)?my\s+watering$|^when(?:'s| is)\s+(?:the\s+)?next\s+watering$/
+    },
+    {
+        intent: 'plants_count',
+        pattern: /^how\s+many\s+plants(?:\s+do\s+i\s+have)?$|^(?:show(?:\s+me)?\s+)?(?:my\s+)?plants$|^list\s+(?:my\s+)?plants$/
+    },
+    {
+        intent: 'help',
+        pattern: /^what\s+can\s+you\s+do$|^what\s+do\s+you\s+do$|^how\s+can\s+you\s+help(?:\s+me)?$/
+    }
+]
+
+export function normalizeLocalCommand(message, lang = 'ru') {
     if (typeof message !== 'string') return ''
     let text = message.trim().toLowerCase().replace(/\s+/g, ' ')
     text = text.replace(/[?!.…\s]+$/u, '')
-    for (let i = 0; i < 3 && POLITE_PREFIX.test(text); i += 1) {
-        text = text.replace(POLITE_PREFIX, '')
+    const prefix = lang === CHAT_LANG_EN ? EN_POLITE_PREFIX : POLITE_PREFIX
+    for (let i = 0; i < 3 && prefix.test(text); i += 1) {
+        text = text.replace(prefix, '')
     }
     return text.trim()
 }
 
-export function detectChatIntent(message) {
-    const text = normalizeLocalCommand(message)
+export function detectChatIntent(message, lang = 'ru') {
+    const text = normalizeLocalCommand(message, lang)
     if (!text || text.length > MAX_LOCAL_COMMAND_LENGTH) return null
     if (CARE_PROBLEM.test(text)) return null
-    const match = COMMAND_PATTERNS.find(item => item.pattern.test(text))
+    const patterns = lang === CHAT_LANG_EN
+        ? [...EN_COMMAND_PATTERNS, ...COMMAND_PATTERNS]
+        : COMMAND_PATTERNS
+    const match = patterns.find(item => item.pattern.test(text))
     return match ? match.intent : null
 }
 
@@ -57,8 +82,33 @@ function dueToday(plant, options) {
     return localDayKey(next, options.timeZone) === localDayKey(options.now, options.timeZone)
 }
 
-function plantLine(plant, options) {
-    const when = describePlantDay(plant.nextWatering, options)
+function formatLocalDayEn(value, timeZone) {
+    if (value === null || value === undefined || value === '') return null
+    const date = value instanceof Date ? value : new Date(value)
+    if (Number.isNaN(date.getTime())) return null
+    return new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        day: 'numeric',
+        month: 'long'
+    }).format(date)
+}
+
+function describePlantDayEn(value, { now = new Date(), timeZone = appTimeZone() } = {}) {
+    const diffDays = diffLocalDays(value, now, timeZone)
+    if (diffDays === null) return null
+
+    if (diffDays === 0) return 'today'
+    if (diffDays === 1) return 'tomorrow'
+    if (diffDays === -1) return 'yesterday'
+    if (diffDays < -1) return `overdue by ${Math.abs(diffDays)} days`
+    if (diffDays <= 7) return `in ${diffDays} ${diffDays === 1 ? 'day' : 'days'}`
+    return formatLocalDayEn(value, timeZone)
+}
+
+function plantLine(plant, options, lang = 'ru') {
+    const when = lang === CHAT_LANG_EN
+        ? describePlantDayEn(plant.nextWatering, options)
+        : describePlantDay(plant.nextWatering, options)
     const species = plant.species ? ` (${plant.species})` : ''
     return when ? `• ${plant.name}${species} — ${when}` : `• ${plant.name}${species}`
 }
@@ -71,7 +121,11 @@ function plural(count, one, few, many) {
     return many
 }
 
-export function buildPlantsOverview({ plants = [], isAuthorized = false, now = new Date(), timeZone = appTimeZone() } = {}) {
+function pluralEn(count, one, many) {
+    return count === 1 ? one : many
+}
+
+function buildPlantsOverviewRu({ plants, isAuthorized, now, timeZone }) {
     if (!isAuthorized) {
         return 'Чтобы рассказать про ваши растения, нужно войти в аккаунт. После входа спросите: «Что полить?» или «Покажи график».'
     }
@@ -99,16 +153,48 @@ export function buildPlantsOverview({ plants = [], isAuthorized = false, now = n
     return lines.join('\n')
 }
 
-export function resolveLocalChatAnswer({
-    message,
+function buildPlantsOverviewEn({ plants, isAuthorized, now, timeZone }) {
+    if (!isAuthorized) {
+        return 'To tell you about your plants, please sign in to your account. Once signed in, ask: “What should I water?” or “Show my watering schedule”.'
+    }
+    if (!plants.length) {
+        return 'You do not have any plants in Lejka yet. Add your first one and I will tell you when to water it.'
+    }
+
+    const options = { now, timeZone }
+    const due = plants.filter(plant => isDue(plant, now))
+    const soon = plants
+        .filter(plant => !isDue(plant, now))
+        .slice(0, 5)
+
+    const lines = [`You have ${plants.length} ${pluralEn(plants.length, 'plant', 'plants')}.`]
+    if (due.length) {
+        lines.push('', `Time to water (${due.length}):`)
+        lines.push(...due.slice(0, 10).map(plant => plantLine(plant, options, CHAT_LANG_EN)))
+    } else {
+        lines.push('', 'Nothing needs watering right now — all your plants are watered.')
+    }
+    if (soon.length) {
+        lines.push('', 'Coming up next:')
+        lines.push(...soon.map(plant => plantLine(plant, options, CHAT_LANG_EN)))
+    }
+    return lines.join('\n')
+}
+
+export function buildPlantsOverview({
     plants = [],
     isAuthorized = false,
     now = new Date(),
-    timeZone = appTimeZone()
+    timeZone = appTimeZone(),
+    lang = 'ru'
 } = {}) {
-    const intent = detectChatIntent(message)
-    if (!intent) return null
+    const options = { plants, isAuthorized, now, timeZone }
+    return lang === CHAT_LANG_EN
+        ? buildPlantsOverviewEn(options)
+        : buildPlantsOverviewRu(options)
+}
 
+function resolveLocalChatAnswerRu({ intent, plants, isAuthorized, now, timeZone }) {
     const options = { now, timeZone }
 
     if (intent === 'help') {
@@ -191,6 +277,108 @@ export function resolveLocalChatAnswer({
     }
 
     return null
+}
+
+function resolveLocalChatAnswerEn({ intent, plants, isAuthorized, now, timeZone }) {
+    const options = { now, timeZone }
+
+    if (intent === 'help') {
+        return {
+            intent,
+            text: [
+                'Here is what I can do:',
+                '• tell you what to water today (“What should I water?”);',
+                '• show your watering schedule (“Show my watering schedule”);',
+                '• count your plants (“How many plants do I have?”);',
+                '• advise on watering frequency and timing for a new plant.',
+                '',
+                'Just ask in your own words — I will understand.'
+            ].join('\n')
+        }
+    }
+
+    if (!isAuthorized) {
+        return {
+            intent,
+            text: 'To answer questions about your plants, please sign in to your account. I can also advise on watering frequency and timing for a new plant.'
+        }
+    }
+
+    if (!plants.length) {
+        return {
+            intent,
+            text: 'You do not have any plants in Lejka yet. Add your first one and I will tell you when to water it.'
+        }
+    }
+
+    if (intent === 'plants_count') {
+        const names = plants.slice(0, 10).map(plant => `• ${plant.name}`).join('\n')
+        const rest = plants.length > 10 ? `\n…and ${plants.length - 10} more.` : ''
+        return {
+            intent,
+            text: `You have ${plants.length} ${pluralEn(plants.length, 'plant', 'plants')}:\n${names}${rest}`
+        }
+    }
+
+    if (intent === 'what_to_water') {
+        const due = plants.filter(plant => isDue(plant, now))
+        const today = plants.filter(plant => !isDue(plant, now) && dueToday(plant, options))
+        if (!due.length && !today.length) {
+            const nearest = plants[0]
+            const when = nearest ? describePlantDayEn(nearest.nextWatering, options) : null
+            return {
+                intent,
+                text: when
+                    ? `Nothing needs watering right now. Next watering: ${nearest.name} — ${when}.`
+                    : 'Nothing needs watering right now — all your plants are watered.'
+            }
+        }
+        const lines = []
+        if (due.length) {
+            lines.push(`Time to water (${due.length}):`)
+            lines.push(...due.slice(0, 10).map(plant => plantLine(plant, options, CHAT_LANG_EN)))
+        }
+        if (today.length) {
+            if (lines.length) lines.push('')
+            lines.push(`Scheduled for today (${today.length}):`)
+            lines.push(...today.slice(0, 10).map(plant => plantLine(plant, options, CHAT_LANG_EN)))
+        }
+        lines.push('', 'Check the soil 2–3 cm down with your finger — if it is dry, water.')
+        return { intent, text: lines.join('\n') }
+    }
+
+    if (intent === 'schedule') {
+        const upcoming = [...plants]
+            .filter(plant => plant.nextWatering)
+            .sort((a, b) => new Date(a.nextWatering) - new Date(b.nextWatering))
+            .slice(0, 7)
+        if (!upcoming.length) {
+            return { intent, text: 'There are no watering dates yet — add plants and set a frequency, and I will build a schedule.' }
+        }
+        return {
+            intent,
+            text: ['Upcoming waterings:', ...upcoming.map(plant => plantLine(plant, options, CHAT_LANG_EN))].join('\n')
+        }
+    }
+
+    return null
+}
+
+export function resolveLocalChatAnswer({
+    message,
+    plants = [],
+    isAuthorized = false,
+    now = new Date(),
+    timeZone = appTimeZone(),
+    lang = 'ru'
+} = {}) {
+    const intent = detectChatIntent(message, lang)
+    if (!intent) return null
+
+    const options = { intent, plants, isAuthorized, now, timeZone }
+    return lang === CHAT_LANG_EN
+        ? resolveLocalChatAnswerEn(options)
+        : resolveLocalChatAnswerRu(options)
 }
 
 export { diffLocalDays, localDayKey }

@@ -37,6 +37,7 @@ import {
     isFeatureUnavailable,
     suggestSpeciesFromPhoto
 } from '../../utils/plantsExtraApi.js'
+import { t } from '../../i18n/ui.js'
 
 const MAX_PHOTOS = 2
 const DRAFT_STORAGE_KEY = 'webplant-add-plant-draft'
@@ -90,32 +91,33 @@ function clearDraft() {
 }
 
 const PRESETS = [
-    { id: 'daily', label: 'Каждый день', days: 1 },
-    { id: '3days', label: 'Раз в 3 дня', days: 3 },
-    { id: 'week', label: 'Раз в неделю', days: 7 },
-    { id: '2weeks', label: 'Раз в 2 недели', days: 14 },
+    { id: 'daily', label: 'Каждый день', labelEn: 'Every day', days: 1 },
+    { id: '3days', label: 'Раз в 3 дня', labelEn: 'Every 3 days', days: 3 },
+    { id: 'week', label: 'Раз в неделю', labelEn: 'Once a week', days: 7 },
+    { id: '2weeks', label: 'Раз в 2 недели', labelEn: 'Every 2 weeks', days: 14 },
 ]
 
 const WATERING = [
-    { id: 'morning', label: 'Утро' },
-    { id: 'day', label: 'День' },
-    { id: 'evening', label: 'Вечер' },
+    { id: 'morning', label: 'Утро', labelEn: 'Morning' },
+    { id: 'day', label: 'День', labelEn: 'Day' },
+    { id: 'evening', label: 'Вечер', labelEn: 'Evening' },
 ]
 
 const WEEKDAY = [
-    { id: 1, label: 'Пн' },
-    { id: 2, label: 'Вт' },
-    { id: 3, label: 'Ср' },
-    { id: 4, label: 'Чт' },
-    { id: 5, label: 'Пт' },
-    { id: 6, label: 'Сб' },
-    { id: 0, label: 'Вс' },
+    { id: 1, label: 'Пн', labelEn: 'Mon' },
+    { id: 2, label: 'Вт', labelEn: 'Tue' },
+    { id: 3, label: 'Ср', labelEn: 'Wed' },
+    { id: 4, label: 'Чт', labelEn: 'Thu' },
+    { id: 5, label: 'Пт', labelEn: 'Fri' },
+    { id: 6, label: 'Сб', labelEn: 'Sat' },
+    { id: 0, label: 'Вс', labelEn: 'Sun' },
 ]
 
 const getReminderWeekdays = (intervalDays, startDate = new Date()) =>
     reminderWeekdaysForInterval(intervalDays, startDate)
 
 const WEEKDAY_LABELS = new Map(WEEKDAY.map(day => [day.id, day.label]))
+const WEEKDAY_LABELS_EN = new Map(WEEKDAY.map(day => [day.id, day.labelEn]))
 
 const formatPreviewDate = date =>
     `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}`
@@ -132,9 +134,14 @@ function pluralDays(count) {
 
 function everyDaysLabel(intervalDays) {
     const value = Number(intervalDays)
-    if (!Number.isInteger(value) || value < 1) return 'каждый день'
-    if (value === 1) return 'каждый день'
-    return `каждые ${value} ${pluralDays(value)}`
+    if (!Number.isInteger(value) || value < 1) return t('каждый день', 'every day')
+    if (value === 1) return t('каждый день', 'every day')
+    return t(`каждые ${value} ${pluralDays(value)}`, `every ${value} days`)
+}
+
+function wateringLabel(timeOfDay) {
+    const option = WATERING.find(item => item.id === timeOfDay)
+    return option ? t(option.label, option.labelEn) : ''
 }
 
 function intervalPresetFor(intervalDays) {
@@ -322,8 +329,8 @@ function AddPlants() {
     }
 
     const validateName = () => {
-        if (!name.trim()) return 'Введите название растения'
-        if (name.trim().length > 255) return 'Название должно содержать не более 255 символов'
+        if (!name.trim()) return t('Введите название растения', 'Enter a plant name')
+        if (name.trim().length > 255) return t('Название должно содержать не более 255 символов', 'The name must be no more than 255 characters')
         return ''
     }
 
@@ -466,15 +473,15 @@ function AddPlants() {
             })
             const data = await response.json().catch(() => ({}))
             if (!response.ok) {
-                throw new Error(data.message || 'Не удалось определить вид растения')
+                throw new Error(data.message || t('Не удалось определить вид растения', 'Could not identify the plant species'))
             }
             if (typeof data.species !== 'string' || !data.species.trim()) {
-                throw new Error('Не удалось получить название вида. Попробуйте ещё раз.')
+                throw new Error(t('Не удалось получить название вида. Попробуйте ещё раз.', 'Could not get the species name. Please try again.'))
             }
             setSpecies(data.species.trim())
         } catch (error) {
             console.error('Ошибка подсказки вида растения:', error)
-            setSpeciesSuggestionError(describeAiRequestError(error, 'Не удалось определить вид растения'))
+            setSpeciesSuggestionError(describeAiRequestError(error, t('Не удалось определить вид растения', 'Could not identify the plant species')))
         } finally {
             setIsSuggestingSpecies(false)
         }
@@ -502,19 +509,19 @@ function AddPlants() {
             })
             const data = await response.json().catch(() => ({}))
             if (!response.ok) {
-                throw new Error(data.message || 'Не удалось подобрать время полива')
+                throw new Error(data.message || t('Не удалось подобрать время полива', 'Could not find a watering time'))
             }
             if (
                 !WATERING.some(option => option.id === data.timeOfDay) ||
                 typeof data.reason !== 'string' ||
                 !data.reason.trim()
             ) {
-                throw new Error('ИИ прислал некорректную рекомендацию. Попробуйте ещё раз.')
+                throw new Error(t('ИИ прислал некорректную рекомендацию. Попробуйте ещё раз.', 'AI returned an invalid recommendation. Please try again.'))
             }
             setWateringTimeAdvice(data)
         } catch (error) {
             console.error('Ошибка рекомендации времени полива:', error)
-            setWateringTimeAdviceError(describeAiRequestError(error, 'Не удалось подобрать время полива'))
+            setWateringTimeAdviceError(describeAiRequestError(error, t('Не удалось подобрать время полива', 'Could not find a watering time')))
         } finally {
             setIsAskingWateringTime(false)
         }
@@ -547,19 +554,19 @@ function AddPlants() {
 
         const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic'])
         if (newFiles.some(file => !allowedTypes.has(file.type) || file.size > 5 * 1024 * 1024)) {
-            setSubmitError('Выберите JPEG, PNG, WebP или HEIC размером до 5 МБ')
+            setSubmitError(t('Выберите JPEG, PNG, WebP или HEIC размером до 5 МБ', 'Choose a JPEG, PNG, WebP or HEIC file up to 5 MB'))
             e.target.value = ''
             return
         }
 
         const freeSlots = MAX_PHOTOS - filesRef.current.length
         if (freeSlots <= 0) {
-            setSubmitError(`Можно добавить не более ${MAX_PHOTOS} фотографий`)
+            setSubmitError(t(`Можно добавить не более ${MAX_PHOTOS} фотографий`, `You can add up to ${MAX_PHOTOS} photos`))
             e.target.value = ''
             return
         }
         if (newFiles.length > freeSlots) {
-            setSubmitError(`Можно добавить ещё ${freeSlots} фотографии`)
+            setSubmitError(t(`Можно добавить ещё ${freeSlots} фотографии`, `You can add ${freeSlots} more photo${freeSlots === 1 ? '' : 's'}`))
             e.target.value = ''
             return
         }
@@ -722,7 +729,7 @@ function AddPlants() {
 
                 const uploadData = await uploadRes.json().catch(() => ({}))
                 if (!uploadRes.ok) {
-                    throw new Error(uploadData.message || 'Не удалось загрузить фото')
+                    throw new Error(uploadData.message || t('Не удалось загрузить фото', 'Could not upload the photo'))
                 }
                 uploadedUrls = Array.isArray(uploadData.urls) ? uploadData.urls : []
             }
@@ -789,12 +796,12 @@ function AddPlants() {
                 let subtitle = name.trim()
                 if (justWatered) {
                     subtitle = waterMarked
-                        ? `${name.trim()} · первый полив отмечен`
-                        : `${name.trim()} · полив не отмечен — отметьте на главной`
+                        ? t(`${name.trim()} · первый полив отмечен`, `${name.trim()} · first watering marked`)
+                        : t(`${name.trim()} · полив не отмечен — отметьте на главной`, `${name.trim()} · watering not marked — mark it on the home page`)
                 }
 
                 setToast({
-                    title: 'Растение добавлено',
+                    title: t('Растение добавлено', 'Plant added'),
                     subtitle,
                 })
 
@@ -802,11 +809,11 @@ function AddPlants() {
                     navigate('/home', { replace: true })
                 }, 1600)
             } else {
-                throw new Error(responseData.message || 'Не удалось сохранить растение')
+                throw new Error(responseData.message || t('Не удалось сохранить растение', 'Could not save the plant'))
             }
         } catch (error) {
             console.error('Add plant error:', error)
-            setSubmitError(error.message || 'Ошибка при сохранении. Попробуйте ещё раз.')
+            setSubmitError(error.message || t('Ошибка при сохранении. Попробуйте ещё раз.', 'Saving failed. Please try again.'))
         } finally {
             setIsSubmitting(false)
         }
@@ -819,16 +826,16 @@ function AddPlants() {
 
     return (
         <div className='formForPlant'>
-            <p className='headerOfBlockAddPlants'>Новое растение</p>
+            <p className='headerOfBlockAddPlants'>{t('Новое растение', 'New plant')}</p>
             {draftRestored && (
                 <div className='draftRestoreNotice' role='status'>
                     <p>
-                        Черновик восстановлен — можно продолжить с того же места. Фотографии нужно добавить заново.
+                        {t('Черновик восстановлен — можно продолжить с того же места. Фотографии нужно добавить заново.', 'Draft restored — you can continue where you left off. Photos need to be added again.')}
                     </p>
                     <button
                         type='button'
                         onClick={() => setDraftRestored(false)}
-                        aria-label='Скрыть уведомление о черновике'
+                        aria-label={t('Скрыть уведомление о черновике', 'Hide draft notice')}
                     >
                         ×
                     </button>
@@ -847,12 +854,12 @@ function AddPlants() {
                 <form onSubmit={addPlant} noValidate>
                     <div className={`firstStepCheck ${step === 1 ? 'active' : ''} ${leaving === 1 ? 'leaving' : ''}`}>
                         <div className='headerfirstStepCheck'>
-                            <p>Шаг 1 из 3 · Вид и название</p>
-                            <p>Дальше: частота полива и напоминания</p>
+                            <p>{t('Шаг 1 из 3 · Вид и название', 'Step 1 of 3 · Species and name')}</p>
+                            <p>{t('Дальше: частота полива и напоминания', 'Next: watering frequency and reminders')}</p>
                         </div>
                         <div className='addPhotoPlant'>
-                            <p>Фото растения</p>
-                            <p>Сфотографируйте растение или выберите снимок из галереи</p>
+                            <p>{t('Фото растения', 'Plant photo')}</p>
+                            <p>{t('Сфотографируйте растение или выберите снимок из галереи', 'Take a photo of the plant or choose a picture from the gallery')}</p>
                             <div className='upload-row'>
                                 <label className="add-photo-btn">
                                     <input
@@ -860,11 +867,11 @@ function AddPlants() {
                                         accept="image/jpeg,image/png,image/webp,image/heic"
                                         multiple
                                         className="addPhotoPlantInput"
-                                        aria-label="Добавить фотографии растения"
+                                        aria-label={t('Добавить фотографии растения', 'Add plant photos')}
                                         onChange={handleFileChange}
                                     />
                                     <img src={camera} alt="" aria-hidden="true" className="add-photo-icon" />
-                                    <span className="add-photo-text">Добавить</span>
+                                    <span className="add-photo-text">{t('Добавить', 'Add')}</span>
                                 </label>
                                 {[0, 1].map((i) => (
                                     <div
@@ -875,14 +882,14 @@ function AddPlants() {
                                             <>
                                                 <img
                                                     src={previews[i]}
-                                                    alt={`Фото ${i + 1}`}
+                                                    alt={t(`Фото ${i + 1}`, `Photo ${i + 1}`)}
                                                     className="preview-img"
                                                 />
                                                 <button
                                                     type="button"
                                                     className="preview-remove"
                                                     onClick={() => handleRemove(i)}
-                                                    aria-label="Удалить фото"
+                                                    aria-label={t('Удалить фото', 'Remove photo')}
                                                 >
                                                     ×
                                                 </button>
@@ -902,12 +909,12 @@ function AddPlants() {
                                 <div className='photoSpeciesSuggestion' aria-live='polite'>
                                     {photoSpeciesState === 'loading' && (
                                         <p className='photoSpeciesLoading' role='status'>
-                                            Смотрю фото и подбираю вид…
+                                            {t('Смотрю фото и подбираю вид…', 'Looking at the photo and identifying the species…')}
                                         </p>
                                     )}
                                     {photoSpeciesState === 'ready' && (
                                         <>
-                                            <p className='photoSpeciesTitle'>Похоже на…</p>
+                                            <p className='photoSpeciesTitle'>{t('Похоже на…', 'Looks like…')}</p>
                                             <div className='photoSpeciesChips'>
                                                 {photoSpeciesSuggestions.map(suggestion => (
                                                     <button
@@ -922,28 +929,28 @@ function AddPlants() {
                                                 ))}
                                             </div>
                                             <p className='photoSpeciesHint'>
-                                                Вид можно поменять вручную ниже.
+                                                {t('Вид можно поменять вручную ниже.', 'You can change the species manually below.')}
                                             </p>
                                         </>
                                     )}
                                     {photoSpeciesState === 'applied' && (
                                         <p className='photoSpeciesLoading'>
-                                            Вид подставлен: {species || '—'}. Можно изменить вручную ниже.
+                                            {t('Вид подставлен:', 'Species filled in:')} {species || '—'}. {t('Можно изменить вручную ниже.', 'You can change it manually below.')}
                                         </p>
                                     )}
                                 </div>
                             )}
                         </div>
                         <div className='addNamePlant'>
-                            <p className='headerOfaddNamePlant'>Название и вид</p>
+                            <p className='headerOfaddNamePlant'>{t('Название и вид', 'Name and species')}</p>
                             <div className='nameOfPlant'>
-                                <p>Название</p>
+                                <p>{t('Название', 'Name')}</p>
                                 <input
                                     id='plantName'
                                     type="text"
-                                    placeholder='Монстера Анна'
+                                    placeholder={t('Монстера Анна', 'Monstera Anna')}
                                     maxLength={255}
-                                    aria-label="Название растения"
+                                    aria-label={t('Название растения', 'Plant name')}
                                     aria-invalid={nameError ? 'true' : undefined}
                                     aria-describedby={nameError ? 'plantNameError' : undefined}
                                     ref={nameInputRef}
@@ -964,7 +971,7 @@ function AddPlants() {
                             </div>
                             <div className='speciesName'>
                                 <div>
-                                    <p>Вид растения</p>
+                                    <p>{t('Вид растения', 'Plant species')}</p>
                                     <div>
                                         <img src={sparkles} alt="" aria-hidden="true" />
                                         <button
@@ -973,7 +980,7 @@ function AddPlants() {
                                             disabled={!name.trim() || isSuggestingSpecies}
                                             aria-busy={isSuggestingSpecies}
                                         >
-                                            {isSuggestingSpecies ? 'Подбираю…' : 'Подсказать вид'}
+                                            {isSuggestingSpecies ? t('Подбираю…', 'Identifying…') : t('Подсказать вид', 'Suggest species')}
                                         </button>
                                     </div>
                                 </div>
@@ -982,7 +989,7 @@ function AddPlants() {
                                         type="text"
                                         placeholder='Monstera deliciosa'
                                         maxLength={255}
-                                        aria-label="Вид растения"
+                                        aria-label={t('Вид растения', 'Plant species')}
                                         aria-describedby={speciesSuggestionError ? 'speciesSuggestionError' : undefined}
                                         disabled={isSuggestingSpecies}
                                         value={species}
@@ -997,18 +1004,18 @@ function AddPlants() {
                                 )}
                             </div>
                             <div className='plantConditions'>
-                                <p className='plantConditionsTitle'>Условия содержания</p>
+                                <p className='plantConditionsTitle'>{t('Условия содержания', 'Growing conditions')}</p>
                                 <p className='plantConditionsSubtitle'>
-                                    Подскажем интервал полива с учётом места и света
+                                    {t('Подскажем интервал полива с учётом места и света', 'We will suggest a watering interval based on the place and light')}
                                 </p>
                                 <label className='plantConditionField' htmlFor='plantRoom'>
-                                    <span>Комната</span>
+                                    <span>{t('Комната', 'Room')}</span>
                                     <input
                                         id='plantRoom'
                                         type='text'
                                         maxLength={255}
                                         list={ROOM_SUGGESTIONS_ID}
-                                        placeholder='Гостиная'
+                                        placeholder={t('Гостиная', 'Living room')}
                                         value={room}
                                         onChange={event => setRoom(event.target.value)}
                                     />
@@ -1019,7 +1026,7 @@ function AddPlants() {
                                     ))}
                                 </datalist>
                                 <fieldset className='plantLightChoices'>
-                                    <legend>Свет</legend>
+                                    <legend>{t('Свет', 'Light')}</legend>
                                     <div>
                                         {LIGHT_OPTIONS.map(option => (
                                             <label
@@ -1040,15 +1047,15 @@ function AddPlants() {
                                     </div>
                                     <p className='plantLightHint'>
                                         {LIGHT_OPTIONS.find(option => option.id === currentLight)?.hint
-                                            ?? 'Выберите, сколько света получает растение'}
+                                            ?? t('Выберите, сколько света получает растение', 'Choose how much light the plant gets')}
                                     </p>
                                 </fieldset>
                             </div>
                             <div className='popularTypes'>
-                                <p>Популярные виды</p>
+                                <p>{t('Популярные виды', 'Popular species')}</p>
                                 <div
                                     aria-busy={popularSpeciesLoading || undefined}
-                                    aria-label='Популярные виды растений'
+                                    aria-label={t('Популярные виды растений', 'Popular plant species')}
                                     className='gridPopular'
                                     role='group'
                                 >
@@ -1057,7 +1064,7 @@ function AddPlants() {
                                             key={item.species}
                                             type="button"
                                             title={item.species}
-                                            aria-label={`Подставить вид «${item.label}»`}
+                                            aria-label={t(`Подставить вид «${item.label}»`, `Use species “${item.label}”`)}
                                             onClick={() => setSpecies(item.species)}
                                         >
                                             {item.label}
@@ -1071,36 +1078,38 @@ function AddPlants() {
                             className='nextSlidewatering'
                             onClick={goNextFromStep1}
                         >
-                            Далее: Частота полива
+                            {t('Далее: Частота полива', 'Next: Watering frequency')}
                         </button>
                     </div>
                     <div className={`secondSection ${step === 2 ? 'active' : ''} ${leaving === 2 ? 'leaving' : ''}`}>
                         <div className='headerfirstStepCheck'>
-                            <p>Шаг 2 из 3 · Частота полива</p>
-                            <p>Дальше: напоминания и заметки</p>
+                            <p>{t('Шаг 2 из 3 · Частота полива', 'Step 2 of 3 · Watering frequency')}</p>
+                            <p>{t('Дальше: напоминания и заметки', 'Next: reminders and notes')}</p>
                             <div className='wateringFrequency'>
                                 <div>
                                     <div className='headerOfBlockWatering'>
-                                        <p>Частота полива</p>
+                                        <p>{t('Частота полива', 'Watering frequency')}</p>
                                     </div>
                                 </div>
                                 <div className='autoIntervalBlock' aria-live='polite'>
                                     {autoIntervalState === 'loading' && (
                                         <p className='autoIntervalHint' role='status'>
                                             <span className='autoIntervalSpinner' aria-hidden='true' />
-                                            Подбираю интервал по виду и условиям…
+                                            {t('Подбираю интервал по виду и условиям…', 'Choosing an interval based on the species and conditions…')}
                                         </p>
                                     )}
                                     {autoIntervalState === 'applied' && autoInterval && (
                                         <p className='autoIntervalHint autoIntervalHint--ready'>
-                                            Подставили интервал {everyDaysLabel(autoInterval.intervalDays)}
-                                            {conditionsLabel ? ` — с учётом «${conditionsLabel}»` : ' — по виду растения'}.
+                                            {t('Подставили интервал', 'Interval set:')} {everyDaysLabel(autoInterval.intervalDays)}
+                                            {conditionsLabel
+                                                ? t(` — с учётом «${conditionsLabel}»`, ` — based on “${conditionsLabel}”`)
+                                                : t(' — по виду растения', ' — based on the plant species')}.
                                         </p>
                                     )}
                                     {autoIntervalState === 'ready' && autoInterval && (
                                         <div className='autoIntervalHint autoIntervalHint--offer'>
                                             <p>
-                                                ИИ предлагает {everyDaysLabel(autoInterval.intervalDays)}.
+                                                {t(`ИИ предлагает ${everyDaysLabel(autoInterval.intervalDays)}.`, `AI suggests ${everyDaysLabel(autoInterval.intervalDays)}.`)}
                                                 {autoInterval.reason ? ` ${autoInterval.reason}` : ''}
                                             </p>
                                             <button
@@ -1111,13 +1120,13 @@ function AddPlants() {
                                                     setAutoIntervalState('applied')
                                                 }}
                                             >
-                                                Применить
+                                                {t('Применить', 'Apply')}
                                             </button>
                                         </div>
                                     )}
                                     {autoIntervalState === 'unavailable' && (
                                         <p className='autoIntervalHint autoIntervalHint--muted'>
-                                            Не удалось подобрать интервал автоматически — выберите вручную ниже.
+                                            {t('Не удалось подобрать интервал автоматически — выберите вручную ниже.', 'Could not choose an interval automatically — select one manually below.')}
                                         </p>
                                     )}
                                     {autoInterval && (
@@ -1126,7 +1135,7 @@ function AddPlants() {
                                             className='autoIntervalEdit'
                                             onClick={focusIntervalEditor}
                                         >
-                                            Поправить интервал
+                                            {t('Поправить интервал', 'Adjust interval')}
                                         </button>
                                     )}
                                 </div>
@@ -1135,7 +1144,7 @@ function AddPlants() {
                                     ref={intervalEditorRef}
                                     tabIndex={-1}
                                     role='group'
-                                    aria-label='Интервал полива'
+                                    aria-label={t('Интервал полива', 'Watering interval')}
                                 >
                                     <div className='buttonHoldWatering'>
                                         {PRESETS.map(p => (
@@ -1147,20 +1156,20 @@ function AddPlants() {
                                                     applyIntervalDays(p.days)
                                                 }}
                                             >
-                                                {p.label}
+                                                {t(p.label, p.labelEn)}
                                             </button>
                                         ))}
                                     </div>
                                     <div className={`customSchedule ${selectedPreset === 'custom' ? 'active' : ''}`}>
                                         <div>
-                                            <p>Свой график</p>
-                                            <p>Поливать {everyDaysLabel(days)}</p>
+                                            <p>{t('Свой график', 'Custom schedule')}</p>
+                                            <p>{t('Поливать', 'Water')} {everyDaysLabel(days)}</p>
                                         </div>
                                         <div style={{ display: 'flex', gap: 8 }}>
-                                            <button type='button' className='counterBtn' onClick={dec} aria-label="Уменьшить">
+                                            <button type='button' className='counterBtn' onClick={dec} aria-label={t('Уменьшить', 'Decrease')}>
                                                 <ThemedIcon src={minus} alt="" aria-hidden="true" />
                                             </button>
-                                            <button type='button' className='counterBtn' onClick={inc} aria-label="Увеличить">
+                                            <button type='button' className='counterBtn' onClick={inc} aria-label={t('Увеличить', 'Increase')}>
                                                 <img src={plus} alt="" aria-hidden="true" />
                                             </button>
                                         </div>
@@ -1173,14 +1182,14 @@ function AddPlants() {
                                         onClick={openWateringAdvice}
                                         disabled={!name.trim()}
                                     >
-                                        Уточнить у ИИ, если условия необычные
+                                        {t('Уточнить у ИИ, если условия необычные', 'Ask AI if the conditions are unusual')}
                                     </button>
                                 </div>
                             </div>
                             <div className='presetPlantCheck'>
                                 <div>
                                     <div className='headerOfBlockWatering'>
-                                        <p>Когда поливать</p>
+                                        <p>{t('Когда поливать', 'When to water')}</p>
                                         <button
                                             type='button'
                                             className='askAI wateringAdviceTrigger plantAdviceLink'
@@ -1189,7 +1198,7 @@ function AddPlants() {
                                             aria-busy={isAskingWateringTime}
                                         >
                                             <img src={sparkles} alt="" aria-hidden="true" />
-                                            <span>{isAskingWateringTime ? 'Подбираю…' : 'Спросить ИИ'}</span>
+                                            <span>{isAskingWateringTime ? t('Подбираю…', 'Choosing…') : t('Спросить ИИ', 'Ask AI')}</span>
                                         </button>
                                     </div>
                                     <div className='buttonHoldPreset'>
@@ -1200,11 +1209,11 @@ function AddPlants() {
                                                 className={`wateringPreset ${selectedWatering === w.id ? 'active' : ''}`}
                                                 onClick={() => setSelectedWatering(w.id)}
                                             >
-                                                {w.label}
+                                                {t(w.label, w.labelEn)}
                                             </button>
                                         ))}
                                     </div>
-                                    <p className='commentOfPreset'>Выберите время напоминания. Частоту подбирайте с учётом вида растения и того, как просыхает грунт.</p>
+                                    <p className='commentOfPreset'>{t('Выберите время напоминания. Частоту подбирайте с учётом вида растения и того, как просыхает грунт.', 'Choose the reminder time. Adjust the frequency based on the plant species and how the soil dries out.')}</p>
                                 </div>
                             </div>
                             <div className='buttonOfslider'>
@@ -1213,37 +1222,37 @@ function AddPlants() {
                                     className='backSlidewatering'
                                     onClick={() => goToStep(1)}
                                 >
-                                    Назад
+                                    {t('Назад', 'Back')}
                                 </button>
                                 <button
                                     type="button"
                                     className='nextSlidewatering'
                                     onClick={() => goToStep(3)}
                                 >
-                                    Далее: Напоминания
+                                    {t('Далее: Напоминания', 'Next: Reminders')}
                                 </button>
                             </div>
                         </div>
                     </div>
                     <div className={`thirdSection ${step === 3 ? 'active' : ''} ${leaving === 3 ? 'leaving' : ''}`}>
                         <div className='headerfirstStepCheck'>
-                            <p>Шаг 3 из 3 · Напоминания и заметки</p>
-                            <p>Готово — сохраните растение</p>
+                            <p>{t('Шаг 3 из 3 · Напоминания и заметки', 'Step 3 of 3 · Reminders and notes')}</p>
+                            <p>{t('Готово — сохраните растение', 'Done — save the plant')}</p>
                         </div>
                         <div className='blocksOfWeekDay'>
                             <div className='headerOfBlockWatering'>
-                                <p>Напоминания</p>
+                                <p>{t('Напоминания', 'Reminders')}</p>
                             </div>
                             <div className='godblocksOfNotification'>
                                 <div className='blocksOfNotification'>
-                                    <p>Утреннее напоминание</p>
-                                    <p>В день полива</p>
+                                    <p>{t('Утреннее напоминание', 'Morning reminder')}</p>
+                                    <p>{t('В день полива', 'On watering day')}</p>
                                 </div>
                                 <label className="apple-switch">
                                     <input
                                         type="checkbox"
                                         checked={notifyMorning}
-                                        aria-label="Утреннее напоминание"
+                                        aria-label={t('Утреннее напоминание', 'Morning reminder')}
                                         onChange={(e) => setNotifyMorning(e.target.checked)}
                                     />
                                     <span className="slider"></span>
@@ -1252,14 +1261,14 @@ function AddPlants() {
 
                             <div className='godblocksOfNotification'>
                                 <div className='blocksOfNotification'>
-                                    <p>Напоминать за день</p>
-                                    <p>За день до полива</p>
+                                    <p>{t('Напоминать за день', 'Remind a day before')}</p>
+                                    <p>{t('За день до полива', 'One day before watering')}</p>
                                 </div>
                                 <label className="apple-switch">
                                     <input
                                         type="checkbox"
                                         checked={notifyDayBefore}
-                                        aria-label="Напоминать за день"
+                                        aria-label={t('Напоминать за день', 'Remind a day before')}
                                         onChange={(e) => setNotifyDayBefore(e.target.checked)}
                                     />
                                     <span className="slider"></span>
@@ -1267,10 +1276,10 @@ function AddPlants() {
                             </div>
                             <p className='commentOfPreset'>
                                 {!canRestrictWeekdays
-                                    ? 'Полив попадает на разные дни недели — дни ниже показывают ближайшие поливы, а напоминание придёт в каждый день полива. Ограничить дни недели можно при графике «каждый день» или кратном 7.'
+                                    ? t('Полив попадает на разные дни недели — дни ниже показывают ближайшие поливы, а напоминание придёт в каждый день полива. Ограничить дни недели можно при графике «каждый день» или кратном 7.', 'Watering falls on different weekdays — the days below show upcoming waterings, and a reminder will arrive on each watering day. You can restrict weekdays with an “every day” schedule or an interval that is a multiple of 7.')
                                     : selectedDays.length === 0
-                                        ? 'Напоминание придёт в каждый день полива. При необходимости ограничьте дни недели.'
-                                        : 'Дни выбраны по частоте полива. При необходимости измените их вручную.'}
+                                        ? t('Напоминание придёт в каждый день полива. При необходимости ограничьте дни недели.', 'A reminder will arrive on each watering day. Restrict the weekdays if needed.')
+                                        : t('Дни выбраны по частоте полива. При необходимости измените их вручную.', 'The days are selected based on the watering frequency. Change them manually if needed.')}
                             </p>
                             <div className='buttonHoldWeekday'>
                                 {WEEKDAY.map(w => {
@@ -1290,7 +1299,7 @@ function AddPlants() {
                                             disabled={!canRestrictWeekdays}
                                             aria-pressed={canRestrictWeekdays ? isSelected : undefined}
                                         >
-                                            {w.label}
+                                            {t(w.label, w.labelEn)}
                                         </button>
                                     )
                                 })}
@@ -1300,7 +1309,7 @@ function AddPlants() {
                                     {weekdayPreview.map(item => (
                                         <span key={item.date.getTime()}>
                                             {formatPreviewDate(item.date)}
-                                            <b>{WEEKDAY_LABELS.get(item.weekday)}</b>
+                                            <b>{t(WEEKDAY_LABELS.get(item.weekday), WEEKDAY_LABELS_EN.get(item.weekday))}</b>
                                         </span>
                                     ))}
                                 </p>
@@ -1313,9 +1322,9 @@ function AddPlants() {
                                 onChange={event => setJustWatered(event.target.checked)}
                             />
                             <span>
-                                <span className='justWateredTitle'>Я только что полил</span>
+                                <span className='justWateredTitle'>{t('Я только что полил', 'I just watered it')}</span>
                                 <span className='justWateredHint'>
-                                    Создадим первую запись в истории и отсчитаем график от сегодня
+                                    {t('Создадим первую запись в истории и отсчитаем график от сегодня', 'We will create the first history entry and count the schedule from today')}
                                 </span>
                             </span>
                         </label>
@@ -1325,14 +1334,14 @@ function AddPlants() {
                                 className='backSlidewatering'
                                 onClick={backToIntervalStep}
                             >
-                                Назад
+                                {t('Назад', 'Back')}
                             </button>
                             <button
                                 type="submit"
                                 className='nextSlidewatering'
                                 disabled={isSubmitting}
                             >
-                                {isSubmitting ? 'Сохраняем…' : 'Сохранить растение'}
+                                {isSubmitting ? t('Сохраняем…', 'Saving…') : t('Сохранить растение', 'Save plant')}
                             </button>
                         </div>
                     </div>
@@ -1356,37 +1365,35 @@ function AddPlants() {
                         >
                             <header className='wateringAdviceHeader'>
                                 <div>
-                                    <h2 id='wateringTimeAdviceTitle'>Когда лучше поливать?</h2>
+                                    <h2 id='wateringTimeAdviceTitle'>{t('Когда лучше поливать?', 'When is the best time to water?')}</h2>
                                     <p id='wateringTimeAdviceDescription'>
-                                        Подберу время с учётом растения и частоты полива.
+                                        {t('Подберу время с учётом растения и частоты полива.', 'I will choose a time based on the plant and watering frequency.')}
                                     </p>
                                 </div>
                                 <button
                                     type='button'
                                     className='wateringAdviceClose'
                                     onClick={() => setIsWateringTimeDialogOpen(false)}
-                                    aria-label='Закрыть рекомендацию'
+                                    aria-label={t('Закрыть рекомендацию', 'Close recommendation')}
                                 >
                                     ×
                                 </button>
                             </header>
                             <div className='wateringAdviceMessages' aria-live='polite'>
                                 <p className='wateringAdvicePlant'>
-                                    Растение: <strong>{name.trim()}</strong>
+                                    {t('Растение:', 'Plant:')} <strong>{name.trim()}</strong>
                                     {species.trim() && ` · ${species.trim()}`}
-                                    {' · полив '}{everyDaysLabel(days)}
+                                    {' · '}{t('полив', 'watering')}{' '}{everyDaysLabel(days)}
                                 </p>
                                 {isAskingWateringTime && (
                                     <div className='wateringAdviceMessage assistant' role='status'>
-                                        Подбираю подходящее время…
+                                        {t('Подбираю подходящее время…', 'Choosing a suitable time…')}
                                     </div>
                                 )}
                                 {wateringTimeAdvice && (
                                     <div className='wateringRecommendation' role='status'>
                                         <p className='wateringRecommendationInterval'>
-                                            ИИ рекомендует: {
-                                                WATERING.find(option => option.id === wateringTimeAdvice.timeOfDay)?.label
-                                            }
+                                            {t('ИИ рекомендует:', 'AI recommends:')} {wateringLabel(wateringTimeAdvice.timeOfDay)}
                                         </p>
                                         <p>{wateringTimeAdvice.reason}</p>
                                         <button
@@ -1394,7 +1401,7 @@ function AddPlants() {
                                             className='wateringRecommendationApply'
                                             onClick={applyWateringTimeAdvice}
                                         >
-                                            Применить время
+                                            {t('Применить время', 'Apply time')}
                                         </button>
                                     </div>
                                 )}
@@ -1408,7 +1415,7 @@ function AddPlants() {
                                         onClick={requestWateringTimeAdvice}
                                         disabled={isAskingWateringTime}
                                     >
-                                        Попробовать ещё раз
+                                        {t('Попробовать ещё раз', 'Try again')}
                                     </button>
                                 </div>
                             )}
@@ -1437,7 +1444,7 @@ function AddPlants() {
                             type="button"
                             className="toastClose"
                             onClick={closeToast}
-                            aria-label="Закрыть уведомление"
+                            aria-label={t('Закрыть уведомление', 'Close notification')}
                         >
                         </button>
                     </div>

@@ -21,32 +21,40 @@ import {
   hasCareMarkers,
   sortedCareGroups,
 } from '../../utils/careEvents.js'
+import { t } from '../../i18n/ui.js'
 import './MiniCalendar.css'
 import './MiniCalendar.desktop.css'
 import './dark-theme.css'
 
 const WEEK_DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+const WEEK_DAYS_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const DAYS_IN_VIEW = 14
 const MONTH_WEEK_DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
 const DAYS_IN_WEEK = 7
 
+const EN_MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+]
+
 const CARE_GROUP_LABELS = {
-  feed: 'Подкормка',
-  spray: 'Опрыскивание',
-  other: 'Другой уход',
+  feed: ['Подкормка', 'Feeding'],
+  spray: ['Опрыскивание', 'Spraying'],
+  other: ['Другой уход', 'Other care'],
 }
 
 const PLANNED_CARE_GROUP_LABELS = {
-  feed: 'Плановая подкормка',
-  spray: 'Плановое опрыскивание',
-  other: 'Плановый другой уход',
+  feed: ['Плановая подкормка', 'Scheduled feeding'],
+  spray: ['Плановое опрыскивание', 'Scheduled spraying'],
+  other: ['Плановый другой уход', 'Scheduled other care'],
 }
 
 const EMPTY_CARE_MAP = new Map()
 
 const careGroupLabel = (group, isPlanned = false) => {
   const labels = isPlanned ? PLANNED_CARE_GROUP_LABELS : CARE_GROUP_LABELS
-  return labels[group] ?? ''
+  const label = labels[group]
+  return label ? t(label[0], label[1]) : ''
 }
 
 const collectCareGroups = (pastTypes, futureTypes, iso) => {
@@ -67,24 +75,29 @@ const collectCareGroups = (pastTypes, futureTypes, iso) => {
 const capitalize = value => value.charAt(0).toUpperCase() + value.slice(1)
 
 const wateringStateLabels = ({ isFuture, isPast, isOverdue }) => [
-  isFuture && 'будущий полив',
-  isOverdue && 'пропущенный полив',
-  isPast && 'прошлый полив',
+  isFuture && t('будущий полив', 'future watering'),
+  isOverdue && t('пропущенный полив', 'missed watering'),
+  isPast && t('прошлый полив', 'past watering'),
 ].filter(Boolean)
 
 const buildDayLabel = (
   date,
   { isToday, isSelected, isFuture, isPast, isOverdue, careGroups = [] }
 ) => {
-  const parts = [`${dayOfMonth(date)} ${monthGenitive(date)}`]
-  if (isToday) parts.push('сегодня')
+  const parts = [
+    t(
+      `${dayOfMonth(date)} ${monthGenitive(date)}`,
+      `${EN_MONTHS[date.getMonth()]} ${dayOfMonth(date)}`
+    ),
+  ]
+  if (isToday) parts.push(t('сегодня', 'today'))
   const watering = wateringStateLabels({ isFuture, isPast, isOverdue })
   if (watering.length) parts.push(watering.join(', '))
   const care = careGroups
     .map(item => careGroupLabel(item.group, item.planned).toLowerCase())
     .filter(Boolean)
   if (care.length) parts.push(care.join(', '))
-  if (isSelected) parts.push('выбран')
+  if (isSelected) parts.push(t('выбран', 'selected'))
   return parts.join(', ')
 }
 
@@ -159,9 +172,16 @@ const MiniCalendar = forwardRef(function MiniCalendar(
     [anchor]
   )
 
-  const title = `${capitalize(monthNominative(anchor))} ${anchor.getFullYear()}`
+  const title = t(
+    `${capitalize(monthNominative(anchor))} ${anchor.getFullYear()}`,
+    `${EN_MONTHS[anchor.getMonth()]} ${anchor.getFullYear()}`
+  )
   const desktopMonth = useMemo(() => toDate(desktopMonthTime), [desktopMonthTime])
-  const desktopMonthTitle = `${capitalize(monthNominative(desktopMonth))} ${desktopMonth.getFullYear()}`
+  const desktopMonthTitle = t(
+    `${capitalize(monthNominative(desktopMonth))} ${desktopMonth.getFullYear()}`,
+    `${EN_MONTHS[desktopMonth.getMonth()]} ${desktopMonth.getFullYear()}`
+  )
+  const weekDayLabels = WEEK_DAYS.map((label, index) => t(label, WEEK_DAYS_EN[index]))
   const desktopMonthDays = useMemo(() => {
     const firstDay = new Date(desktopMonth.getFullYear(), desktopMonth.getMonth(), 1)
     const lastDay = new Date(desktopMonth.getFullYear(), desktopMonth.getMonth() + 1, 0)
@@ -249,9 +269,9 @@ const MiniCalendar = forwardRef(function MiniCalendar(
   const renderDots = ({ isFuture, isPast, isOverdue }, careGroups = []) => (
     <>
       <div className='mini-calendar__dots' aria-hidden='true'>
-        {isFuture && <span className='dot dot--future' title='Будущий полив' />}
-        {isOverdue && <span className='dot dot--overdue' title='Просроченный или пропущенный полив' />}
-        {isPast && <span className='dot dot--past' title='Прошлый полив' />}
+        {isFuture && <span className='dot dot--future' title={t('Будущий полив', 'Future watering')} />}
+        {isOverdue && <span className='dot dot--overdue' title={t('Просроченный или пропущенный полив', 'Overdue or missed watering')} />}
+        {isPast && <span className='dot dot--past' title={t('Прошлый полив', 'Past watering')} />}
       </div>
       {careGroups.length > 0 && (
         <div className='mini-calendar__care-dots'>
@@ -279,17 +299,17 @@ const MiniCalendar = forwardRef(function MiniCalendar(
           <span key={title}>{title}</span>
         </div>
         <div className='mini-calendar__nav'>
-          <button type='button' onClick={prev} aria-label='Предыдущие 2 недели'>
+          <button type='button' onClick={prev} aria-label={t('Предыдущие 2 недели', 'Previous 2 weeks')}>
             <ThemedIcon src={ArrowLeft} alt='' />
           </button>
-          <button type='button' onClick={next} aria-label='Следующие 2 недели'>
+          <button type='button' onClick={next} aria-label={t('Следующие 2 недели', 'Next 2 weeks')}>
             <ThemedIcon src={ArrowRight} alt='' />
           </button>
         </div>
       </div>
 
       <div className='mini-calendar__weekdays'>
-        {WEEK_DAYS.map(d => (
+        {weekDayLabels.map(d => (
           <span key={d}>{d}</span>
         ))}
       </div>
@@ -297,7 +317,7 @@ const MiniCalendar = forwardRef(function MiniCalendar(
       <div
         className='mini-calendar__grid-wrap'
         role='group'
-        aria-label='Календарь полива, две недели'
+        aria-label={t('Календарь полива, две недели', 'Watering calendar, two weeks')}
         aria-describedby='mini-calendar-legend-mobile'
         ref={mobileGridRef}
         onKeyDown={event => handleGridKeyDown(event, mobileGridRef.current, setMobileFocusIndex)}
@@ -346,27 +366,27 @@ const MiniCalendar = forwardRef(function MiniCalendar(
 
       <div className='mini-calendar__legend' id='mini-calendar-legend-mobile'>
         <span className='legend-item'>
-          <span className='dot dot--future' aria-hidden='true' /> Будущий полив
+          <span className='dot dot--future' aria-hidden='true' /> {t('Будущий полив', 'Future watering')}
         </span>
         <span className='legend-item'>
-          <span className='dot dot--past' aria-hidden='true' /> Прошлый полив
+          <span className='dot dot--past' aria-hidden='true' /> {t('Прошлый полив', 'Past watering')}
         </span>
         <span className='legend-item'>
-          <span className='dot dot--overdue' aria-hidden='true' /> Пропущенный/просроченный
+          <span className='dot dot--overdue' aria-hidden='true' /> {t('Пропущенный/просроченный', 'Missed/overdue')}
         </span>
         <span className='legend-item'>
-          <span className='legend-today-swatch' aria-hidden='true' /> Сегодня
+          <span className='legend-today-swatch' aria-hidden='true' /> {t('Сегодня', 'Today')}
         </span>
         {showCareLegend && (
           <>
             <span className='legend-item legend-item--care'>
-              <span className='care-dot care-dot--feed' aria-hidden='true' /> Подкормка
+              <span className='care-dot care-dot--feed' aria-hidden='true' /> {t('Подкормка', 'Feeding')}
             </span>
             <span className='legend-item legend-item--care'>
-              <span className='care-dot care-dot--spray' aria-hidden='true' /> Опрыскивание
+              <span className='care-dot care-dot--spray' aria-hidden='true' /> {t('Опрыскивание', 'Spraying')}
             </span>
             <span className='legend-item legend-item--care'>
-              <span className='care-dot care-dot--other' aria-hidden='true' /> Другой уход
+              <span className='care-dot care-dot--other' aria-hidden='true' /> {t('Другой уход', 'Other care')}
             </span>
           </>
         )}
@@ -378,21 +398,21 @@ const MiniCalendar = forwardRef(function MiniCalendar(
             <span>{desktopMonthTitle}</span>
           </div>
           <div className='mini-calendar__nav'>
-            <button type='button' onClick={prevDesktopMonth} aria-label='Предыдущий месяц'>
+            <button type='button' onClick={prevDesktopMonth} aria-label={t('Предыдущий месяц', 'Previous month')}>
               <ThemedIcon src={ArrowLeft} alt='' />
             </button>
-            <button type='button' onClick={nextDesktopMonth} aria-label='Следующий месяц'>
+            <button type='button' onClick={nextDesktopMonth} aria-label={t('Следующий месяц', 'Next month')}>
               <ThemedIcon src={ArrowRight} alt='' />
             </button>
           </div>
         </div>
         <div className='mini-calendar__weekdays'>
-          {MONTH_WEEK_DAYS.map(day => <span key={day}>{day}</span>)}
+          {MONTH_WEEK_DAYS.map((day, index) => <span key={day}>{t(day, WEEK_DAYS_EN[index])}</span>)}
         </div>
         <div
           className='mini-calendar__month-grid'
           role='group'
-          aria-label='Календарь полива, месяц'
+          aria-label={t('Календарь полива, месяц', 'Watering calendar, month')}
           aria-describedby='mini-calendar-legend-desktop'
           ref={desktopGridRef}
           onKeyDown={event => handleGridKeyDown(event, desktopGridRef.current, setDesktopFocusIndex)}
@@ -436,15 +456,15 @@ const MiniCalendar = forwardRef(function MiniCalendar(
           })}
         </div>
         <div className='mini-calendar__desktop-legend' id='mini-calendar-legend-desktop'>
-          <span><i className='dot dot--future' aria-hidden='true' /> Будущий полив</span>
-          <span><i className='dot dot--past' aria-hidden='true' /> Прошлый полив</span>
-          <span><i className='dot dot--overdue' aria-hidden='true' /> Пропущенный/просроченный</span>
-          <span><span className='legend-today-swatch' aria-hidden='true' /> Сегодня</span>
+          <span><i className='dot dot--future' aria-hidden='true' /> {t('Будущий полив', 'Future watering')}</span>
+          <span><i className='dot dot--past' aria-hidden='true' /> {t('Прошлый полив', 'Past watering')}</span>
+          <span><i className='dot dot--overdue' aria-hidden='true' /> {t('Пропущенный/просроченный', 'Missed/overdue')}</span>
+          <span><span className='legend-today-swatch' aria-hidden='true' /> {t('Сегодня', 'Today')}</span>
           {showCareLegend && (
             <>
-              <span><i className='care-dot care-dot--feed' aria-hidden='true' /> Подкормка</span>
-              <span><i className='care-dot care-dot--spray' aria-hidden='true' /> Опрыскивание</span>
-              <span><i className='care-dot care-dot--other' aria-hidden='true' /> Другой уход</span>
+              <span><i className='care-dot care-dot--feed' aria-hidden='true' /> {t('Подкормка', 'Feeding')}</span>
+              <span><i className='care-dot care-dot--spray' aria-hidden='true' /> {t('Опрыскивание', 'Spraying')}</span>
+              <span><i className='care-dot care-dot--other' aria-hidden='true' /> {t('Другой уход', 'Other care')}</span>
             </>
           )}
         </div>

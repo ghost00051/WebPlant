@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import IconTile from '../../assets/IconTile.svg'
 import ThemedIcon from '../ThemedIcon/ThemedIcon'
 import { ADD_TAB, PRIMARY_TABS, TAB_ELEMENT_ID, TAB_PANEL_ID } from './tabs.js'
+import { t } from '../../i18n/ui.js'
 import '../tools/tools.css'
 import './dark-theme.css'
 import './adaptiv.css'
@@ -57,11 +58,11 @@ function Tools ({ onTabChange, activeTab }) {
 
     return (
         <div className="toolsWrapper">
-            <nav className="tabbar" aria-label="Основная навигация">
+            <nav className="tabbar" aria-label={t('Основная навигация', 'Main navigation')}>
                 <div
                     className="tabbarTabs"
                     role="tablist"
-                    aria-label="Разделы приложения"
+                    aria-label={t('Разделы приложения', 'App sections')}
                 >
                     {PRIMARY_TABS.map((tab, index) => {
                         const isActive = tab.id === selectedTab
@@ -106,8 +107,8 @@ function Tools ({ onTabChange, activeTab }) {
             >
                 <ThemedIcon src={IconTile} alt="" />
                 <span>
-                    <strong>Спросить ИИ-помощника</strong>
-                    <small>Подскажет, когда и как поливать</small>
+                    <strong>{t('Спросить ИИ-помощника', 'Ask the AI assistant')}</strong>
+                    <small>{t('Подскажет, когда и как поливать', 'It will tell you when and how to water')}</small>
                 </span>
             </button>
         </div>

@@ -105,7 +105,7 @@ function buildWebApplication(html) {
   return JSON.parse(block[1])
 }
 
-function setPageMetadata(html, { title, description, canonical, indexable, structuredData, keepTemplateStructuredData = false, ogImage, ogImageAlt, ogType = 'website', articlePublishedTime, articleModifiedTime, articleSection, omitCanonical = false, omitOgUrl = false }) {
+function setPageMetadata(html, { title, description, canonical, indexable, structuredData, keepTemplateStructuredData = false, ogImage, ogImageAlt, ogType = 'website', articlePublishedTime, articleModifiedTime, articleSection, omitCanonical = false, omitOgUrl = false, lang = 'ru', ogLocale, alternates = null }) {
   let page = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`)
   page = replaceMeta(page, 'name', 'description', description)
   page = replaceMeta(
@@ -147,6 +147,20 @@ function setPageMetadata(html, { title, description, canonical, indexable, struc
     page = page.replace(/\s*<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, '')
   } else {
     page = replaceCanonical(page, canonical)
+  }
+
+  if (lang && lang !== 'ru') {
+    page = page.replace(/<html\s+lang="[^"]*"/i, `<html lang="${escapeHtml(lang)}">`)
+  }
+  if (ogLocale) {
+    page = replaceMeta(page, 'property', 'og:locale', ogLocale)
+  }
+  page = page.replace(/\s*<link\s+rel="alternate"\s+hreflang="[^"]*"[^>]*>/gi, '')
+  if (Array.isArray(alternates) && alternates.length) {
+    const alternateTags = alternates
+      .map(alt => `<link rel="alternate" hreflang="${escapeHtml(alt.hreflang)}" href="${escapeHtml(alt.href)}">`)
+      .join('\n  ')
+    page = page.replace('</head>', `  ${alternateTags}\n</head>`)
   }
 
   const templateStructuredData = keepTemplateStructuredData ? buildWebApplication(html) : null
@@ -305,6 +319,10 @@ try {
     { PLANTS },
     { ARTICLES },
     seoMetaModule,
+    plantsEnModule,
+    careArticlesEnModule,
+    enSiteModule,
+    seoAlternatesModule,
   ] = await Promise.all([
     vite.ssrLoadModule('/src/App.jsx'),
     import('react-router-dom'),
@@ -312,11 +330,31 @@ try {
     vite.ssrLoadModule('/src/data/plants.js'),
     vite.ssrLoadModule('/src/data/careArticles.js'),
     vite.ssrLoadModule('/src/data/seoMeta.js'),
+    vite.ssrLoadModule('/src/data/plantsEn.js'),
+    vite.ssrLoadModule('/src/data/careArticlesEn.js'),
+    vite.ssrLoadModule('/src/data/enSite.js'),
+    vite.ssrLoadModule('/src/data/seoAlternates.js'),
   ])
 
-  const { HOME_PATH, PLANTS_PATH, CARE_PATH, plantPath, articlePath, SECTION_META } =
-    siteMapModule
+  const {
+    HOME_PATH,
+    PLANTS_PATH,
+    CARE_PATH,
+    EN_HOME_PATH,
+    EN_PLANTS_PATH,
+    EN_CARE_PATH,
+    plantPath,
+    articlePath,
+    enPlantPath,
+    enArticlePath,
+    SECTION_META,
+  } = siteMapModule
   const { getPlantMeta, getArticleMeta } = seoMetaModule
+  const { PLANTS_EN, EN_PLANT_META } = plantsEnModule
+  const { ARTICLES_EN, EN_ARTICLE_META } = careArticlesEnModule
+  const { EN_HOME_META, EN_PLANTS_META, EN_CARE_META, EN_HOME_FAQ, EN_CARE_INDEX_FAQ } =
+    enSiteModule
+  const { getAlternates } = seoAlternatesModule
 
   const template = await readFile(resolve(outputDirectory, 'index.html'), 'utf8')
   const skeletonCss = await readFile(
@@ -354,6 +392,7 @@ try {
       description: SECTION_META.home.description,
       canonical: `${siteUrl}/`,
       indexable: true,
+      alternates: getAlternates(HOME_PATH),
       keepTemplateStructuredData: true,
       structuredData: [
         {
@@ -410,6 +449,7 @@ try {
       description: SECTION_META.plants.description,
       canonical: `${siteUrl}${PLANTS_PATH}`,
       indexable: true,
+      alternates: getAlternates(PLANTS_PATH),
       structuredData: [
         buildBreadcrumbs([{ label: 'Справочник растений', path: PLANTS_PATH }]),
         {
@@ -484,6 +524,7 @@ try {
         description: meta.description,
         canonical: `${siteUrl}${path}`,
         indexable: true,
+        alternates: getAlternates(path),
         ogType: 'article',
         articlePublishedTime: isoDateTime(plant.updated || buildDate),
         articleModifiedTime: isoDateTime(plant.updated || buildDate),
@@ -506,6 +547,7 @@ try {
       description: SECTION_META.care.description,
       canonical: `${siteUrl}${CARE_PATH}`,
       indexable: true,
+      alternates: getAlternates(CARE_PATH),
       structuredData: [
         buildBreadcrumbs([{ label: 'Уход', path: CARE_PATH }]),
         {
@@ -579,6 +621,7 @@ try {
         description: meta.description,
         canonical: `${siteUrl}${path}`,
         indexable: true,
+        alternates: getAlternates(path),
         ogType: 'article',
         articlePublishedTime: isoDateTime(lastmod),
         articleModifiedTime: isoDateTime(lastmod),
@@ -587,6 +630,279 @@ try {
       }
     )
     await writeFile(resolve(outputDirectory, `care-${article.slug}.html`), page)
+    sitemapEntries.push({ path, lastmod, changefreq: 'monthly', priority: '0.7' })
+  }
+
+  {
+    const page = setPageMetadata(renderPage(EN_HOME_PATH), {
+      title: EN_HOME_META.title,
+      description: EN_HOME_META.description,
+      canonical: `${siteUrl}${EN_HOME_PATH}`,
+      indexable: true,
+      lang: 'en',
+      ogLocale: 'en_US',
+      alternates: getAlternates(EN_HOME_PATH),
+      structuredData: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: 'Lejka',
+          alternateName: 'Лейка',
+          url: `${siteUrl}${EN_HOME_PATH}`,
+          description:
+            'A free app for planning houseplant watering, keeping a plant collection and getting care reminders.',
+          applicationCategory: 'LifestyleApplication',
+          operatingSystem: 'Web',
+          inLanguage: 'en',
+          isAccessibleForFree: true,
+          featureList: [
+            'Watering schedule for every plant',
+            'Care calendar and reminders',
+            'Plant collection with photos',
+            'Web push reminders',
+            'AI care advice'
+          ],
+          screenshot: `${siteUrl}/og-image.png`,
+          creator: { '@type': 'Person', name: 'Ivan Nikitin' },
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/InStock'
+          }
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'Lejka',
+          alternateName: 'Лейка',
+          url: `${siteUrl}${EN_HOME_PATH}`,
+          inLanguage: 'en',
+          description: EN_HOME_META.description,
+          publisher: {
+            '@type': 'Organization',
+            name: 'Lejka',
+            url: `${siteUrl}/`,
+            logo: {
+              '@type': 'ImageObject',
+              url: `${siteUrl}/icons/icon-512.png`,
+              width: 512,
+              height: 512
+            }
+          }
+        },
+        buildFaqPage(EN_HOME_FAQ)
+      ]
+    })
+    await writeFile(resolve(outputDirectory, 'en.html'), page)
+    sitemapEntries.push({
+      path: EN_HOME_PATH,
+      lastmod: EN_HOME_META.updated || buildDate,
+      changefreq: 'weekly',
+      priority: '0.9'
+    })
+  }
+
+  {
+    const page = setPageMetadata(renderPage(EN_PLANTS_PATH), {
+      title: EN_PLANTS_META.title,
+      description: EN_PLANTS_META.description,
+      canonical: `${siteUrl}${EN_PLANTS_PATH}`,
+      indexable: true,
+      lang: 'en',
+      ogLocale: 'en_US',
+      alternates: getAlternates(EN_PLANTS_PATH),
+      structuredData: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}${EN_HOME_PATH}` },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Plant guides',
+              item: `${siteUrl}${EN_PLANTS_PATH}`
+            }
+          ]
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: 'Houseplant watering guides',
+          itemListElement: PLANTS_EN.map((plant, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: `${plant.name}: watering and care`,
+            url: `${siteUrl}${enPlantPath(plant.slug)}`
+          }))
+        }
+      ]
+    })
+    await writeFile(resolve(outputDirectory, 'en-plants.html'), page)
+    sitemapEntries.push({
+      path: EN_PLANTS_PATH,
+      lastmod: EN_PLANTS_META.updated || buildDate,
+      changefreq: 'monthly',
+      priority: '0.9'
+    })
+  }
+
+  for (const plant of PLANTS_EN) {
+    const path = enPlantPath(plant.slug)
+    const meta = EN_PLANT_META[plant.slug]
+    if (!meta) throw new Error(`Нет EN-метаданных для растения «${plant.slug}»`)
+    const headline = plant.h1 || `${plant.name}: watering and care`
+    const structuredData = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}${EN_HOME_PATH}` },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Plant guides',
+            item: `${siteUrl}${EN_PLANTS_PATH}`
+          },
+          { '@type': 'ListItem', position: 3, name: plant.name, item: `${siteUrl}${path}` }
+        ]
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline,
+        description: meta.description,
+        inLanguage: 'en',
+        datePublished: plant.updated,
+        dateModified: plant.updated,
+        articleSection: 'Plant guides',
+        image: [
+          `${siteUrl}/og-image.png`,
+          ...(plant.image ? [`${siteUrl}${plant.image}`] : [])
+        ],
+        mainEntityOfPage: `${siteUrl}${path}`,
+        author: { '@type': 'Person', name: 'Ivan Nikitin' },
+        publisher: { '@type': 'Organization', name: 'Lejka', url: `${siteUrl}/` }
+      }
+    ]
+    if (plant.faq?.length) structuredData.push(buildFaqPage(plant.faq))
+
+    const page = setPageMetadata(renderPage(path), {
+      title: meta.title,
+      description: meta.description,
+      canonical: `${siteUrl}${path}`,
+      indexable: true,
+      lang: 'en',
+      ogLocale: 'en_US',
+      alternates: getAlternates(path),
+      ogType: 'article',
+      articlePublishedTime: isoDateTime(plant.updated),
+      articleModifiedTime: isoDateTime(plant.updated),
+      articleSection: 'Plant guides',
+      structuredData
+    })
+    await writeFile(resolve(outputDirectory, `en-plants-${plant.slug}.html`), page)
+    sitemapEntries.push({ path, lastmod: plant.updated, changefreq: 'monthly', priority: '0.8' })
+  }
+
+  {
+    const page = setPageMetadata(renderPage(EN_CARE_PATH), {
+      title: EN_CARE_META.title,
+      description: EN_CARE_META.description,
+      canonical: `${siteUrl}${EN_CARE_PATH}`,
+      indexable: true,
+      lang: 'en',
+      ogLocale: 'en_US',
+      alternates: getAlternates(EN_CARE_PATH),
+      structuredData: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}${EN_HOME_PATH}` },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Care guides',
+              item: `${siteUrl}${EN_CARE_PATH}`
+            }
+          ]
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: 'Houseplant care guides',
+          itemListElement: ARTICLES_EN.map((article, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: article.title,
+            url: `${siteUrl}${enArticlePath(article.slug)}`
+          }))
+        },
+        buildFaqPage(EN_CARE_INDEX_FAQ)
+      ]
+    })
+    await writeFile(resolve(outputDirectory, 'en-care.html'), page)
+    sitemapEntries.push({
+      path: EN_CARE_PATH,
+      lastmod: latestContentDate(ARTICLES_EN) || buildDate,
+      changefreq: 'weekly',
+      priority: '0.9'
+    })
+  }
+
+  for (const article of ARTICLES_EN) {
+    const path = enArticlePath(article.slug)
+    const lastmod = article.updated || buildDate
+    const meta = EN_ARTICLE_META[article.slug]
+    if (!meta) throw new Error(`Нет EN-метаданных для статьи «${article.slug}»`)
+    const structuredData = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}${EN_HOME_PATH}` },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Care guides',
+            item: `${siteUrl}${EN_CARE_PATH}`
+          },
+          { '@type': 'ListItem', position: 3, name: article.title, item: `${siteUrl}${path}` }
+        ]
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: article.title,
+        description: article.description,
+        inLanguage: 'en',
+        datePublished: lastmod,
+        dateModified: lastmod,
+        image: [`${siteUrl}/og-image.png`],
+        mainEntityOfPage: `${siteUrl}${path}`,
+        author: { '@type': 'Person', name: 'Ivan Nikitin' },
+        publisher: { '@type': 'Organization', name: 'Lejka', url: `${siteUrl}/` }
+      }
+    ]
+    if (article.faq?.length) structuredData.push(buildFaqPage(article.faq))
+
+    const page = setPageMetadata(renderPage(path), {
+      title: meta.title,
+      description: meta.description,
+      canonical: `${siteUrl}${path}`,
+      indexable: true,
+      lang: 'en',
+      ogLocale: 'en_US',
+      alternates: getAlternates(path),
+      ogType: 'article',
+      articlePublishedTime: isoDateTime(lastmod),
+      articleModifiedTime: isoDateTime(lastmod),
+      articleSection: 'Care guides',
+      structuredData
+    })
+    await writeFile(resolve(outputDirectory, `en-care-${article.slug}.html`), page)
     sitemapEntries.push({ path, lastmod, changefreq: 'monthly', priority: '0.7' })
   }
 

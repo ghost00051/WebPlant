@@ -15,7 +15,8 @@ import {
     subscribeOverlays
 } from '../../utils/overlayQueue.js'
 import { COOKIE_SETTINGS_EVENT, notifyCookieConsentSaved } from '../../utils/cookieConsentSettings.js'
-import privacyPolicyDocument from '../../../document/PrivacyPolicy.pdf'
+import { LEGAL_DOCS } from '../../i18n/legalDocs.js'
+import { getUiLang } from '../../i18n/ui.js'
 import './CookieConsentManager.css'
 import './dark-theme.css'
 
@@ -28,6 +29,67 @@ const METRIKA_MASK_CLASSES = ['ym-hide-content', 'ym-disable-keys']
 const REVOKE_RETURN_FLAG = 'webplant-cookie-consent-reopen'
 const ANALYTICS_COOKIE_PATTERN = /^(_ga|_ga_|_gid|_gcl|_gat|_ym)/
 const METRIKA_SCRIPT_SRC = `https://mc.yandex.ru/metrika/tag.js?id=${METRIKA_ID}`
+
+const TEXT = {
+    ru: {
+        title: 'Настройки cookie',
+        closeSettings: 'Закрыть настройки cookie',
+        closeRequestLabel: 'Закрыть и оставить только необходимые cookie',
+        closeRequestTitle: 'Оставить только необходимые cookie',
+        analyticsOn: 'Аналитика включена: Яндекс.Метрика и Google Analytics собирают обезличенную статистику посещений. Если отозвать согласие, скрипты аналитики перестанут загружаться, а их cookie будут удалены.',
+        analyticsOff: 'Аналитика выключена: Яндекс.Метрика и Google Analytics не загружаются и не собирают данные. Вы можете разрешить её в любой момент.',
+        request: 'Обязательные cookie нужны для работы сайта. С вашего разрешения «Лейка» включает аналитику — Яндекс.Метрику (просмотр веб-сеансов и карты кликов) и Google Analytics (обезличенная статистика посещений). Без разрешения аналитические скрипты не загружаются. Выбор можно изменить позднее.',
+        privacyLead: 'Подробнее — в',
+        privacyLink: 'Политике обработки персональных данных',
+        retry: 'Повторить проверку',
+        saving: 'Сохраняем…',
+        withdraw: 'Отозвать согласие на аналитику',
+        allow: 'Разрешить аналитику',
+        essentialOnly: 'Только обязательные',
+        close: 'Закрыть'
+    },
+    en: {
+        title: 'Cookie settings',
+        closeSettings: 'Close cookie settings',
+        closeRequestLabel: 'Close and keep only essential cookies',
+        closeRequestTitle: 'Keep only essential cookies',
+        analyticsOn: 'Analytics is on: Yandex Metrica and Google Analytics collect anonymized visit statistics. If you withdraw consent, the analytics scripts will stop loading and their cookies will be deleted.',
+        analyticsOff: 'Analytics is off: Yandex Metrica and Google Analytics are not loaded and do not collect data. You can allow analytics at any time.',
+        request: 'Essential cookies are required for the site to work. With your permission, Lejka enables analytics — Yandex Metrica (web session recording and click maps) and Google Analytics (anonymized visit statistics). Without your permission, analytics scripts are not loaded. You can change your choice later.',
+        privacyLead: 'Read more in our',
+        privacyLink: 'Privacy Policy',
+        retry: 'Try again',
+        saving: 'Saving…',
+        withdraw: 'Withdraw analytics consent',
+        allow: 'Allow analytics',
+        essentialOnly: 'Essential only',
+        close: 'Close'
+    }
+}
+
+const ERROR_TEXT_EN = {
+    'Не удалось сохранить выбор.': 'Could not save your choice.',
+    'Не удалось проверить выбор cookie.': 'Could not check your cookie choice.',
+    'Не удалось загрузить настройки cookie.': 'Could not load cookie settings.',
+    'Сервер вернул некорректные настройки cookie.': 'The server returned invalid cookie settings.',
+    'Внутренняя ошибка сервера': 'Internal server error',
+    'Необходима авторизация': 'Please sign in and try again.',
+    'Не авторизован': 'Please sign in and try again.',
+    'Пользователь не найден': 'User not found.',
+    'Некорректный тип согласия': 'Invalid consent type.',
+    'Некорректные данные согласия': 'Invalid consent data.',
+    'Передан некорректный список согласий': 'Invalid consent list.',
+    'Некорректные данные запроса': 'Invalid request data.',
+    'Активное согласие уже существует': 'An active consent already exists.',
+    'Активное согласие не найдено': 'No active consent found.',
+    'Согласия для этого гостя не найдены': 'No consents found for this guest.'
+}
+
+function translateErrorMessage(message, isEnglish) {
+    if (!isEnglish) return message
+    if (ERROR_TEXT_EN[message]) return ERROR_TEXT_EN[message]
+    return /[\u0400-\u04FF]/.test(message) ? 'Something went wrong. Please try again.' : message
+}
 
 async function getErrorMessage(response, fallback) {
     try {
@@ -229,6 +291,8 @@ async function fetchAccountScope(signal) {
 
 function CookieConsentManager() {
     const location = useLocation()
+    const isEnglish = getUiLang() === 'en'
+    const text = isEnglish ? TEXT.en : TEXT.ru
     const isAuthPath = AUTH_PATHS.has(location.pathname)
     const isNarrowViewport = useIsNarrowViewport()
     const [consentLoaded, setConsentLoaded] = useState(false)
@@ -381,8 +445,6 @@ function CookieConsentManager() {
         location.search
     ])
 
-    // Оповещаем маяк посещений: визит должен уйти сразу после согласия на аналитику,
-    // в том числе если его дали позже загрузки страницы или согласие уже было на сервере.
     useEffect(() => {
         if (!consentLoaded || !analyticsAccepted) return
         notifyCookieConsentSaved(true)
@@ -443,7 +505,6 @@ function CookieConsentManager() {
         try {
             await saveConsentToServer(acceptOptionalCookies)
 
-            // Маяк посещений: сохранили согласие — можно отправить визит без перезагрузки.
             notifyCookieConsentSaved(acceptOptionalCookies)
 
             const wasAnalyticsAccepted = analyticsAccepted
@@ -577,9 +638,9 @@ function CookieConsentManager() {
 
     const description = bannerMode === 'settings'
         ? (analyticsAccepted
-            ? 'Аналитика включена: Яндекс.Метрика и Google Analytics собирают обезличенную статистику посещений. Если отозвать согласие, скрипты аналитики перестанут загружаться, а их cookie будут удалены.'
-            : 'Аналитика выключена: Яндекс.Метрика и Google Analytics не загружаются и не собирают данные. Вы можете разрешить её в любой момент.')
-        : 'Обязательные cookie нужны для работы сайта. С вашего разрешения «Лейка» включает аналитику — Яндекс.Метрику (просмотр веб-сеансов и карты кликов) и Google Analytics (обезличенная статистика посещений). Без разрешения аналитические скрипты не загружаются. Выбор можно изменить позднее.'
+            ? text.analyticsOn
+            : text.analyticsOff)
+        : text.request
 
     return (
         <>
@@ -596,17 +657,17 @@ function CookieConsentManager() {
                 >
                     <div className='cookieConsentHeader'>
                         <h2 className='cookieConsentTitle' id='cookieConsentTitle'>
-                            Настройки cookie
+                            {text.title}
                         </h2>
                         <button
                             type='button'
                             className='cookieConsentClose'
                             aria-label={bannerMode === 'settings'
-                                ? 'Закрыть настройки cookie'
-                                : 'Закрыть и оставить только необходимые cookie'}
+                                ? text.closeSettings
+                                : text.closeRequestLabel}
                             title={bannerMode === 'settings'
-                                ? 'Закрыть настройки cookie'
-                                : 'Оставить только необходимые cookie'}
+                                ? text.closeSettings
+                                : text.closeRequestTitle}
                             disabled={isSaving}
                             onClick={() => {
                                 if (bannerMode === 'settings') closeBanner()
@@ -618,17 +679,21 @@ function CookieConsentManager() {
                     </div>
                     <div className='cookieConsentCopy'>
                         <p id='cookieConsentDescription'>
-                            {description} Подробнее — в{' '}
+                            {description} {text.privacyLead}{' '}
                             <a
-                                href={privacyPolicyDocument}
+                                href={LEGAL_DOCS.privacy[getUiLang()]}
                                 target='_blank'
                                 rel='noreferrer'
                             >
-                                Политике обработки персональных данных
+                                {text.privacyLink}
                             </a>.
                         </p>
                     </div>
-                    {error && <p className='cookieConsentError' role='alert'>{error}</p>}
+                    {error && (
+                        <p className='cookieConsentError' role='alert'>
+                            {translateErrorMessage(error, isEnglish)}
+                        </p>
+                    )}
                     {error && (
                         <button
                             type='button'
@@ -646,7 +711,7 @@ function CookieConsentManager() {
                                     .finally(() => setConsentLoaded(true))
                             }}
                         >
-                            Повторить проверку
+                            {text.retry}
                         </button>
                     )}
                     <div className='cookieConsentActions'>
@@ -658,7 +723,7 @@ function CookieConsentManager() {
                                     disabled={isSaving}
                                     onClick={() => saveConsent(false)}
                                 >
-                                    {isSaving ? 'Сохраняем…' : 'Отозвать согласие на аналитику'}
+                                    {isSaving ? text.saving : text.withdraw}
                                 </button>
                                 <button
                                     type='button'
@@ -666,7 +731,7 @@ function CookieConsentManager() {
                                     disabled={isSaving}
                                     onClick={closeBanner}
                                 >
-                                    Закрыть
+                                    {text.close}
                                 </button>
                             </>
                         )}
@@ -678,7 +743,7 @@ function CookieConsentManager() {
                                     disabled={isSaving}
                                     onClick={() => saveConsent(true)}
                                 >
-                                    {isSaving ? 'Сохраняем…' : 'Разрешить аналитику'}
+                                    {isSaving ? text.saving : text.allow}
                                 </button>
                                 <button
                                     type='button'
@@ -686,7 +751,7 @@ function CookieConsentManager() {
                                     disabled={isSaving}
                                     onClick={closeBanner}
                                 >
-                                    Закрыть
+                                    {text.close}
                                 </button>
                             </>
                         )}
@@ -698,7 +763,7 @@ function CookieConsentManager() {
                                     disabled={isSaving}
                                     onClick={() => saveConsent(true)}
                                 >
-                                    {isSaving ? 'Сохраняем…' : 'Разрешить аналитику'}
+                                    {isSaving ? text.saving : text.allow}
                                 </button>
                                 <button
                                     type='button'
@@ -706,7 +771,7 @@ function CookieConsentManager() {
                                     disabled={isSaving}
                                     onClick={() => saveConsent(false)}
                                 >
-                                    Только обязательные
+                                    {text.essentialOnly}
                                 </button>
                             </>
                         )}

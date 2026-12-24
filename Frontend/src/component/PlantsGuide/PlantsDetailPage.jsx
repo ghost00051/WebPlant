@@ -5,6 +5,7 @@ import ContentTable from '../ContentPage/ContentTable.jsx'
 import NotFound from '../ContentPage/NotFound.jsx'
 import PlantFollowCta from './PlantFollowCta.jsx'
 import { getPlantBySlug } from '../../data/plants.js'
+import { getAlternateForPath } from '../../data/seoAlternates.js'
 import {
     PLANTS_PATH,
     plantPath,
@@ -61,6 +62,7 @@ function PlantsDetailPage({ slug }) {
 
     const relatedPlants = getRelatedPlants(plant.slug, 3)
     const relatedArticles = getPlantArticles(plant.slug, 3)
+    const enPath = getAlternateForPath(plantPath(plant.slug), 'en')
     const problems = Array.isArray(plant.problems) ? plant.problems : []
     const faq = Array.isArray(plant.faq)
         ? plant.faq.filter(item => item && item.question && item.answer)
@@ -89,6 +91,13 @@ function PlantsDetailPage({ slug }) {
                         decoding='async'
                         style={{ maxWidth: '100%', height: 'auto', filter: 'none' }}
                     />
+                )}
+                {enPath && (
+                    <p>
+                        <Link to={enPath} hrefLang='en' lang='en'>
+                            Read this guide in English
+                        </Link>
+                    </p>
                 )}
             </div>
 

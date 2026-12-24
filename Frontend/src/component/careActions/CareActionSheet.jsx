@@ -16,6 +16,7 @@ import {
 } from '../../utils/careActionForm.js'
 import './careActions.css'
 import './dark-theme.css'
+import { t } from '../../i18n/ui.js'
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -121,12 +122,12 @@ function CareActionSheet({
           : Array.isArray(data?.items)
             ? data.items
             : null
-        if (!list) throw new Error('Сервер вернул некорректный список растений')
+        if (!list) throw new Error(t('Сервер вернул некорректный список растений', 'The server returned an invalid plant list'))
         if (!cancelled) setLoadedPlants(list)
       } catch (loadError) {
         if (cancelled) return
         console.warn('Не удалось загрузить растения для отметки ухода:', loadError)
-        setPlantsError('Не удалось загрузить растения. Попробуйте ещё раз.')
+        setPlantsError(t('Не удалось загрузить растения. Попробуйте ещё раз.', 'Could not load plants. Try again.'))
       } finally {
         if (!cancelled) setPlantsLoading(false)
       }
@@ -245,7 +246,7 @@ function CareActionSheet({
     const targets = selectedTargets.filter(id => !completedPlantIds.has(id))
 
     if (!targets.length) {
-      setError('Все выбранные растения уже отмечены')
+      setError(t('Все выбранные растения уже отмечены', 'All selected plants are already marked'))
       return
     }
 
@@ -293,9 +294,9 @@ function CareActionSheet({
         const data = await response.json().catch(() => ({}))
         if (!response.ok) {
           if (response.status === 404 || response.status === 501) {
-            throw new Error('Отметка ухода пока недоступна. Попробуйте позже.')
+            throw new Error(t('Отметка ухода пока недоступна. Попробуйте позже.', 'Care logging is not available yet. Try again later.'))
           }
-          throw new Error(data.message || `Не удалось сохранить уход: HTTP ${response.status}`)
+          throw new Error(data.message || t(`Не удалось сохранить уход: HTTP ${response.status}`, `Could not save care: HTTP ${response.status}`))
         }
 
         return data?.item ?? data?.value ?? null
@@ -320,8 +321,8 @@ function CareActionSheet({
           return
         }
         failed.push({
-          name: plant?.name || `Растение #${plantId}`,
-          message: result.reason?.message || 'Не удалось сохранить уход'
+          name: plant?.name || t(`Растение #${plantId}`, `Plant #${plantId}`),
+          message: result.reason?.message || t('Не удалось сохранить уход', 'Could not save care')
         })
       })
 
@@ -348,11 +349,11 @@ function CareActionSheet({
       }
 
       const names = failed.map(item => item.name).join(', ')
-      const prefix = saved.length ? `Отмечено: ${saved.length}. ` : ''
-      setError(`${prefix}Не удалось отметить: ${names}.`)
+      const prefix = saved.length ? t(`Отмечено: ${saved.length}. `, `Marked: ${saved.length}. `) : ''
+      setError(t(`${prefix}Не удалось отметить: ${names}.`, `${prefix}Could not mark: ${names}.`))
     } catch (saveError) {
       console.error('Ошибка отметки ухода:', saveError)
-      setError(saveError.message || 'Не удалось сохранить уход. Проверьте подключение.')
+      setError(saveError.message || t('Не удалось сохранить уход. Проверьте подключение.', 'Could not save care. Check your connection.'))
     } finally {
       setIsSaving(false)
     }
@@ -363,12 +364,14 @@ function CareActionSheet({
     availablePlants
   ).filter(id => !completedPlantIds.has(id)).length
   const submitLabel = pendingTargetCount > 1
-    ? `Отметить все (${pendingTargetCount})`
-    : 'Отметить'
+    ? t(`Отметить все (${pendingTargetCount})`, `Mark all (${pendingTargetCount})`)
+    : t('Отметить', 'Mark')
 
   if (!open) return null
 
-  const title = tab === 'fertilize' ? 'Чем подкармливала' : 'Чем опрыскивали'
+  const title = tab === 'fertilize'
+    ? t('Чем подкармливала', 'What did you fertilize with')
+    : t('Чем опрыскивали', 'What did you spray with')
   const showProductFields = tab !== 'other'
   const plantsBusy = plantsLoading ||
     (!Array.isArray(plants) && loadedPlants === null && !plantsError)
@@ -390,44 +393,44 @@ function CareActionSheet({
       >
         <header className='careSheetHeader'>
           <div className='careSheetHeading'>
-            <h2 id='careSheetTitle'>Отметить уход</h2>
-            <p>Запишем уход в историю растения — напоминания обновятся.</p>
+            <h2 id='careSheetTitle'>{t('Отметить уход', 'Log care')}</h2>
+            <p>{t('Запишем уход в историю растения — напоминания обновятся.', 'We will add the care to the plant history — reminders will be updated.')}</p>
           </div>
           <button
             type='button'
             className='careSheetClose'
             onClick={handleClose}
             disabled={isSaving}
-            aria-label='Закрыть'
+            aria-label={t('Закрыть', 'Close')}
           >
             ×
           </button>
         </header>
 
         {plantsBusy && (
-          <p className='careSheetStatus' role='status'>Загружаем растения…</p>
+          <p className='careSheetStatus' role='status'>{t('Загружаем растения…', 'Loading plants…')}</p>
         )}
 
         {!plantsBusy && plantsError && (
           <div className='careSheetStatus' role='alert'>
             <p>{plantsError}</p>
             <button type='button' onClick={() => setPlantsRetry(value => value + 1)}>
-              Повторить
+              {t('Повторить', 'Retry')}
             </button>
           </div>
         )}
 
         {!plantsBusy && !plantsError && availablePlants.length === 0 && (
           <div className='careSheetEmpty'>
-            <p>Сначала добавьте растение</p>
-            <Link to='/add-plant' onClick={handleClose}>Добавить растение</Link>
+            <p>{t('Сначала добавьте растение', 'First add a plant')}</p>
+            <Link to='/add-plant' onClick={handleClose}>{t('Добавить растение', 'Add a plant')}</Link>
           </div>
         )}
 
         {!plantsBusy && !plantsError && availablePlants.length > 0 && (
           <form className='careSheetForm' onSubmit={handleSubmit} noValidate>
             <label className='careSheetField'>
-              Растение
+              {t('Растение', 'Plant')}
               <select
                 ref={plantSelectRef}
                 value={activePlantSelection}
@@ -437,18 +440,18 @@ function CareActionSheet({
               >
                 {availablePlants.length > 1 && !notificationId && (
                   <option value={ALL_PLANTS_VALUE}>
-                    Все растения ({availablePlants.length})
+                    {t(`Все растения (${availablePlants.length})`, `All plants (${availablePlants.length})`)}
                   </option>
                 )}
                 {availablePlants.map(item => (
                   <option key={item?.id} value={item?.id}>
-                    {item?.name || `Растение #${item?.id}`}
+                    {item?.name || t(`Растение #${item?.id}`, `Plant #${item?.id}`)}
                   </option>
                 ))}
               </select>
             </label>
 
-            <div className='careSheetTabs' role='tablist' aria-label='Тип ухода'>
+            <div className='careSheetTabs' role='tablist' aria-label={t('Тип ухода', 'Care type')}>
               {careActionTabs.map(item => (
                 <button
                   key={item.id}
@@ -466,7 +469,7 @@ function CareActionSheet({
 
             {tab === 'other' && (
               <label className='careSheetField'>
-                Вид ухода
+                {t('Вид ухода', 'Care type')}
                 <select
                   value={otherCode}
                   onChange={event => setOtherCode(event.target.value)}
@@ -488,12 +491,12 @@ function CareActionSheet({
                     maxLength={160}
                     value={product}
                     onChange={event => setProduct(event.target.value)}
-                    placeholder='Например, Покон'
+                    placeholder={t('Например, Покон', 'For example, Pokon')}
                     disabled={isSaving}
                   />
                 </label>
 
-                <div className='careSheetChips' role='group' aria-label='Популярные средства'>
+                <div className='careSheetChips' role='group' aria-label={t('Популярные средства', 'Popular products')}>
                   {suggestions.map(name => (
                     <button
                       key={name}
@@ -508,13 +511,13 @@ function CareActionSheet({
                 </div>
 
                 <label className='careSheetField'>
-                  Дозировка
+                  {t('Дозировка', 'Dosage')}
                   <input
                     type='text'
                     maxLength={120}
                     value={dose}
                     onChange={event => setDose(event.target.value)}
-                    placeholder='Например, 1 колпачок на 1 л'
+                    placeholder={t('Например, 1 колпачок на 1 л', 'For example, 1 cap per 1 L')}
                     disabled={isSaving}
                   />
                 </label>
@@ -529,24 +532,24 @@ function CareActionSheet({
                   onChange={event => setMethodBottle(event.target.checked)}
                   disabled={isSaving}
                 />
-                Из пульверизатора
+                {t('Из пульверизатора', 'From a spray bottle')}
               </label>
             )}
 
             <label className='careSheetField'>
-              Заметка
+              {t('Заметка', 'Note')}
               <textarea
                 rows={3}
                 maxLength={500}
                 value={note}
                 onChange={event => setNote(event.target.value)}
-                placeholder='Например, обработала нижнюю сторону листьев'
+                placeholder={t('Например, обработала нижнюю сторону листьев', 'For example, treated the underside of the leaves')}
                 disabled={isSaving}
               />
             </label>
 
             <label className='careSheetField'>
-              Дата ухода
+              {t('Дата ухода', 'Care date')}
               <input
                 type='date'
                 value={dateValue}
@@ -560,10 +563,10 @@ function CareActionSheet({
 
             <div className='careSheetActions'>
               <button type='button' onClick={handleClose} disabled={isSaving}>
-                Отмена
+                {t('Отмена', 'Cancel')}
               </button>
               <button type='submit' className='careSheetSubmit' disabled={isSaving}>
-                {isSaving ? 'Сохраняем…' : submitLabel}
+                {isSaving ? t('Сохраняем…', 'Saving…') : submitLabel}
               </button>
             </div>
           </form>

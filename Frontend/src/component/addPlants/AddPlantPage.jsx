@@ -7,6 +7,7 @@ import plus from '../../assets/plus.svg'
 import ThemedIcon from '../ThemedIcon/ThemedIcon'
 import { API_URL } from '../../utils/api.js'
 import { readWantedPlants } from '../../utils/gardenHandoff.js'
+import { t } from '../../i18n/ui.js'
 import './AddPlantPage.css'
 import './adaptiv.css'
 import './dark-theme.css'
@@ -45,7 +46,10 @@ function AddPlantPage() {
                     return
                 }
                 if (!response.ok) {
-                    throw new Error(`Ошибка проверки авторизации: HTTP ${response.status}`)
+                    throw new Error(t(
+                        `Ошибка проверки авторизации: HTTP ${response.status}`,
+                        `Authorization check failed: HTTP ${response.status}`
+                    ))
                 }
                 if (isMounted) setIsAuthorized(true)
             })
@@ -61,7 +65,7 @@ function AddPlantPage() {
         return (
             <main className='addPlantPage'>
                 <p className='addPlantPageStatus' role='alert'>
-                    Не удалось проверить вход. Обновите страницу и попробуйте ещё раз.
+                    {t('Не удалось проверить вход. Обновите страницу и попробуйте ещё раз.', 'Could not verify sign-in. Refresh the page and try again.')}
                 </p>
             </main>
         )
@@ -71,7 +75,7 @@ function AddPlantPage() {
         return (
             <main className='addPlantPage'>
                 <p className='addPlantPageStatus' role='status'>
-                    Проверка входа...
+                    {t('Проверка входа...', 'Checking sign-in...')}
                 </p>
             </main>
         )
@@ -84,11 +88,11 @@ function AddPlantPage() {
                     <button
                         type='button'
                         onClick={() => navigate('/home')}
-                        aria-label='Вернуться на главную'
+                        aria-label={t('Вернуться на главную', 'Back to home')}
                     >
                         <ThemedIcon src={BackBtn} alt='' />
                     </button>
-                    <h1 className='addPlantPageTitle'>Добавить растение</h1>
+                    <h1 className='addPlantPageTitle'>{t('Добавить растение', 'Add a plant')}</h1>
                 </div>
                 <button
                     type='button'
@@ -96,14 +100,14 @@ function AddPlantPage() {
                     onClick={openMultiAdd}
                 >
                     <img src={plus} alt='' aria-hidden='true' />
-                    <span>Добавить сразу несколько</span>
+                    <span>{t('Добавить сразу несколько', 'Add several at once')}</span>
                 </button>
             </header>
             {wantedPlants.length > 0 && (
                 <p className='addPlantPageHandoffNote' role='status'>
-                    Из общего сада подготовлено:{' '}
-                    {wantedPlants.map(plant => plant.name).join(', ')}. Отметим их в
-                    мультивыборе — останется подтвердить.
+                    {t('Из общего сада подготовлено:', 'Prepared from the shared garden:')}{' '}
+                    {wantedPlants.map(plant => plant.name).join(', ')}.{' '}
+                    {t('Отметим их в мультивыборе — останется подтвердить.', 'We will pre-select them in multi-add — you just confirm.')}
                 </p>
             )}
             <AddPlants key={searchParams.toString()} />

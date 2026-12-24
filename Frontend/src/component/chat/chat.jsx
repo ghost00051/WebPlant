@@ -12,6 +12,7 @@ import Paperclip from '../../assets/paperclip.svg'
 import ThemedIcon from '../ThemedIcon/ThemedIcon'
 import { API_URL } from '../../utils/api.js'
 import { trackEvent } from '../../utils/productEvents.js'
+import { t, getUiLang } from '../../i18n/ui.js'
 
 const CHAT_TIMEOUT_MS = 30000
 const PHOTO_TIMEOUT_MS = 150000
@@ -27,24 +28,39 @@ const KEYBOARD_SETTLE_DELAYS = [0, 60, 140, 260, 420, 650, 900]
 const PLANTS_TIMEOUT_MS = 12000
 
 const GENERIC_STARTERS = [
-  'Что полить сегодня?',
-  'Покажи график полива',
-  'Сколько у меня растений?'
+  {
+    ru: 'Что полить сегодня?',
+    en: 'What should I water today?'
+  },
+  {
+    ru: 'Покажи график полива',
+    en: 'Show my watering schedule'
+  },
+  {
+    ru: 'Сколько у меня растений?',
+    en: 'How many plants do I have?'
+  }
 ]
 
 const QUICK_INTERVALS = [3, 5, 7, 10, 14]
 
-const CONFIDENCE_LABELS = { high: 'высокая', medium: 'средняя', low: 'низкая' }
+const CONFIDENCE_LABELS = {
+  high: { ru: 'высокая', en: 'high' },
+  medium: { ru: 'средняя', en: 'medium' },
+  low: { ru: 'низкая', en: 'low' }
+}
 const SEVERITY_LABELS = {
-  none: 'признаков нет',
-  mild: 'лёгкое',
-  moderate: 'умеренное',
-  severe: 'сильное',
-  unknown: 'не определено'
+  none: { ru: 'признаков нет', en: 'no symptoms' },
+  mild: { ru: 'лёгкое', en: 'mild' },
+  moderate: { ru: 'умеренное', en: 'moderate' },
+  severe: { ru: 'сильное', en: 'severe' },
+  unknown: { ru: 'не определено', en: 'not determined' }
 }
 
 const GREETING =
   'Привет! Я ИИ-помощник — помогу уследить за поливом и уходом за растениями. Напиши «Что полить?», «Покажи график» или «Сколько у меня растений?» — всё покажу. Можешь прикрепить до 5 фото растения — посмотрю, что с ним, и продолжу разговор по этому же растению.'
+const GREETING_EN =
+  "Hi! I'm your AI assistant — I'll help you keep track of watering and plant care. Ask “What should I water?”, “Show my schedule” or “How many plants do I have?” — I'll show you everything. You can attach up to 5 plant photos — I'll take a look and continue the conversation about that plant."
 
 let localIdCounter = 0
 
@@ -57,12 +73,13 @@ function createGreeting() {
   return {
     id: 'greeting',
     role: 'assistant',
-    text: GREETING,
+    text: t(GREETING, GREETING_EN),
     createdAt: new Date().toISOString()
   }
 }
 
 function dayWord(count) {
+  if (getUiLang() === 'en') return Number(count) === 1 ? 'day' : 'days'
   const mod10 = count % 10
   const mod100 = count % 100
   if (mod10 === 1 && mod100 !== 11) return 'день'
@@ -71,17 +88,28 @@ function dayWord(count) {
 }
 
 function photoWord(count) {
+  if (getUiLang() === 'en') return Number(count) === 1 ? 'photo' : 'photos'
   const mod10 = count % 10
   const mod100 = count % 100
   if (mod10 === 1 && mod100 !== 11) return 'фото'
   return 'фото'
 }
 
+function confidenceLabel(value) {
+  const label = CONFIDENCE_LABELS[value] || CONFIDENCE_LABELS.medium
+  return t(label.ru, label.en)
+}
+
+function severityLabel(value) {
+  const label = SEVERITY_LABELS[value]
+  return label ? t(label.ru, label.en) : value
+}
+
 function plantOptionLabel(plant) {
   const name = String(plant?.name || '').trim()
   const species = String(plant?.species || '').trim()
   if (name) return name
-  return species || 'Растение'
+  return species || t('Растение', 'Plant')
 }
 
 function findSuggestedPlantId(plants, text) {
@@ -230,13 +258,13 @@ function DiagnosisCard({ diagnosis }) {
 
   return (
     <div className='chatDiagnosis'>
-      <span className='chatDiagnosisLabel'>Предварительный разбор</span>
+      <span className='chatDiagnosisLabel'>{t('Предварительный разбор', 'Preliminary analysis')}</span>
       {diagnosis.plantName && (
         <p className='chatDiagnosisPlant'>{diagnosis.plantName}</p>
       )}
       {symptoms.length > 0 && (
         <div className='chatDiagnosisSection'>
-          <span className='chatDiagnosisSectionTitle'>Что видно</span>
+          <span className='chatDiagnosisSectionTitle'>{t('Что видно', "What's visible")}</span>
           <ul className='chatDiagnosisList'>
             {symptoms.map((item, index) => (
               <li key={`s-${index}`}>{item}</li>
@@ -246,14 +274,14 @@ function DiagnosisCard({ diagnosis }) {
       )}
       {problems.length > 0 && (
         <div className='chatDiagnosisSection'>
-          <span className='chatDiagnosisSectionTitle'>Вероятные причины</span>
+          <span className='chatDiagnosisSectionTitle'>{t('Вероятные причины', 'Likely causes')}</span>
           <ul className='chatDiagnosisList'>
             {problems.map((problem, index) => (
               <li key={`p-${index}`}>
                 <span className='chatDiagnosisProblem'>
                   {problem.name}
                   <span className={`chatDiagnosisConfidence chatDiagnosisConfidence--${problem.confidence || 'medium'}`}>
-                    {CONFIDENCE_LABELS[problem.confidence] || CONFIDENCE_LABELS.medium}
+                    {confidenceLabel(problem.confidence)}
                   </span>
                 </span>
                 {problem.why && (
@@ -266,12 +294,15 @@ function DiagnosisCard({ diagnosis }) {
       )}
       {diagnosis.severity && diagnosis.severity !== 'unknown' && (
         <p className='chatDiagnosisSeverity'>
-          Состояние: {SEVERITY_LABELS[diagnosis.severity] || diagnosis.severity}
+          {t(
+            `Состояние: ${severityLabel(diagnosis.severity)}`,
+            `Condition: ${severityLabel(diagnosis.severity)}`
+          )}
         </p>
       )}
       {advice.length > 0 && (
         <div className='chatDiagnosisSection'>
-          <span className='chatDiagnosisSectionTitle'>Что сделать</span>
+          <span className='chatDiagnosisSectionTitle'>{t('Что сделать', 'What to do')}</span>
           <ul className='chatDiagnosisList'>
             {advice.map((item, index) => (
               <li key={`a-${index}`}>{item}</li>
@@ -281,11 +312,17 @@ function DiagnosisCard({ diagnosis }) {
       )}
       {diagnosis.needsAnotherPhoto && (
         <p className='chatDiagnosisHint'>
-          Для уточнения лучше сделать ещё одно фото — крупным планом листьев с двух сторон.
+          {t(
+            'Для уточнения лучше сделать ещё одно фото — крупным планом листьев с двух сторон.',
+            'For a more precise result, take one more photo — a close-up of the leaves from both sides.'
+          )}
         </p>
       )}
       <p className='chatDiagnosisDisclaimer'>
-        Это предварительная оценка, а не диагноз. При сомнениях покажите растение специалисту.
+        {t(
+          'Это предварительная оценка, а не диагноз. При сомнениях покажите растение специалисту.',
+          'This is a preliminary assessment, not a diagnosis. If in doubt, show the plant to a specialist.'
+        )}
       </p>
     </div>
   )
@@ -304,7 +341,10 @@ function ApplyAdvicePanel({ plants, suggestedPlantId, onSaved, onAddPlant }) {
     if (!selectedPlant || saving) return
     const interval = Number.parseInt(days, 10)
     if (!Number.isInteger(interval) || interval < 1 || interval > 365) {
-      setStatus({ tone: 'error', text: 'Интервал — целое число от 1 до 365 дней.' })
+      setStatus({
+        tone: 'error',
+        text: t('Интервал — целое число от 1 до 365 дней.', 'Interval must be a whole number from 1 to 365 days.')
+      })
       return
     }
 
@@ -319,7 +359,10 @@ function ApplyAdvicePanel({ plants, suggestedPlantId, onSaved, onAddPlant }) {
       })
       const data = await response.json().catch(() => ({}))
       if (!response.ok) {
-        throw new Error(data.message || `Не удалось сохранить график (HTTP ${response.status})`)
+        throw new Error(data.message || t(
+          `Не удалось сохранить график (HTTP ${response.status})`,
+          `Could not save the schedule (HTTP ${response.status})`
+        ))
       }
       const updated = data && typeof data === 'object' && data.id
         ? { ...selectedPlant, ...data, watering_interval_days: interval }
@@ -327,13 +370,19 @@ function ApplyAdvicePanel({ plants, suggestedPlantId, onSaved, onAddPlant }) {
       onSaved?.(updated)
       setStatus({
         tone: 'success',
-        text: `График «${selectedPlant.name}» обновлён: полив каждые ${interval} ${dayWord(interval)}.`
+        text: t(
+          `График «${selectedPlant.name}» обновлён: полив каждые ${interval} ${dayWord(interval)}.`,
+          `Schedule for “${selectedPlant.name}” updated: watering every ${interval} ${dayWord(interval)}.`
+        )
       })
     } catch (error) {
       console.warn('Не удалось применить совет по поливу:', error)
       setStatus({
         tone: 'error',
-        text: error?.message || 'Не удалось сохранить график. Проверьте подключение и попробуйте ещё раз.'
+        text: error?.message || t(
+          'Не удалось сохранить график. Проверьте подключение и попробуйте ещё раз.',
+          'Could not save the schedule. Check your connection and try again.'
+        )
       })
     } finally {
       setSaving(false)
@@ -344,11 +393,14 @@ function ApplyAdvicePanel({ plants, suggestedPlantId, onSaved, onAddPlant }) {
     return (
       <div className='chatAdvicePanel'>
         <p className='chatAdviceText'>
-          Чтобы применить совет, нужно растение в вашем саду. Добавим его?
+          {t(
+            'Чтобы применить совет, нужно растение в вашем саду. Добавим его?',
+            'To apply the advice, you need a plant in your garden. Want to add one?'
+          )}
         </p>
         <div className='chatAdviceActions'>
           <button type='button' className='chatAdvicePrimary' onClick={onAddPlant}>
-            Добавить в растения
+            {t('Добавить в растения', 'Add to my plants')}
           </button>
         </div>
       </div>
@@ -358,11 +410,14 @@ function ApplyAdvicePanel({ plants, suggestedPlantId, onSaved, onAddPlant }) {
   return (
     <div className='chatAdvicePanel'>
       <p className='chatAdviceText'>
-        Поправлю график полива по совету. Выберите растение и интервал — сохраню сразу.
+        {t(
+          'Поправлю график полива по совету. Выберите растение и интервал — сохраню сразу.',
+          "I'll adjust the watering schedule based on the advice. Choose a plant and an interval — I'll save it right away."
+        )}
       </p>
       <div className='chatAdviceRows'>
         <label className='chatAdviceField'>
-          <span className='chatAdviceLabel'>Растение</span>
+          <span className='chatAdviceLabel'>{t('Растение', 'Plant')}</span>
           <select
             className='chatAdviceSelect'
             value={plantId}
@@ -383,7 +438,7 @@ function ApplyAdvicePanel({ plants, suggestedPlantId, onSaved, onAddPlant }) {
           </select>
         </label>
         <label className='chatAdviceField chatAdviceField--days'>
-          <span className='chatAdviceLabel'>Полив, дней</span>
+          <span className='chatAdviceLabel'>{t('Полив, дней', 'Watering, days')}</span>
           <input
             className='chatAdviceInput'
             type='number'
@@ -399,7 +454,7 @@ function ApplyAdvicePanel({ plants, suggestedPlantId, onSaved, onAddPlant }) {
           />
         </label>
       </div>
-      <div className='chatAdviceChips' role='group' aria-label='Быстрый выбор интервала'>
+      <div className='chatAdviceChips' role='group' aria-label={t('Быстрый выбор интервала', 'Quick interval selection')}>
         {QUICK_INTERVALS.map(value => (
           <button
             key={value}
@@ -417,7 +472,10 @@ function ApplyAdvicePanel({ plants, suggestedPlantId, onSaved, onAddPlant }) {
       </div>
       {selectedPlant && (
         <p className='chatAdviceCurrent'>
-          Сейчас: полив каждые {selectedPlant.watering_interval_days || 7} {dayWord(selectedPlant.watering_interval_days || 7)}
+          {t(
+            `Сейчас: полив каждые ${selectedPlant.watering_interval_days || 7} ${dayWord(selectedPlant.watering_interval_days || 7)}`,
+            `Current: watering every ${selectedPlant.watering_interval_days || 7} ${dayWord(selectedPlant.watering_interval_days || 7)}`
+          )}
         </p>
       )}
       {status && (
@@ -435,10 +493,10 @@ function ApplyAdvicePanel({ plants, suggestedPlantId, onSaved, onAddPlant }) {
           onClick={save}
           disabled={saving || !selectedPlant}
         >
-          {saving ? 'Сохраняю…' : 'Применить к графику'}
+          {saving ? t('Сохраняю…', 'Saving…') : t('Применить к графику', 'Apply to schedule')}
         </button>
         <button type='button' className='chatAdviceSecondary' onClick={onAddPlant}>
-          Добавить в растения
+          {t('Добавить в растения', 'Add to my plants')}
         </button>
       </div>
     </div>
@@ -486,28 +544,36 @@ function AddToPlantDialog({ plants, message, busy, error, onSelect, onClose, onA
         aria-labelledby='chatAddToPlantTitle'
       >
         <header className='chatDialogHeader'>
-          <h2 id='chatAddToPlantTitle'>Добавить в растение</h2>
+          <h2 id='chatAddToPlantTitle'>{t('Добавить в растение', 'Add to plant')}</h2>
           <button
             type='button'
             className='chatDialogClose'
             onClick={onClose}
-            aria-label='Закрыть'
+            aria-label={t('Закрыть', 'Close')}
           >
             ×
           </button>
         </header>
 
         <p className='chatDialogText'>
-          Фото и разбор сохранятся в галерее растения — потом пригодятся для истории роста.
+          {t(
+            'Фото и разбор сохранятся в галерее растения — потом пригодятся для истории роста.',
+            "The photo and analysis will be saved to the plant's gallery — useful later for its growth history."
+          )}
         </p>
 
         {error && <p className='chatDialogError' role='alert'>{error}</p>}
 
         {sorted.length === 0 ? (
           <div className='chatDialogEmpty'>
-            <p>В саду пока нет растений. Добавим первое — и диагноз сохранится в его карточке.</p>
+            <p>
+              {t(
+                'В саду пока нет растений. Добавим первое — и диагноз сохранится в его карточке.',
+                'There are no plants in your garden yet. Add your first one and the diagnosis will be saved to its profile.'
+              )}
+            </p>
             <button type='button' className='chatAdvicePrimary' onClick={onAddPlant}>
-              Добавить растение
+              {t('Добавить растение', 'Add a plant')}
             </button>
           </div>
         ) : (
@@ -530,10 +596,14 @@ function AddToPlantDialog({ plants, message, busy, error, onSelect, onClose, onA
           </ul>
         )}
 
-        {busy && <p className='chatDialogStatus' role='status'>Сохраняю фото в растение…</p>}
+        {busy && (
+          <p className='chatDialogStatus' role='status'>
+            {t('Сохраняю фото в растение…', 'Saving photo to plant…')}
+          </p>
+        )}
         <div className='chatDialogActions'>
           <button type='button' className='chatAdviceSecondary' onClick={onClose} disabled={busy}>
-            Отмена
+            {t('Отмена', 'Cancel')}
           </button>
         </div>
       </section>
@@ -635,8 +705,14 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
     plants.slice(0, 2).forEach(plant => {
       const name = String(plant.name || '').trim().replace(/[«»"]/g, '')
       if (!name) return
-      prompts.push(`«${name}»: почему желтеют листья?`)
-      prompts.push(`«${name}»: как часто поливать?`)
+      prompts.push({
+        ru: `«${name}»: почему желтеют листья?`,
+        en: `“${name}”: why are the leaves turning yellow?`
+      })
+      prompts.push({
+        ru: `«${name}»: как часто поливать?`,
+        en: `“${name}”: how often should I water it?`
+      })
     })
     return [...prompts, ...GENERIC_STARTERS].slice(0, 5)
   }, [plants])
@@ -861,12 +937,18 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
         role: 'assistant',
         text: cancelled
           ? kind === 'photo'
-            ? 'Разбор фото отменён. Можно отправить фото ещё раз.'
-            : 'Ответ отменён. Можно спросить ещё раз.'
+            ? t('Разбор фото отменён. Можно отправить фото ещё раз.', 'Photo analysis cancelled. You can send the photo again.')
+            : t('Ответ отменён. Можно спросить ещё раз.', 'Response cancelled. You can ask again.')
           : timedOut
             ? kind === 'photo'
-              ? '⏳ Разбор фото занял слишком много времени. Попробуйте ещё раз — модель иногда думает долго.'
-              : '⏳ ИИ-помощник не успел ответить. Попробуйте ещё раз — я на связи.'
+              ? t(
+                '⏳ Разбор фото занял слишком много времени. Попробуйте ещё раз — модель иногда думает долго.',
+                '⏳ Photo analysis took too long. Please try again — the model sometimes needs more time.'
+              )
+              : t(
+                '⏳ ИИ-помощник не успел ответить. Попробуйте ещё раз — я на связи.',
+                "⏳ The AI assistant didn't respond in time. Please try again — I'm here."
+              )
             : error?.message && error.message !== 'Failed to fetch'
               ? `⚠️ ${error.message}`
               : fallback,
@@ -911,7 +993,8 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
         signal: controller.signal,
         body: JSON.stringify({
           message: text,
-          sessionId: sessionId || undefined
+          sessionId: sessionId || undefined,
+          lang: getUiLang() === 'en' ? 'en' : undefined
         })
       })
 
@@ -926,7 +1009,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
       trackEvent('chat_message', { hasPhoto: false, isGuest: Boolean(isGuest) })
 
       if (!answerText) {
-        throw new Error('ИИ вернул пустой ответ. Повторите запрос.')
+        throw new Error(t('ИИ вернул пустой ответ. Повторите запрос.', 'The AI returned an empty response. Please try again.'))
       }
 
       if (sessionRef.current === requestSession) {
@@ -949,7 +1032,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
         cancelled,
         timedOut,
         kind: 'message',
-        fallback: '⚠️ Что-то пошло не так. Попробуй ещё раз.',
+        fallback: t('⚠️ Что-то пошло не так. Попробуй ещё раз.', '⚠️ Something went wrong. Please try again.'),
         retry: { kind: 'message', text }
       })
     } finally {
@@ -979,15 +1062,21 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
     if (!files.length || isTyping) return
 
     if (files.length > MAX_PHOTOS) {
-      setAttachError(`Можно прикрепить не больше ${MAX_PHOTOS} фото`)
+      setAttachError(t(
+        `Можно прикрепить не больше ${MAX_PHOTOS} фото`,
+        `You can attach no more than ${MAX_PHOTOS} ${photoWord(MAX_PHOTOS)}`
+      ))
       return
     }
     if (diagnosis && files.length > DIAGNOSIS_MAX_PHOTOS) {
-      setAttachError(`Для диагностики — не больше ${DIAGNOSIS_MAX_PHOTOS} фото за раз`)
+      setAttachError(t(
+        `Для диагностики — не больше ${DIAGNOSIS_MAX_PHOTOS} фото за раз`,
+        `For diagnostics — no more than ${DIAGNOSIS_MAX_PHOTOS} ${photoWord(DIAGNOSIS_MAX_PHOTOS)} at a time`
+      ))
       return
     }
     if (files.some(file => file.size > MAX_PHOTO_BYTES)) {
-      setAttachError('Фото больше 5 МБ. Пожалуйста, выберите файл поменьше.')
+      setAttachError(t('Фото больше 5 МБ. Пожалуйста, выберите файл поменьше.', 'The photo is larger than 5 MB. Please choose a smaller file.'))
       return
     }
     if (!beginSending()) return
@@ -995,7 +1084,9 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
     const requestSession = sessionId
     const messageId = createLocalId('u')
     const localPhotoUrls = files.map(file => URL.createObjectURL(file))
-    const userText = text || (diagnosis ? 'Диагностика по фото' : 'Проверьте, пожалуйста, фото растения')
+    const userText = text || (diagnosis
+      ? t('Диагностика по фото', 'Photo diagnosis')
+      : t('Проверьте, пожалуйста, фото растения', 'Please check the plant photo'))
 
     if (appendUser) {
       setMessages(prev => [
@@ -1029,10 +1120,11 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
         formData.append('photo', file, file.name || `photo-${index + 1}.jpg`)
       })
       if (text) formData.append('message', text)
-      else if (diagnosis) formData.append('message', 'Диагностика по фото')
+      else if (diagnosis) formData.append('message', t('Диагностика по фото', 'Photo diagnosis'))
       if (sessionId) formData.append('sessionId', sessionId)
+      if (getUiLang() === 'en') formData.append('lang', 'en')
 
-      const res = await fetch(`${API_URL}/chat/photo`, {
+      const res = await fetch(`${API_URL}/chat/photo${getUiLang() === 'en' ? '?lang=en' : ''}`, {
         method: 'POST',
         credentials: 'include',
         signal: controller.signal,
@@ -1042,7 +1134,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`)
       if (!data?.text || !String(data.text).trim()) {
-        throw new Error('Не удалось получить разбор фото. Попробуйте ещё раз.')
+        throw new Error(t('Не удалось получить разбор фото. Попробуйте ещё раз.', 'Could not get the photo analysis. Please try again.'))
       }
 
       trackEvent('chat_message', { hasPhoto: true, isGuest: Boolean(isGuest) })
@@ -1088,7 +1180,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
         cancelled,
         timedOut,
         kind: 'photo',
-        fallback: '⚠️ Не удалось разобрать фото. Попробуйте другое фото.',
+        fallback: t('⚠️ Не удалось разобрать фото. Попробуйте другое фото.', '⚠️ Could not analyze the photo. Try another photo.'),
         retry: { kind: 'photo', files, text, diagnosis }
       })
     } finally {
@@ -1142,13 +1234,16 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
     if (!selected.length) return
 
     if (selected.some(file => file.size > MAX_PHOTO_BYTES)) {
-      setAttachError('Фото больше 5 МБ. Пожалуйста, выберите файл поменьше.')
+      setAttachError(t('Фото больше 5 МБ. Пожалуйста, выберите файл поменьше.', 'The photo is larger than 5 MB. Please choose a smaller file.'))
       return
     }
 
     const next = [...attachedFiles, ...selected]
     if (next.length > MAX_PHOTOS) {
-      setAttachError(`Можно прикрепить не больше ${MAX_PHOTOS} фото — лишние не добавлены.`)
+      setAttachError(t(
+        `Можно прикрепить не больше ${MAX_PHOTOS} фото — лишние не добавлены.`,
+        `You can attach no more than ${MAX_PHOTOS} ${photoWord(MAX_PHOTOS)} — extra files were not added.`
+      ))
       setAttachedFiles(next.slice(0, MAX_PHOTOS))
       return
     }
@@ -1168,11 +1263,14 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
     if (!selected.length) return
 
     if (selected.length > DIAGNOSIS_MAX_PHOTOS) {
-      setAttachError(`Для диагностики — не больше ${DIAGNOSIS_MAX_PHOTOS} фото за раз`)
+      setAttachError(t(
+        `Для диагностики — не больше ${DIAGNOSIS_MAX_PHOTOS} фото за раз`,
+        `For diagnostics — no more than ${DIAGNOSIS_MAX_PHOTOS} ${photoWord(DIAGNOSIS_MAX_PHOTOS)} at a time`
+      ))
       return
     }
     if (selected.some(file => file.size > MAX_PHOTO_BYTES)) {
-      setAttachError('Фото больше 5 МБ. Пожалуйста, выберите файл поменьше.')
+      setAttachError(t('Фото больше 5 МБ. Пожалуйста, выберите файл поменьше.', 'The photo is larger than 5 MB. Please choose a smaller file.'))
       return
     }
 
@@ -1197,7 +1295,10 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
     if (!message || !plant || plantAttachBusy) return
     const files = Array.isArray(message.photos) ? message.photos : []
     if (!files.length) {
-      setPlantAttachError('Фото уже не под рукой — пришлите его ещё раз и попробуйте снова.')
+      setPlantAttachError(t(
+        'Фото уже не под рукой — пришлите его ещё раз и попробуйте снова.',
+        'The photo is no longer available — send it again and try once more.'
+      ))
       return
     }
 
@@ -1217,10 +1318,13 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
         })
         const uploadData = await uploadResponse.json().catch(() => ({}))
         if (!uploadResponse.ok) {
-          throw new Error(uploadData.message || `Не удалось загрузить фото (HTTP ${uploadResponse.status})`)
+          throw new Error(uploadData.message || t(
+            `Не удалось загрузить фото (HTTP ${uploadResponse.status})`,
+            `Could not upload the photo (HTTP ${uploadResponse.status})`
+          ))
         }
         if (!Array.isArray(uploadData.urls) || !uploadData.urls.length) {
-          throw new Error('Сервер не вернул ссылки на фото. Попробуйте ещё раз.')
+          throw new Error(t('Сервер не вернул ссылки на фото. Попробуйте ещё раз.', 'The server did not return photo links. Please try again.'))
         }
         urls.push(...uploadData.urls)
       }
@@ -1243,7 +1347,10 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
       })
       const data = await response.json().catch(() => ({}))
       if (!response.ok) {
-        throw new Error(data.message || `Не удалось добавить фото к растению (HTTP ${response.status})`)
+        throw new Error(data.message || t(
+          `Не удалось добавить фото к растению (HTTP ${response.status})`,
+          `Could not add the photo to the plant (HTTP ${response.status})`
+        ))
       }
 
       setMessages(prev => prev.map(entry => (
@@ -1256,7 +1363,10 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
     } catch (error) {
       console.warn('Не удалось добавить диагноз в растение:', error)
       setPlantAttachError(
-        error?.message || 'Не удалось добавить фото в растение. Проверьте подключение и попробуйте ещё раз.'
+        error?.message || t(
+          'Не удалось добавить фото в растение. Проверьте подключение и попробуйте ещё раз.',
+          'Could not add the photo to the plant. Check your connection and try again.'
+        )
       )
     } finally {
       setPlantAttachBusy(false)
@@ -1278,9 +1388,9 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
             <img src={IconLeaf} alt='' />
           </div>
           <div>
-            <p className='chatHeaderTitle'>ИИ-помощник Лейка</p>
+            <p className='chatHeaderTitle'>{t('ИИ-помощник Лейка', 'Lejka AI assistant')}</p>
             <p className='chatHeaderSubtitle'>
-              Онлайн • помню контекст разговора
+              {t('Онлайн • помню контекст разговора', 'Online • remembers the conversation context')}
             </p>
           </div>
         </div>
@@ -1288,8 +1398,8 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
           <button
             className='chatMenuBtn chatNewChatBtn'
             type='button'
-            aria-label='Новый чат'
-            title='Новый чат'
+            aria-label={t('Новый чат', 'New chat')}
+            title={t('Новый чат', 'New chat')}
             onClick={onNewChat}
           >
             <ThemedIcon src={NewChatBtn} alt='' />
@@ -1297,8 +1407,8 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
           <button
             className='chatMenuBtn chatHistoryBtn'
             type='button'
-            aria-label='История чатов'
-            title='История чатов'
+            aria-label={t('История чатов', 'Chat history')}
+            title={t('История чатов', 'Chat history')}
             onClick={onOpenHistory}
           >
             <ThemedIcon src={HistoryBtn} alt='' />
@@ -1312,7 +1422,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
         role='log'
         aria-live='polite'
         aria-relevant='additions'
-        aria-label='Сообщения чата'
+        aria-label={t('Сообщения чата', 'Chat messages')}
       >
         {messages.map(m => (
           <div
@@ -1335,7 +1445,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
                       key={`${m.id}-photo-${index}`}
                       className='chatPhoto'
                       src={url}
-                      alt={`Фото растения ${index + 1}`}
+                      alt={t(`Фото растения ${index + 1}`, `Plant photo ${index + 1}`)}
                       loading='lazy'
                       onLoad={() => {
                         if (atBottomRef.current) scrollToBottom()
@@ -1355,7 +1465,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
               )}
               {m.advice && (
                 <div className='chatAiAdviceBox'>
-                  <span className='chatAiAdviceLabel'>Совет ИИ</span>
+                  <span className='chatAiAdviceLabel'>{t('Совет ИИ', 'AI advice')}</span>
                   <p className='chatAiAdviceText'>{m.advice}</p>
                 </div>
               )}
@@ -1364,14 +1474,17 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
                   {m.addedToPlant ? (
                     <>
                       <span className='chatDiagnosisAdded'>
-                        Фото добавлено в «{m.addedToPlant.name}»
+                        {t(
+                          `Фото добавлено в «${m.addedToPlant.name}»`,
+                          `Photo added to “${m.addedToPlant.name}”`
+                        )}
                       </span>
                       <button
                         type='button'
                         className='chatDiagnosisSecondary'
                         onClick={() => navigate(`/my-plants?plant=${m.addedToPlant.id}`)}
                       >
-                        К растению
+                        {t('К растению', 'Go to plant')}
                       </button>
                     </>
                   ) : (
@@ -1383,7 +1496,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
                         setAddToPlantMessage(m)
                       }}
                     >
-                      Добавить в растение
+                      {t('Добавить в растение', 'Add to plant')}
                     </button>
                   )}
                 </div>
@@ -1397,7 +1510,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
                       onClick={() => retryFailed(m)}
                       disabled={isTyping}
                     >
-                      Повторить
+                      {t('Повторить', 'Retry')}
                     </button>
                   )}
                   <button
@@ -1405,7 +1518,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
                     className='chatErrorLink'
                     onClick={() => navigate('/my-plants')}
                   >
-                    Проверить в карточке растения
+                    {t('Проверить в карточке растения', 'Check plant profile')}
                   </button>
                 </div>
               )}
@@ -1419,7 +1532,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
                       setAdviceOpenId(current => (current === m.id ? null : m.id))
                     }}
                   >
-                    Применить совет
+                    {t('Применить совет', 'Apply advice')}
                   </button>
                   {adviceOpenId === m.id && (
                     <ApplyAdvicePanel
@@ -1436,22 +1549,27 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
         ))}
 
         {showStarters && (
-          <div className='chatStarters' aria-label='Стартовые вопросы'>
+          <div className='chatStarters' aria-label={t('Стартовые вопросы', 'Starter questions')}>
             <p className='chatStartersTitle'>
-              {plants.length ? 'Спросите про свои растения' : 'С чего начать'}
+              {plants.length
+                ? t('Спросите про свои растения', 'Ask about your plants')
+                : t('С чего начать', 'Where to start')}
             </p>
             <div className='chatStartersList'>
-              {starterPrompts.map(prompt => (
-                <button
-                  key={prompt}
-                  type='button'
-                  className='chatStarter'
-                  onClick={() => sendMessage(prompt)}
-                  disabled={isTyping}
-                >
-                  {prompt}
-                </button>
-              ))}
+              {starterPrompts.map(prompt => {
+                const label = t(prompt.ru, prompt.en)
+                return (
+                  <button
+                    key={prompt.ru}
+                    type='button'
+                    className='chatStarter'
+                    onClick={() => sendMessage(label)}
+                    disabled={isTyping}
+                  >
+                    {label}
+                  </button>
+                )
+              })}
             </div>
           </div>
         )}
@@ -1462,7 +1580,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
               <span className='chatDot' />
               <span className='chatDot' />
               <span className='chatDot' />
-              <span className='chatTypingLabel'>Загружаю историю…</span>
+              <span className='chatTypingLabel'>{t('Загружаю историю…', 'Loading history…')}</span>
             </div>
           </div>
         )}
@@ -1474,7 +1592,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
               <span className='chatDot' />
               <span className='chatDot' />
               <span className='chatTypingLabel'>
-                {isAnalyzingPhoto ? 'Изучаю фото…' : 'Печатает…'}
+                {isAnalyzingPhoto ? t('Изучаю фото…', 'Analyzing photo…') : t('Печатает…', 'Typing…')}
               </span>
             </div>
             <button
@@ -1482,7 +1600,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
               className='chatCancelBtn'
               onClick={cancelAiResponse}
             >
-              Отмена
+              {t('Отмена', 'Cancel')}
             </button>
           </div>
         )}
@@ -1490,9 +1608,11 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
 
       <span className='visuallyHidden' role='status' aria-live='polite'>
         {isTyping
-          ? (isAnalyzingPhoto ? 'Изучаю фото растения…' : 'ИИ-помощник печатает ответ…')
+          ? (isAnalyzingPhoto
+            ? t('Изучаю фото растения…', 'Analyzing the plant photo…')
+            : t('ИИ-помощник печатает ответ…', 'AI assistant is typing…'))
           : plantAttachBusy
-            ? 'Сохраняю фото в растение…'
+            ? t('Сохраняю фото в растение…', 'Saving photo to plant…')
             : ''}
       </span>
 
@@ -1504,7 +1624,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
           <div
             className='chatDiagnosisPreview'
             role='group'
-            aria-label='Фото для диагностики'
+            aria-label={t('Фото для диагностики', 'Photos for diagnosis')}
           >
             <div className='chatDiagnosisPreviewList'>
               {diagnosisPreviews.map((preview, index) => (
@@ -1512,14 +1632,16 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
                   key={`${preview.file.name}-${index}`}
                   className='chatDiagnosisPreviewPhoto'
                   src={preview.url}
-                  alt={`Фото для диагностики ${index + 1}`}
+                  alt={t(`Фото для диагностики ${index + 1}`, `Diagnosis photo ${index + 1}`)}
                 />
               ))}
             </div>
             <div className='chatDiagnosisPreviewBody'>
               <p className='chatDiagnosisPreviewText'>
-                {diagnosisFiles.length} {photoWord(diagnosisFiles.length)} — посмотрю, что с растением.
-                Чем больше ракурсов, тем точнее разбор.
+                {t(
+                  `${diagnosisFiles.length} ${photoWord(diagnosisFiles.length)} — посмотрю, что с растением. Чем больше ракурсов, тем точнее разбор.`,
+                  `${diagnosisFiles.length} ${photoWord(diagnosisFiles.length)} — I'll take a look at what's going on with the plant. The more angles, the more accurate the analysis.`
+                )}
               </p>
               <div className='chatDiagnosisPreviewButtons'>
                 <button
@@ -1528,7 +1650,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
                   onClick={startDiagnosis}
                   disabled={isTyping}
                 >
-                  Проверить по фото
+                  {t('Проверить по фото', 'Analyze photo')}
                 </button>
                 <button
                   type='button'
@@ -1536,7 +1658,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
                   onClick={() => setDiagnosisFiles([])}
                   disabled={isTyping}
                 >
-                  Отмена
+                  {t('Отмена', 'Cancel')}
                 </button>
               </div>
             </div>
@@ -1560,7 +1682,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
                     type='button'
                     className='chatAttachmentRemove'
                     onClick={() => removeAttachedFile(index)}
-                    aria-label={`Убрать ${file.name}`}
+                    aria-label={t(`Убрать ${file.name}`, `Remove ${file.name}`)}
                   >
                     ×
                   </button>
@@ -1568,7 +1690,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
               ))}
             </div>
             <span className='chatAttachmentsCount'>
-              {attachedFiles.length} из {MAX_PHOTOS}
+              {t(`${attachedFiles.length} из ${MAX_PHOTOS}`, `${attachedFiles.length} of ${MAX_PHOTOS}`)}
             </span>
           </div>
         )}
@@ -1578,12 +1700,12 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
             className='chatDiagnosisBtn'
             onClick={openDiagnosisPicker}
             disabled={isTyping}
-            title='Диагностика по фото: 1–3 фото'
+            title={t('Диагностика по фото: 1–3 фото', 'Photo diagnosis: 1–3 photos')}
           >
             <img src={CameraIcon} alt='' aria-hidden='true' />
-            <span>Диагностика по фото</span>
+            <span>{t('Диагностика по фото', 'Photo diagnosis')}</span>
           </button>
-          <span className='chatComposerHint'>1–3 фото</span>
+          <span className='chatComposerHint'>{t('1–3 фото', '1–3 photos')}</span>
           <input
             ref={diagnosisInputRef}
             type='file'
@@ -1591,7 +1713,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
             accept='image/jpeg,image/png,image/webp,image/heic'
             multiple
             onChange={handleDiagnosisFiles}
-            aria-label='Фото для диагностики, от 1 до 3'
+            aria-label={t('Фото для диагностики, от 1 до 3', 'Photos for diagnosis, 1 to 3')}
             tabIndex={-1}
             disabled={isTyping}
           />
@@ -1604,7 +1726,10 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
               accept='image/jpeg,image/png,image/webp,image/heic'
               multiple
               onChange={handleFileChange}
-              aria-label={`Прикрепить фото растения, до ${MAX_PHOTOS}`}
+              aria-label={t(
+                `Прикрепить фото растения, до ${MAX_PHOTOS}`,
+                `Attach up to ${MAX_PHOTOS} plant ${photoWord(MAX_PHOTOS)}`
+              )}
               disabled={isTyping}
             />
             <img src={Paperclip} alt='' aria-hidden='true' />
@@ -1612,11 +1737,11 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
           <textarea
             ref={inputRef}
             className='chatInputField'
-            aria-label='Сообщение ИИ-помощнику'
+            aria-label={t('Сообщение ИИ-помощнику', 'Message to AI assistant')}
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder='Спросите про полив или фото'
+            placeholder={t('Спросите про полив или фото', 'Ask about watering or send a photo')}
             rows={1}
             disabled={isTyping}
           />
@@ -1625,7 +1750,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
             className='chatActionBtn'
             onClick={handleSend}
             disabled={isTyping || (!input.trim() && !attachedFiles.length)}
-            aria-label='Отправить'
+            aria-label={t('Отправить', 'Send')}
           >
             <img src={IconSend} alt='' />
           </button>

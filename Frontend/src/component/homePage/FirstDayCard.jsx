@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import PlantPhoto from '../PlantPhoto/PlantPhoto'
+import { t } from '../../i18n/ui.js'
 
 function FirstDayCard ({ plantName, photoUrl, facts, onDismiss }) {
   if (!Array.isArray(facts) || facts.length === 0) return null
@@ -8,14 +9,14 @@ function FirstDayCard ({ plantName, photoUrl, facts, onDismiss }) {
     <section className='firstDayCard' aria-labelledby='firstDayTitle'>
       <header className='firstDayHeader'>
         <div className='firstDayHeading'>
-          <p className='firstDayEyebrow'>Первый день</p>
+          <p className='firstDayEyebrow'>{t('Первый день', 'First day')}</p>
           <h2 id='firstDayTitle'>{plantName}</h2>
         </div>
         <button
           type='button'
           className='firstDayDismiss'
           onClick={onDismiss}
-          aria-label='Скрыть блок «Первый день»'
+          aria-label={t('Скрыть блок «Первый день»', 'Hide the “First day” block')}
         >
           <span aria-hidden='true'>×</span>
         </button>
@@ -38,7 +39,7 @@ function FirstDayCard ({ plantName, photoUrl, facts, onDismiss }) {
       </div>
 
       <Link to='/my-plants' className='firstDayLink'>
-        Открыть карточку растения
+        {t('Открыть карточку растения', 'Open the plant card')}
       </Link>
     </section>
   )

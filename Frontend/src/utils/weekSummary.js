@@ -1,9 +1,19 @@
 import { addDays, monthGenitive, toDate, toISODate } from './date.js'
 import { zonedIsoDay } from './wateringNeeds.js'
+import { t } from '../i18n/ui.js'
 
 export const WEEK_SUMMARY_DAYS = 7
 
 const WEEK_WORD_FORMS = ['день', 'дня', 'дней']
+
+const EN_MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+]
+
+function pluralEn(count, one, many) {
+  return Math.abs(Number(count)) === 1 ? one : many
+}
 
 export function pluralRu(count, forms) {
   const value = Math.abs(Number(count))
@@ -30,7 +40,10 @@ export function weekSummaryWindow(now = new Date(), timeZone) {
 
 export function weekSummaryDateLabel(window) {
   if (!window) return ''
-  return `${window.start.getDate()} ${monthGenitive(window.start)} — ${window.end.getDate()} ${monthGenitive(window.end)}`
+  return t(
+    `${window.start.getDate()} ${monthGenitive(window.start)} — ${window.end.getDate()} ${monthGenitive(window.end)}`,
+    `${EN_MONTHS[window.start.getMonth()]} ${window.start.getDate()} – ${EN_MONTHS[window.end.getMonth()]} ${window.end.getDate()}`
+  )
 }
 
 function careCounts(items, window) {
@@ -90,7 +103,7 @@ export function buildWeekSummary({
       other: 0,
       total: 0,
       extraText: '',
-      summaryText: 'Планов на неделю нет'
+      summaryText: t('Планов на неделю нет', 'No plans for the week')
     }
   }
 
@@ -100,20 +113,35 @@ export function buildWeekSummary({
   const extraParts = []
   if (care.sprays > 0) {
     extraParts.push(
-      `${care.sprays} ${pluralRu(care.sprays, ['опрыскивание', 'опрыскивания', 'опрыскиваний'])}`
+      t(
+        `${care.sprays} ${pluralRu(care.sprays, ['опрыскивание', 'опрыскивания', 'опрыскиваний'])}`,
+        `${care.sprays} ${pluralEn(care.sprays, 'spraying', 'sprayings')}`
+      )
     )
   }
   if (care.other > 0) {
     extraParts.push(
-      `${care.other} ${pluralRu(care.other, ['уход', 'ухода', 'уходов'])}`
+      t(
+        `${care.other} ${pluralRu(care.other, ['уход', 'ухода', 'уходов'])}`,
+        `${care.other} ${pluralEn(care.other, 'other care', 'other care')}`
+      )
     )
   }
 
   const total = waterings + care.feedings + care.inspections + care.sprays + care.other
   const summaryText = [
-    `${waterings} ${pluralRu(waterings, ['полив', 'полива', 'поливов'])}`,
-    `${care.feedings} ${pluralRu(care.feedings, ['подкормка', 'подкормки', 'подкормок'])}`,
-    `${care.inspections} ${pluralRu(care.inspections, ['осмотр', 'осмотра', 'осмотров'])}`
+    t(
+      `${waterings} ${pluralRu(waterings, ['полив', 'полива', 'поливов'])}`,
+      `${waterings} ${pluralEn(waterings, 'watering', 'waterings')}`
+    ),
+    t(
+      `${care.feedings} ${pluralRu(care.feedings, ['подкормка', 'подкормки', 'подкормок'])}`,
+      `${care.feedings} ${pluralEn(care.feedings, 'feeding', 'feedings')}`
+    ),
+    t(
+      `${care.inspections} ${pluralRu(care.inspections, ['осмотр', 'осмотра', 'осмотров'])}`,
+      `${care.inspections} ${pluralEn(care.inspections, 'inspection', 'inspections')}`
+    )
   ].join(' · ')
 
   return {
@@ -126,14 +154,24 @@ export function buildWeekSummary({
     other: care.other,
     otherTitles: care.otherTitles,
     total,
-    extraText: extraParts.length ? `Ещё на неделе: ${extraParts.join(' и ')}` : '',
+    extraText: extraParts.length
+      ? t(
+          `Ещё на неделе: ${extraParts.join(' и ')}`,
+          `Also this week: ${extraParts.join(' and ')}`
+        )
+      : '',
     summaryText
   }
 }
 
 export function weekSummaryAriaLabel(summary) {
-  if (!summary || !summary.total) return 'На неделю планов нет'
-  return `На неделю: ${summary.summaryText}`
+  if (!summary || !summary.total) {
+    return t('На неделю планов нет', 'No plans for the week')
+  }
+  return t(
+    `На неделю: ${summary.summaryText}`,
+    `This week: ${summary.summaryText}`
+  )
 }
 
 export function weekSummaryDaysCount(window) {
@@ -142,5 +180,8 @@ export function weekSummaryDaysCount(window) {
 }
 
 export function pluralDays(count) {
-  return pluralRu(count, WEEK_WORD_FORMS)
+  return t(
+    pluralRu(count, WEEK_WORD_FORMS),
+    pluralEn(count, 'day', 'days')
+  )
 }

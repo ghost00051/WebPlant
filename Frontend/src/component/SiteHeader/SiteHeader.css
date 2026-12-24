@@ -52,6 +52,12 @@
     text-decoration: none;
 }
 
+.siteHeaderActions {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
 .siteHeaderLogin:hover {
     text-decoration: underline;
 }

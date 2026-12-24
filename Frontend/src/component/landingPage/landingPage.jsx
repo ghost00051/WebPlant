@@ -11,6 +11,7 @@ import { countDemoDueToday } from './landingDemoGardenData.js'
 import LandingGuestChat from './landingGuestChat.jsx'
 import LandingReminderScenario from './landingReminderScenario.jsx'
 import LandingSocialProof from './landingSocialProof.jsx'
+import LanguageSwitcher from '../LanguageSwitcher/LanguageSwitcher.jsx'
 import './landingPage.css'
 import './dark-theme.css'
 
@@ -80,6 +81,7 @@ function LandingPage() {
                     <Link to={CARE_PATH}>Уход</Link>
                 </nav>
                 <Link className='landingLoginLink' to='/login'>Войти</Link>
+                <LanguageSwitcher />
             </header>
 
             <PwaInstallHint />

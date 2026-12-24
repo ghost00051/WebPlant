@@ -1,3 +1,6 @@
+import { PLANTS_EN } from '../data/plantsEn.js'
+import { getUiLang } from '../i18n/ui.js'
+
 export const POPULAR_SPECIES_LIMIT = 6
 const MAX_SPECIES_LENGTH = 160
 const MIN_SPECIES_LENGTH = 2
@@ -26,6 +29,28 @@ export function speciesKey(value) {
     .toLowerCase()
     .replace(/ё/g, 'е')
     .replace(/\s+/g, ' ')
+}
+
+const PLANTS_EN_BY_SLUG = new Map(PLANTS_EN.map(plant => [plant.slug, plant]))
+const PLANTS_EN_BY_LATIN = new Map(
+  PLANTS_EN.map(plant => [speciesKey(plant.latin), plant])
+)
+
+function englishPlantName(plant) {
+  if (getUiLang() !== 'en' || !plant || typeof plant !== 'object') return ''
+  const bySlug = typeof plant.slug === 'string'
+    ? PLANTS_EN_BY_SLUG.get(plant.slug)
+    : null
+  if (bySlug?.name) return bySlug.name
+  const latin = speciesKey(plant.latin || '')
+  if (latin && PLANTS_EN_BY_LATIN.has(latin)) {
+    return PLANTS_EN_BY_LATIN.get(latin).name
+  }
+  return ''
+}
+
+function localizedPlantName(plant) {
+  return englishPlantName(plant) || plant?.name || ''
 }
 
 function normalizePlantList(plants) {
@@ -65,7 +90,8 @@ export function findPopularPlant(species, plants) {
 export function popularSpeciesLabel(species, plants) {
   const normalized = normalizeSpecies(species)
   if (!normalized) return ''
-  return findPopularPlant(normalized, plants)?.name ?? normalized
+  const plant = findPopularPlant(normalized, plants)
+  return plant ? localizedPlantName(plant) : normalized
 }
 
 function toCount(value) {
@@ -107,7 +133,7 @@ export function buildFallbackPopularSpecies({
     if (!species) continue
     result.push({
       species,
-      label: plant.name,
+      label: localizedPlantName(plant),
       addedCount: 0,
       usersCount: 0,
       fallback: true
@@ -115,7 +141,18 @@ export function buildFallbackPopularSpecies({
   }
 
   if (result.length) return result
-  return DEFAULT_FALLBACK.slice(0, max).map(item => ({ ...item, addedCount: 0, usersCount: 0, fallback: true }))
+  return DEFAULT_FALLBACK.slice(0, max).map(item => {
+    const enPlant = getUiLang() === 'en'
+      ? PLANTS_EN_BY_LATIN.get(speciesKey(item.species))
+      : null
+    return {
+      species: item.species,
+      label: enPlant?.name || item.label,
+      addedCount: 0,
+      usersCount: 0,
+      fallback: true
+    }
+  })
 }
 
 export function mapPopularSpecies(items, { plants = [], limit = POPULAR_SPECIES_LIMIT } = {}) {

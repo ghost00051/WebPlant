@@ -3,10 +3,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import ContentPage from '../ContentPage/ContentPage.jsx'
 import NotFound from '../ContentPage/NotFound.jsx'
 import {
-  GARDEN_SHARE_TITLE,
   buildRegistrationPath,
   buildShareUrl,
   fetchPublicGarden,
+  gardenShareTitle,
   isValidShareToken,
   rememberShareToken,
   shareGardenLink
@@ -25,8 +25,7 @@ import {
 } from '../../utils/gardenHandoff.js'
 import { trackEvent } from '../../utils/productEvents.js'
 import './sharedGarden.css'
-
-const DEFAULT_OWNER_NAME = 'Садовник'
+import { t } from '../../i18n/ui.js'
 
 function daysWord (count) {
   const mod10 = count % 10
@@ -40,15 +39,19 @@ function wateringLabel (intervalDays) {
   const days = Number(intervalDays)
   if (!Number.isFinite(days) || days <= 0) return ''
   const rounded = Math.round(days)
-  return `раз в ${rounded} ${daysWord(rounded)}`
+  const russian = `раз в ${rounded} ${daysWord(rounded)}`
+  const english = rounded === 1
+    ? 'once a day'
+    : `once every ${rounded} days`
+  return t(russian, english)
 }
 
 function plantsWord (count) {
   const mod10 = count % 10
   const mod100 = count % 100
-  if (mod10 === 1 && mod100 !== 11) return 'растение'
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'растения'
-  return 'растений'
+  if (mod10 === 1 && mod100 !== 11) return t('растение', 'plant')
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return t('растения', 'plants')
+  return t('растений', 'plants')
 }
 
 function SharedGardenContent ({ token }) {
@@ -119,15 +122,15 @@ function SharedGardenContent ({ token }) {
     const url = buildShareUrl(state.garden.token, window.location.origin)
     const result = await shareGardenLink({
       url,
-      title: GARDEN_SHARE_TITLE,
-      text: `Сад «${state.garden.ownerName}» в «Лейке»`
+      title: gardenShareTitle(),
+      text: t(`Сад «${state.garden.ownerName}» в «Лейке»`, `Garden "${state.garden.ownerName}" in Leyka`)
     })
 
     if (result === 'shared') {
-      setShareStatus('Ссылка отправлена')
+      setShareStatus(t('Ссылка отправлена', 'Link sent'))
       trackEvent('share_clicked', { channel: 'web_share' })
     } else if (result === 'copied') {
-      setShareStatus('Ссылка скопирована — можно отправлять')
+      setShareStatus(t('Ссылка скопирована — можно отправлять', 'Link copied — ready to send'))
       trackEvent('share_clicked', { channel: 'clipboard' })
     }
 
@@ -176,10 +179,10 @@ function SharedGardenContent ({ token }) {
     return (
       <ContentPage>
         <div className='contentHero'>
-          <h1>Сад в «Лейке»</h1>
+          <h1>{t('Сад в «Лейке»', 'Garden in Leyka')}</h1>
         </div>
         <p className='sharedGardenStatus' role='status'>
-          Загружаем сад…
+          {t('Загружаем сад…', 'Loading garden…')}
         </p>
       </ContentPage>
     )
@@ -190,8 +193,8 @@ function SharedGardenContent ({ token }) {
       <ContentPage>
         <NotFound
           backPath='/'
-          backLabel='На главную'
-          message='Такой публичной ссылки нет: возможно, владелец её отозвал или в адресе ошибка.'
+          backLabel={t('На главную', 'Home')}
+          message={t('Такой публичной ссылки нет: возможно, владелец её отозвал или в адресе ошибка.', 'This public link does not exist: the owner may have revoked it, or there is a mistake in the address.')}
         />
       </ContentPage>
     )
@@ -201,20 +204,19 @@ function SharedGardenContent ({ token }) {
     return (
       <ContentPage>
         <div className='contentHero'>
-          <h1>Сад в «Лейке»</h1>
+          <h1>{t('Сад в «Лейке»', 'Garden in Leyka')}</h1>
           <p className='contentLead'>
-            Не удалось открыть сад. Проверьте соединение с интернетом и
-            попробуйте ещё раз.
+            {t('Не удалось открыть сад. Проверьте соединение с интернетом и попробуйте ещё раз.', 'Could not open the garden. Check your internet connection and try again.')}
           </p>
         </div>
         <div className='contentCta'>
-          <p>Ссылка осталась прежней — просто повторите попытку.</p>
+          <p>{t('Ссылка осталась прежней — просто повторите попытку.', 'The link is still the same — just try again.')}</p>
           <button
             type='button'
             className='sharedGardenButton'
             onClick={handleRetry}
           >
-            Обновить
+            {t('Обновить', 'Refresh')}
           </button>
         </div>
       </ContentPage>
@@ -222,7 +224,7 @@ function SharedGardenContent ({ token }) {
   }
 
   const garden = state.garden
-  const ownerName = garden.ownerName || DEFAULT_OWNER_NAME
+  const ownerName = garden.ownerName || t('Садовник', 'Gardener')
   const plantCount = Number.isFinite(garden.plantCount)
     ? garden.plantCount
     : garden.plants.length
@@ -236,10 +238,9 @@ function SharedGardenContent ({ token }) {
   return (
     <ContentPage>
       <div className='contentHero'>
-        <h1>Сад в «Лейке»</h1>
+        <h1>{t('Сад в «Лейке»', 'Garden in Leyka')}</h1>
         <p className='contentLead'>
-          Коллекция растений: {ownerName}. {plantCount}{' '}
-          {plantsWord(plantCount)} в календаре полива.
+          {t(`Коллекция растений: ${ownerName}. ${plantCount} ${plantsWord(plantCount)} в календаре полива.`, `Plant collection: ${ownerName}. ${plantCount} ${plantsWord(plantCount)} in the watering calendar.`)}
         </p>
       </div>
 
@@ -247,13 +248,12 @@ function SharedGardenContent ({ token }) {
         className='contentSection'
         aria-labelledby='sharedGardenPlantsTitle'
       >
-        <h2 id='sharedGardenPlantsTitle'>Растения</h2>
+        <h2 id='sharedGardenPlantsTitle'>{t('Растения', 'Plants')}</h2>
 
         {garden.plants.length === 0
           ? (
             <p className='sharedGardenEmpty'>
-              В этом саду пока нет растений. Загляните позже — коллекция
-              пополняется.
+              {t('В этом саду пока нет растений. Загляните позже — коллекция пополняется.', 'There are no plants in this garden yet. Check back later — the collection is growing.')}
             </p>
             )
           : (
@@ -269,7 +269,7 @@ function SharedGardenContent ({ token }) {
                     {watering && (
                       <ul className='contentCardFacts'>
                         <li>
-                          <strong>Полив:</strong> {watering}
+                          <strong>{t('Полив:', 'Watering:')}</strong> {watering}
                         </li>
                       </ul>
                     )}
@@ -277,9 +277,9 @@ function SharedGardenContent ({ token }) {
                       type='button'
                       className='sharedGardenWantedButton'
                       onClick={() => handleWantedPlant(plant)}
-                      aria-label={`Хочу такое же: ${plant.name}`}
+                      aria-label={t(`Хочу такое же: ${plant.name}`, `I want one too: ${plant.name}`)}
                     >
-                      Хочу такое же
+                      {t('Хочу такое же', 'I want one too')}
                     </button>
                   </li>
                 )
@@ -289,19 +289,19 @@ function SharedGardenContent ({ token }) {
       </section>
 
       <p className='sharedGardenReadonly'>
-        Только просмотр — растения нельзя изменить.
+        {t('Только просмотр — растения нельзя изменить.', 'View only — plants cannot be changed.')}
       </p>
 
       <div className='contentCta sharedGardenCta'>
         <p>
           {wantedPlants.length > 0
-            ? 'Понравились растения? Перенесём до трёх из них в ваш сад — останется добавить название и интервал полива.'
-            : 'Хотите такой же календарь полива? Добавьте свои растения в «Лейку» — приложение подскажет, когда пора поливать.'}
+            ? t('Понравились растения? Перенесём до трёх из них в ваш сад — останется добавить название и интервал полива.', 'Like these plants? We will move up to three of them to your garden — you will just need to add a name and watering interval.')
+            : t('Хотите такой же календарь полива? Добавьте свои растения в «Лейку» — приложение подскажет, когда пора поливать.', 'Want the same watering calendar? Add your plants to Leyka — the app will tell you when it is time to water.')}
         </p>
         {wantedPlants.length > 0 && (
           <ul
             className='sharedGardenWantedList'
-            aria-label='Растения, которые перенесём в ваш сад'
+            aria-label={t('Растения, которые перенесём в ваш сад', 'Plants we will move to your garden')}
           >
             {wantedPlants.map(plant => (
               <li key={plant.name}>{plant.name}</li>
@@ -315,7 +315,7 @@ function SharedGardenContent ({ token }) {
             onClick={handleShare}
             disabled={shareBusy}
           >
-            {shareBusy ? 'Готовим ссылку…' : 'Поделиться этим садом'}
+            {shareBusy ? t('Готовим ссылку…', 'Preparing link…') : t('Поделиться этим садом', 'Share this garden')}
           </button>
           {viewerAuthenticated
             ? (
@@ -325,8 +325,8 @@ function SharedGardenContent ({ token }) {
                 onClick={handleCreateGarden}
               >
                 {wantedPlants.length > 0
-                  ? 'Добавить эти растения к себе'
-                  : 'Перейти в мой сад'}
+                  ? t('Добавить эти растения к себе', 'Add these plants to my garden')
+                  : t('Перейти в мой сад', 'Go to my garden')}
               </button>
               )
             : (
@@ -338,7 +338,7 @@ function SharedGardenContent ({ token }) {
                   if (wantedPlants.length) rememberAddPlantDraft(wantedPlants[0])
                 }}
               >
-                Создать свой сад
+                {t('Создать свой сад', 'Create your own garden')}
               </Link>
               )}
         </div>

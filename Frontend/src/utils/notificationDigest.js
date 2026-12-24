@@ -1,3 +1,5 @@
+import { t } from '../i18n/ui.js'
+
 const WATERING_TYPES = new Set([
   'watering_due',
   'watering_day_before',
@@ -45,7 +47,7 @@ export function resolvePlantName (item, plantNames = {}) {
   )
   if (known) return known
 
-  return plantId ? `Растение #${plantId}` : ''
+  return plantId ? t(`Растение #${plantId}`, `Plant #${plantId}`) : ''
 }
 
 function createSection (key, plantId, plantName) {
@@ -130,17 +132,33 @@ export function buildDigestSummary (sections) {
 
   const parts = []
   if (plantsToWater > 0) {
-    parts.push(`${plantsToWater} ${pluralPlants(plantsToWater)} ${plantsToWater === 1 ? 'ждёт' : 'ждут'} полива`)
+    parts.push(
+      t(
+        `${plantsToWater} ${pluralPlants(plantsToWater)} ${plantsToWater === 1 ? 'ждёт' : 'ждут'} полива`,
+        `${plantsToWater} ${pluralEn(plantsToWater, 'plant', 'plants')} ${plantsToWater === 1 ? 'needs' : 'need'} watering`
+      )
+    )
   }
   if (plantsToCare > 0) {
-    parts.push(`${plantsToCare} ${pluralPlants(plantsToCare)} ${plantsToCare === 1 ? 'ждёт' : 'ждут'} ухода`)
+    parts.push(
+      t(
+        `${plantsToCare} ${pluralPlants(plantsToCare)} ${plantsToCare === 1 ? 'ждёт' : 'ждут'} ухода`,
+        `${plantsToCare} ${pluralEn(plantsToCare, 'plant', 'plants')} ${plantsToCare === 1 ? 'needs' : 'need'} care`
+      )
+    )
   }
 
   return {
     plantsToWater,
     plantsToCare,
-    text: parts.length ? `Сегодня: ${parts.join(', ')}` : ''
+    text: parts.length
+      ? t(`Сегодня: ${parts.join(', ')}`, `Today: ${parts.join(', ')}`)
+      : ''
   }
+}
+
+function pluralEn (count, one, many) {
+  return Math.abs(Number(count)) === 1 ? one : many
 }
 
 function pluralPlants (count) {
