@@ -39,7 +39,8 @@ function makePod({
                 name: container.name,
                 ready: Boolean(container.ready),
                 restartCount: container.restartCount ?? 0,
-                state: container.state ?? (container.ready ? { running: {} } : { waiting: { reason: 'ContainerCreating' } })
+                state: container.state ?? (container.ready ? { running: {} } : { waiting: { reason: 'ContainerCreating' } }),
+                ...(container.lastState ? { lastState: container.lastState } : {})
             }))
         }
     }
@@ -168,6 +169,50 @@ test('describePod: упавший под — код выхода в причин
     assert.equal(pod.exitCode, 1)
     assert.equal(pod.problemLevel, 'error')
     assert.match(pod.problem, /код 1/)
+})
+
+test('describePod: под работает после падения — это история, а не проблема', () => {
+    const pod = describePod(makePod({
+        name: 'postgres-0',
+        owner: { kind: 'StatefulSet', name: 'postgres' },
+        containers: [{
+            name: 'postgres',
+            ready: true,
+            restartCount: 3,
+            state: { running: { startedAt: '2026-10-22T11:30:00Z' } },
+            lastState: {
+                terminated: {
+                    exitCode: 255,
+                    reason: 'Unknown',
+                    startedAt: '2026-10-22T11:20:00Z',
+                    finishedAt: '2026-10-22T11:30:00Z'
+                }
+            }
+        }]
+    }), { now: NOW })
+
+    assert.equal(pod.state, 'running')
+    assert.equal(pod.healthStatus, 'healthy')
+    assert.equal(pod.problemLevel, 'ok', 'историческое падение не должно считаться проблемой')
+    assert.match(pod.problem, /Перезапускался/)
+    assert.match(pod.problem, /255/)
+    assert.equal(pod.restartCount, 3)
+})
+
+test('describePod: перезапуск после OOM остаётся предупреждением', () => {
+    const pod = describePod(makePod({
+        name: 'backend-abc123-xyz',
+        containers: [{
+            name: 'backend',
+            ready: true,
+            restartCount: 1,
+            state: { running: {} },
+            lastState: { terminated: { exitCode: 137, reason: 'OOMKilled' } }
+        }]
+    }), { now: NOW })
+
+    assert.equal(pod.problemLevel, 'warn')
+    assert.match(pod.problem, /нехватки памяти/)
 })
 
 test('describePods: пустой список и несколько подов', () => {
