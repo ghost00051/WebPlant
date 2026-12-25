@@ -355,6 +355,30 @@ test('fallbackWateringAdvice: зима реже лета, уверенность
     assert.equal(withAnswers.confidence, 'medium')
 })
 
+test('fallbackWateringAdvice: толстянка (денежное дерево) — отдельная группа с умеренным зимним интервалом', () => {
+    const winter = fallbackWateringAdvice({
+        plantName: 'Толстянка',
+        species: 'Crassula ovata',
+        now: at('2026-01-15T12:00:00Z'),
+        timeZone: TZ
+    })
+    const summer = fallbackWateringAdvice({
+        plantName: 'Толстянка',
+        species: 'Crassula ovata',
+        now: at('2026-07-15T12:00:00Z'),
+        timeZone: TZ
+    })
+
+    assert.equal(detectPlantGroup({ name: 'Толстянка', species: 'Crassula ovata' }).id, 'crassula_money_tree')
+    assert.equal(detectPlantGroup({ name: 'Денежное дерево' }).id, 'crassula_money_tree')
+    assert.equal(detectPlantGroup({ name: 'Замиокулькас' }).id, 'cactus_succulent')
+    assert.equal(winter.intervalDays, 22)
+    assert.equal(summer.intervalDays, 13)
+    assert.ok(winter.intervalDays > summer.intervalDays)
+    assert.ok(winter.intervalDays < 40, 'зимой для толстянки не должно быть 40 дней')
+    assert.match(winter.reason, /толстянка \(денежное дерево\)/)
+})
+
 test('fallbackWateringTimeAdvice: сезон, место и группа влияют на выбор', () => {
     const balconySummer = fallbackWateringTimeAdvice({
         plantName: 'Томат',

@@ -31,7 +31,7 @@ dotenv.config()
 
 const FOLDER = process.env.YANDEX_CLOUD_FOLDER
 const API_KEY = process.env.YANDEX_CLOUD_API_KEY
-const MODEL = process.env.YANDEX_CLOUD_MODEL || 'deepseek-v4-flash/latest'
+const MODEL = process.env.YANDEX_CLOUD_MODEL || 'deepseek-v4.1-flash/latest'
 const VISION_MODEL = process.env.YANDEX_CLOUD_VISION_MODEL || 'deepseek-v4.1-flash/latest'
 const WATERING_ADVICE_INITIAL_OUTPUT_TOKENS = 2000
 const WATERING_ADVICE_RETRY_OUTPUT_TOKENS = 4000
