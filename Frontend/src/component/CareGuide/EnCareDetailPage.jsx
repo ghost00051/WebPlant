@@ -164,10 +164,10 @@ function EnCareDetailPage({ slug }) {
 
             <div className='contentCta'>
                 <p>
-                    Lejka builds a watering schedule for every plant and reminds you
+                    Watered builds a watering schedule for every plant and reminds you
                     about care.
                 </p>
-                <Link to='/register'>Try Lejka free</Link>
+                <Link to='/register'>Try Watered free</Link>
             </div>
         </EnPlantsLayout>
     )

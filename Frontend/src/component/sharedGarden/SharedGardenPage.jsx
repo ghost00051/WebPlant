@@ -123,7 +123,7 @@ function SharedGardenContent ({ token }) {
     const result = await shareGardenLink({
       url,
       title: gardenShareTitle(),
-      text: t(`Сад «${state.garden.ownerName}» в «Лейке»`, `Garden "${state.garden.ownerName}" in Leyka`)
+      text: t(`Сад «${state.garden.ownerName}» в «Лейке»`, `Garden "${state.garden.ownerName}" in Watered`)
     })
 
     if (result === 'shared') {
@@ -179,7 +179,7 @@ function SharedGardenContent ({ token }) {
     return (
       <ContentPage>
         <div className='contentHero'>
-          <h1>{t('Сад в «Лейке»', 'Garden in Leyka')}</h1>
+          <h1>{t('Сад в «Лейке»', 'Garden in Watered')}</h1>
         </div>
         <p className='sharedGardenStatus' role='status'>
           {t('Загружаем сад…', 'Loading garden…')}
@@ -204,7 +204,7 @@ function SharedGardenContent ({ token }) {
     return (
       <ContentPage>
         <div className='contentHero'>
-          <h1>{t('Сад в «Лейке»', 'Garden in Leyka')}</h1>
+          <h1>{t('Сад в «Лейке»', 'Garden in Watered')}</h1>
           <p className='contentLead'>
             {t('Не удалось открыть сад. Проверьте соединение с интернетом и попробуйте ещё раз.', 'Could not open the garden. Check your internet connection and try again.')}
           </p>
@@ -238,7 +238,7 @@ function SharedGardenContent ({ token }) {
   return (
     <ContentPage>
       <div className='contentHero'>
-        <h1>{t('Сад в «Лейке»', 'Garden in Leyka')}</h1>
+        <h1>{t('Сад в «Лейке»', 'Garden in Watered')}</h1>
         <p className='contentLead'>
           {t(`Коллекция растений: ${ownerName}. ${plantCount} ${plantsWord(plantCount)} в календаре полива.`, `Plant collection: ${ownerName}. ${plantCount} ${plantsWord(plantCount)} in the watering calendar.`)}
         </p>
@@ -296,7 +296,7 @@ function SharedGardenContent ({ token }) {
         <p>
           {wantedPlants.length > 0
             ? t('Понравились растения? Перенесём до трёх из них в ваш сад — останется добавить название и интервал полива.', 'Like these plants? We will move up to three of them to your garden — you will just need to add a name and watering interval.')
-            : t('Хотите такой же календарь полива? Добавьте свои растения в «Лейку» — приложение подскажет, когда пора поливать.', 'Want the same watering calendar? Add your plants to Leyka — the app will tell you when it is time to water.')}
+            : t('Хотите такой же календарь полива? Добавьте свои растения в «Лейку» — приложение подскажет, когда пора поливать.', 'Want the same watering calendar? Add your plants to Watered — the app will tell you when it is time to water.')}
         </p>
         {wantedPlants.length > 0 && (
           <ul

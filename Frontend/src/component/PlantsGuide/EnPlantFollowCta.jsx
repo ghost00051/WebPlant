@@ -11,7 +11,7 @@ function EnPlantFollowCta({ plant }) {
             <div className='plantFollowBody'>
                 <h2 className='plantFollowTitle' id='plantFollowTitle'>Follow this plant</h2>
                 <p className='plantFollowLead'>
-                    Add {plant.name} to Lejka: the app will suggest watering {interval}{' '}
+                    Add {plant.name} to Watered: the app will suggest watering {interval}{' '}
                     and remind you when it is time to water. You can adjust the interval
                     to suit your conditions.
                 </p>

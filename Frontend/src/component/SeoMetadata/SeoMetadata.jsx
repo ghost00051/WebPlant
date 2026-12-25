@@ -67,49 +67,49 @@ const PRIVATE_META = {
 
 const PRIVATE_META_EN = {
     '/login': {
-        title: 'Log in — Lejka',
-        description: 'Log in to Lejka to see your watering schedule and plant collection.',
+        title: 'Log in — Watered',
+        description: 'Log in to Watered to see your watering schedule and plant collection.',
         indexable: false,
     },
     '/register': {
-        title: 'Sign up — Lejka',
-        description: 'Create a Lejka account: save your plants and set up watering reminders.',
+        title: 'Sign up — Watered',
+        description: 'Create a Watered account: save your plants and set up watering reminders.',
         indexable: false,
     },
     '/home': {
-        title: 'My garden — Lejka',
-        description: 'Your Lejka space: plants, watering schedule and care calendar.',
+        title: 'My garden — Watered',
+        description: 'Your Watered space: plants, watering schedule and care calendar.',
         indexable: false,
     },
     '/add-plant': {
-        title: 'Add a plant — Lejka',
+        title: 'Add a plant — Watered',
         description: 'Add a new plant to your collection and set up a watering schedule.',
         indexable: false,
     },
     '/edit-profile': {
-        title: 'Profile settings — Lejka',
-        description: 'Lejka account settings: profile, reminders and consents.',
+        title: 'Profile settings — Watered',
+        description: 'Watered account settings: profile, reminders and consents.',
         indexable: false,
     },
     '/my-plants': {
-        title: 'My plants — Lejka',
+        title: 'My plants — Watered',
         description: 'Your plant collection with watering schedule and care history.',
         indexable: false,
     },
     '/reset-password': {
-        title: 'Reset password — Lejka',
-        description: 'Enter your account email to get a link for a new Lejka password.',
+        title: 'Reset password — Watered',
+        description: 'Enter your account email to get a link for a new Watered password.',
         indexable: false,
     },
     '/notifications': {
-        title: 'Notifications — Lejka',
-        description: 'Lejka notification center: watering reminders, care tips and system messages.',
+        title: 'Notifications — Watered',
+        description: 'Watered notification center: watering reminders, care tips and system messages.',
         indexable: false,
     },
 }
 
 const EN_GARDEN_META = {
-    title: 'Shared garden — Lejka',
+    title: 'Shared garden — Watered',
     description:
         'A public plant collection: which plants grow in the garden and how often they are watered. View only.',
     indexable: false,
@@ -123,7 +123,7 @@ const UNKNOWN_META = {
 }
 
 const EN_UNKNOWN_META = {
-    title: 'Page not found — Lejka',
+    title: 'Page not found — Watered',
     description:
         'This page does not exist. Browse English houseplant guides: Monstera and Dracaena watering and care.',
     indexable: false,

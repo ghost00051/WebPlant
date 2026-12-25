@@ -8,7 +8,7 @@ function EnPhotoDiagnosisCta() {
                 <h2 className='photoDiagnosisTitle' id='photoDiagnosisTitle'>Check your plant from a photo</h2>
                 <p className='photoDiagnosisLead'>
                     Yellowing leaves rarely have a single cause: overwatering, too little light,
-                    hard water and pests can all look much the same. Send a photo to the Lejka
+                    hard water and pests can all look much the same. Send a photo to the Watered
                     AI assistant — it will look at the leaves, stems and soil and tell you
                     where to start.
                 </p>

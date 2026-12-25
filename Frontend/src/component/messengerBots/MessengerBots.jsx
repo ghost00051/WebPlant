@@ -25,11 +25,11 @@ const CHANNEL_ICONS = {
 const CHANNEL_HINTS = {
   telegram: {
     ru: 'Напоминания о поливе, советы по уходу и итоги недели будут приходить в чат с ботом «Лейка».',
-    en: 'Watering reminders, care tips, and weekly summaries will arrive in the chat with the Lejka bot.'
+    en: 'Watering reminders, care tips, and weekly summaries will arrive in the chat with the Watered bot.'
   },
   max: {
     ru: 'Напоминания о поливе, советы по уходу и итоги недели будут приходить в чат с ботом «Лейка» в MAX.',
-    en: 'Watering reminders, care tips, and weekly summaries will arrive in the chat with the Lejka bot in MAX.'
+    en: 'Watering reminders, care tips, and weekly summaries will arrive in the chat with the Watered bot in MAX.'
   }
 }
 

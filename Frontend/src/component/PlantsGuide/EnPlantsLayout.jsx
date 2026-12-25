@@ -17,7 +17,7 @@ function EnPlantsLayout({ children, active = '' }) {
         <div className='contentPage enPage' lang='en'>
             <header className='enHeader'>
                 <Link to='/en' className='enBrand'>
-                    Lejka <span>houseplant care</span>
+                    Watered <span>houseplant care</span>
                 </Link>
                 <nav className='enNav' aria-label='Site sections'>
                     <Link to='/en' className={active === 'home' ? 'isActive' : undefined}>Home</Link>
@@ -65,7 +65,7 @@ function EnPlantsLayout({ children, active = '' }) {
                     <div className='enFooterColumn'>
                         <p className='enFooterTitle'>App</p>
                         <ul>
-                            <li><Link to='/en'>About Lejka</Link></li>
+                            <li><Link to='/en'>About Watered</Link></li>
                             <li><Link to='/register'>Create an account</Link></li>
                             <li><Link to='/login'>Log in</Link></li>
                         </ul>
@@ -73,7 +73,7 @@ function EnPlantsLayout({ children, active = '' }) {
                 </nav>
                 <div className='enFooterBottom'>
                     <span>
-                        Lejka · Houseplant care without the fuss
+                        Watered · Houseplant care without the fuss
                         <small>Site author — Ivan Nikitin</small>
                     </span>
                     <p>

@@ -17,7 +17,7 @@ function EnPlantsIndexPage() {
                 <p className='contentLead'>
                     How often to water popular houseplants, what light and humidity they need,
                     and what yellow leaves, brown tips or dropping leaves are telling you.
-                    Practical guides from Lejka.
+                    Practical guides from Watered.
                 </p>
             </div>
 
@@ -45,7 +45,7 @@ function EnPlantsIndexPage() {
                     slower. Before every watering, check whether the top layer of soil has dried out.
                 </p>
                 <p>
-                    The Lejka app keeps a separate interval and reminder time for each plant,
+                    The Watered app keeps a separate interval and reminder time for each plant,
                     lets you mark waterings as done and shows the schedule in a calendar.
                     For step-by-step advice see the <Link to='/en/care'>care guides</Link>.
                 </p>
@@ -53,10 +53,10 @@ function EnPlantsIndexPage() {
 
             <div className='contentCta'>
                 <p>
-                    Create a card for each of your plants: Lejka will remind you when to water
+                    Create a card for each of your plants: Watered will remind you when to water
                     and keep a history of care.
                 </p>
-                <Link to='/register'>Try Lejka free</Link>
+                <Link to='/register'>Try Watered free</Link>
             </div>
         </EnPlantsLayout>
     )

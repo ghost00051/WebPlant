@@ -206,13 +206,13 @@ function NotificationPrompt({ onClose }) {
               <p className='notification-prompt-text' id='notification-prompt-description'>
                 {t(
                   'Сначала добавьте «Лейку» на экран «Домой»: в Safari нажмите «Поделиться» → «На экран Домой», затем откройте приложение с иконки. Push-уведомления доступны начиная с iOS/iPadOS 16.4.',
-                  'First, add Lejka to your Home Screen: in Safari tap Share → Add to Home Screen, then open the app from its icon. Push notifications are available starting with iOS/iPadOS 16.4.'
+                  'First, add Watered to your Home Screen: in Safari tap Share → Add to Home Screen, then open the app from its icon. Push notifications are available starting with iOS/iPadOS 16.4.'
                 )}
               </p>
             </>
           ) : (
             <>
-              <h2 id='notification-prompt-title'>{t('«Лейка» хочет отправлять вам уведомления', 'Lejka wants to send you notifications')}</h2>
+              <h2 id='notification-prompt-title'>{t('«Лейка» хочет отправлять вам уведомления', 'Watered wants to send you notifications')}</h2>
               <p className='notification-prompt-text' id='notification-prompt-description'>
                 {t(
                   'Уведомления помогают не забыть о поливе: напомним в нужный момент и предупредим, если растение пересохло.',

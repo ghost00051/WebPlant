@@ -63,10 +63,10 @@ function EnCareIndexPage() {
 
             <div className='contentCta'>
                 <p>
-                    Lejka will remind you when to water and keep a care history for every
+                    Watered will remind you when to water and keep a care history for every
                     plant — so nothing gets forgotten.
                 </p>
-                <Link to='/register'>Try Lejka free</Link>
+                <Link to='/register'>Try Watered free</Link>
             </div>
         </EnPlantsLayout>
     )

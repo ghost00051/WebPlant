@@ -1,14 +1,14 @@
 export const EN_SITE_UPDATED = '2026-12-24'
 
 export const EN_HOME_META = {
-  title: 'Lejka — houseplant watering schedule and reminders',
+  title: 'Watered — houseplant watering schedule and reminders',
   description:
     'Free houseplant care app: watering schedule, reminders and a care diary for every plant. Guides on watering, light and common problems.',
   updated: EN_SITE_UPDATED
 }
 
 export const EN_PLANTS_META = {
-  title: 'Houseplant watering guide: 10 plants and care tips — Lejka',
+  title: 'Houseplant watering guide: 10 plants and care tips — Watered',
   description:
     'How often to water monstera, dracaena, spider plant and 7 more houseplants: seasonal schedules, light, humidity and common problems.',
   updated: EN_SITE_UPDATED
@@ -58,7 +58,7 @@ export const EN_HOME_FAQ = [
   {
     question: 'How do I know when to water an unfamiliar plant?',
     answer:
-      'Ask the Lejka AI assistant: it suggests a starting care schedule that you can adjust to your home.'
+      'Ask the Watered AI assistant: it suggests a starting care schedule that you can adjust to your home.'
   }
 ]
 

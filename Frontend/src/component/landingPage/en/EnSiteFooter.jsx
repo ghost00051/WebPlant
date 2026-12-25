@@ -14,7 +14,7 @@ import '../../SiteFooter/SiteFooter.css'
 const FOOTER_ARTICLES_MAIN = EN_ARTICLES.slice(0, 6)
 const FOOTER_ARTICLES_MORE = EN_ARTICLES.slice(6)
 const FEEDBACK_MAILTO = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(
-    'Lejka: bug or suggestion'
+    'Watered: bug or suggestion'
 )}`
 
 function EnSiteFooter() {
@@ -65,7 +65,7 @@ function EnSiteFooter() {
                     <p className='siteFooterTitle'>App</p>
                     <ul>
                         <li>
-                            <Link to={EN_HOME_PATH}>About Lejka</Link>
+                            <Link to={EN_HOME_PATH}>About Watered</Link>
                         </li>
                         <li>
                             <Link to='/register'>Create an account</Link>
@@ -78,9 +78,9 @@ function EnSiteFooter() {
             </nav>
             <div className='siteFooterBottom'>
                 <span>
-                    Lejka · Plant care without the fuss
+                    Watered · Plant care without the fuss
                     <small>Site creator — Ivan Sergeevich Nikitin</small>
-                    <small>The Lejka app is currently available in Russian.</small>
+                    <small>The Watered app is currently available in Russian.</small>
                 </span>
                 <p className='siteFooterFeedback'>
                     Found a bug or have an idea? Email{' '}

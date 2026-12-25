@@ -16,8 +16,8 @@ function EnReminderScenario({ dueLeft }) {
             </div>
             <p className='landingReminderText' aria-live='polite'>
                 {remaining > 0
-                    ? `The demo garden still has ${remaining} ${pluralizePlants(remaining)} waiting for water. Mark them as watered in the demo — and the day clears: Lejka will immediately work out the next watering.`
-                    : 'All the demo plants are watered. On a day like this, the Lejka app shows when the next watering is due and reminds you ahead of time.'}
+                    ? `The demo garden still has ${remaining} ${pluralizePlants(remaining)} waiting for water. Mark them as watered in the demo — and the day clears: Watered will immediately work out the next watering.`
+                    : 'All the demo plants are watered. On a day like this, the Watered app shows when the next watering is due and reminds you ahead of time.'}
             </p>
             {remindersOn ? (
                 <p className='landingReminderStatus' role='status'>

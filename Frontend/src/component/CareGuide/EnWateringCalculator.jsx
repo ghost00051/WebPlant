@@ -157,7 +157,7 @@ function EnWateringCalculator() {
                 </p>
                 <div className='wateringCalculatorActions'>
                     <Link className='wateringCalculatorPrimary' to='/register'>
-                        Save the schedule in Lejka
+                        Save the schedule in Watered
                     </Link>
                     <Link className='wateringCalculatorSecondary' to='/en/care/kak-ponyat-pora-polivat'>
                         How to tell when it is time to water

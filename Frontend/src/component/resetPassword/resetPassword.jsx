@@ -245,7 +245,7 @@ function ResetPassword () {
         t(
           `Проверьте почту ${email.trim()} — письмо от «Лейки». ` +
             'Если письма нет, посмотрите в папке «Спам».',
-          `Check your inbox at ${email.trim()} — the email is from Lejka. ` +
+          `Check your inbox at ${email.trim()} — the email is from Watered. ` +
             'If you cannot find it, check your Spam folder.'
         )
     },

@@ -530,7 +530,7 @@ function NotificationChannelsDialog({ onClose }) {
               <p className='notificationsChannelText'>
                 {t(
                   'Редкие письма о растениях и новостях «Лейки». Отписаться можно в один клик в любом письме.',
-                  'Occasional emails about plants and Lejka news. You can unsubscribe in one click from any email.'
+                  'Occasional emails about plants and Watered news. You can unsubscribe in one click from any email.'
                 )}
               </p>
               <div className='notificationsChannelToggleRow'>

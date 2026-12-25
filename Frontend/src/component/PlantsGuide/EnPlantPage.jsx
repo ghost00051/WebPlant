@@ -193,10 +193,10 @@ function EnPlantPage({ slug }) {
 
             <div className='contentCta'>
                 <p>
-                    Add {plant.name} to Lejka: the app will suggest a watering schedule and
+                    Add {plant.name} to Watered: the app will suggest a watering schedule and
                     remind you about care.
                 </p>
-                <Link to='/register'>Try Lejka free</Link>
+                <Link to='/register'>Try Watered free</Link>
             </div>
         </EnPlantsLayout>
     )

@@ -19,7 +19,7 @@ function shareIntro () {
       'открыли ссылку и сколько пришли по ней в «Лейку».',
     'Create a public link to your garden: friends will see the list of plants and ' +
       'watering frequency but will not be able to change anything. Here you will ' +
-      'also see how many people opened the link and how many joined Leyka through it.'
+      'also see how many people opened the link and how many joined Watered through it.'
   )
 }
 
@@ -96,7 +96,7 @@ function GardenShareCard () {
       const result = await shareGardenLink({
         url,
         title: gardenShareTitle(),
-        text: t('Моя коллекция растений в «Лейке»', 'My plant collection in Leyka')
+        text: t('Моя коллекция растений в «Лейке»', 'My plant collection in Watered')
       })
       const described = describeShareResult(result)
 
@@ -126,7 +126,7 @@ function GardenShareCard () {
     const result = await shareGardenLink({
       url: sharedGardenUrl(share),
       title: gardenShareTitle(),
-      text: t('Моя коллекция растений в «Лейке»', 'My plant collection in Leyka')
+      text: t('Моя коллекция растений в «Лейке»', 'My plant collection in Watered')
     })
     const described = describeShareResult(result)
 

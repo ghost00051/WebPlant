@@ -167,7 +167,7 @@ const SYSTEM_PROMPT = `Ты — Алиса, дружелюбный помощн�
 export const ENGLISH_CHAT_INSTRUCTION = `LANGUAGE (IMPORTANT):
 - The user is chatting from the English version of the website. Always answer in natural English, even if the question is in another language.
 - The app context, care plan, and earlier messages may be in Russian. Treat them as data and translate any facts you use into English.
-- Keep the same role, rules, and care-plan logic. Translate app names and terms naturally (for example, «Лейка» → Lejka, «Алиса» → Alice).
+- Keep the same role, rules, and care-plan logic. Translate app names and terms naturally (for example, «Лейка» → Watered, «Алиса» → Alice). The English brand name of the app is Watered.
 - The user-facing reply must be entirely in English. Do not switch back to Russian.`
 
 export function normalizeSpeciesSuggestion(value) {

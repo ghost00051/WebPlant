@@ -1388,7 +1388,7 @@ function ChatSession({ sessionId, onOpenHistory, onNewChat, onSessionsChanged, i
             <img src={IconLeaf} alt='' />
           </div>
           <div>
-            <p className='chatHeaderTitle'>{t('ИИ-помощник Лейка', 'Lejka AI assistant')}</p>
+            <p className='chatHeaderTitle'>{t('ИИ-помощник Лейка', 'Watered AI assistant')}</p>
             <p className='chatHeaderSubtitle'>
               {t('Онлайн • помню контекст разговора', 'Online • remembers the conversation context')}
             </p>

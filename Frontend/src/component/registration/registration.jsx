@@ -545,10 +545,10 @@ function Registration ({ initialMode = 'login' }) {
         <Link
           to='/'
           className='authBrandLink'
-          aria-label={t('Лейка — на главную страницу', 'Lejka — home page')}
+          aria-label={t('Лейка — на главную страницу', 'Watered — home page')}
         >
           <ThemedIcon src={LogoBox} alt='' />
-          <span className='authBrandName'>{t('Лейка', 'Lejka')}</span>
+          <span className='authBrandName'>{t('Лейка', 'Watered')}</span>
         </Link>
         <Link to='/' className='authHomeLink'>
           {t('На главную', 'Home')}
@@ -574,7 +574,7 @@ function Registration ({ initialMode = 'login' }) {
                   )
                 : t(
                     'Начните ухаживать за растениями вместе с «Лейкой»',
-                    'Start caring for your plants with Lejka'
+                    'Start caring for your plants with Watered'
                   )}
             </p>
           </div>

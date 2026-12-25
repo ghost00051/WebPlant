@@ -88,6 +88,6 @@ export const EN_FAQ = [
     {
         question: "How do I know when to water a plant I'm not familiar with?",
         answer:
-            "Ask Lejka's AI assistant: it will suggest a rough care schedule that you can adjust to the conditions in your home."
+            "Ask Watered's AI assistant: it will suggest a rough care schedule that you can adjust to the conditions in your home."
     }
 ]

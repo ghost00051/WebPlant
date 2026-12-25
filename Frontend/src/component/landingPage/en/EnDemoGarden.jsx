@@ -21,7 +21,7 @@ function EnDemoGarden({ wateredIds, onWater, onReset }) {
 
     let recap
     if (wateredCount === 0) {
-        recap = 'Tap “Water” — Lejka will recalculate the day and add it to your streak.'
+        recap = 'Tap “Water” — Watered will recalculate the day and add it to your streak.'
     } else if (dueLeft > 0) {
         recap = `${lastWatered?.name ?? 'Plant'} watered. Streak: ${streak} ${pluralizeDays(streak)}. Still to water today: ${dueLeft}.`
     } else {
@@ -32,7 +32,7 @@ function EnDemoGarden({ wateredIds, onWater, onReset }) {
         <div
             className='landingPreview landingPreviewInteractive'
             role='group'
-            aria-label='Lejka interactive demo garden'
+            aria-label='Watered interactive demo garden'
         >
             <div className='landingPreviewHeader'>
                 <span className='landingPreviewLogo'>
@@ -129,7 +129,7 @@ function EnDemoGarden({ wateredIds, onWater, onReset }) {
 
             <div className='landingPreviewTip'>
                 <span aria-hidden='true'>✦</span>
-                This is a demo: the real Lejka calendar keeps track of your plants
+                This is a demo: the real Watered calendar keeps track of your plants
                 and reminds you when it&apos;s time to water.
             </div>
         </div>

@@ -35,7 +35,7 @@ function AppHeader ({ user, onProfileClick }) {
         <header className='desktopAppHeader'>
             <div className='desktopBrand'>
                 <img src={LogoMark} alt='' />
-                <span>{t('Лейка', 'Lejka')}</span>
+                <span>{t('Лейка', 'Watered')}</span>
             </div>
             <div className='desktopAccount'>
                 <NotificationsBell className='desktopNotifications' />

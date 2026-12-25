@@ -156,10 +156,15 @@ function setPageMetadata(html, { title, description, canonical, indexable, struc
     page = replaceMeta(page, 'property', 'og:locale', ogLocale)
   }
   if (lang === 'en') {
-    page = replaceMeta(page, 'property', 'og:site_name', 'Lejka')
+    page = replaceMeta(page, 'property', 'og:site_name', 'Watered')
     page = replaceMeta(page, 'name', 'author', 'Ivan Nikitin')
+    page = replaceMeta(page, 'name', 'apple-mobile-web-app-title', 'Watered')
+    page = page.replace(
+      '<link rel="manifest" href="/manifest.json">',
+      '<link rel="manifest" href="/manifest-en.json">'
+    )
     if (!ogImageAlt) {
-      const enAlt = 'Lejka — houseplant watering schedule and reminders'
+      const enAlt = 'Watered — houseplant watering schedule and reminders'
       page = replaceMeta(page, 'property', 'og:image:alt', enAlt)
       page = replaceMeta(page, 'name', 'twitter:image:alt', enAlt)
     }
@@ -655,7 +660,7 @@ try {
         {
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
-          name: 'Lejka',
+          name: 'Watered',
           alternateName: 'Лейка',
           url: `${siteUrl}${EN_HOME_PATH}`,
           description:
@@ -683,14 +688,14 @@ try {
         {
           '@context': 'https://schema.org',
           '@type': 'WebSite',
-          name: 'Lejka',
+          name: 'Watered',
           alternateName: 'Лейка',
           url: `${siteUrl}${EN_HOME_PATH}`,
           inLanguage: 'en',
           description: EN_HOME_META.description,
           publisher: {
             '@type': 'Organization',
-            name: 'Lejka',
+            name: 'Watered',
             url: `${siteUrl}/`,
             logo: {
               '@type': 'ImageObject',
@@ -792,7 +797,7 @@ try {
         ],
         mainEntityOfPage: `${siteUrl}${path}`,
         author: { '@type': 'Person', name: 'Ivan Nikitin' },
-        publisher: { '@type': 'Organization', name: 'Lejka', url: `${siteUrl}/` }
+        publisher: { '@type': 'Organization', name: 'Watered', url: `${siteUrl}/` }
       }
     ]
     if (plant.faq?.length) structuredData.push(buildFaqPage(plant.faq))
@@ -892,7 +897,7 @@ try {
         image: [`${siteUrl}/og-image.png`],
         mainEntityOfPage: `${siteUrl}${path}`,
         author: { '@type': 'Person', name: 'Ivan Nikitin' },
-        publisher: { '@type': 'Organization', name: 'Lejka', url: `${siteUrl}/` }
+        publisher: { '@type': 'Organization', name: 'Watered', url: `${siteUrl}/` }
       }
     ]
     if (article.faq?.length) structuredData.push(buildFaqPage(article.faq))

@@ -34,7 +34,7 @@ function EnSocialProof() {
         <section className='landingFacts' aria-labelledby='enLandingFactsTitle'>
             <div className='landingFactsHeading'>
                 <p className='landingEyebrow'>Facts, not promises</p>
-                <h2 id='enLandingFactsTitle'>What already works in Lejka</h2>
+                <h2 id='enLandingFactsTitle'>What already works in Watered</h2>
                 <p className='landingFactsLead'>
                     We do not publish reviews we cannot verify. Instead, here is what
                     is already in the app: some sections are open without an account,

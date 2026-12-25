@@ -38,6 +38,7 @@ const cases = [
   ['/favicon.ico', 200, 'фавикон'],
   ['/icons/icon-512.png', 200, 'иконка PWA'],
   ['/manifest.json', 200, 'манифест'],
+  ['/manifest-en.json', 200, 'английский манифест PWA'],
   ['/sw.js', 200, 'service worker'],
   ['/404.html', 200, 'страница 404'],
 

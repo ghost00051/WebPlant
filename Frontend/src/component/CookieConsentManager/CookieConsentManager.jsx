@@ -55,7 +55,7 @@ const TEXT = {
         closeRequestTitle: 'Keep only essential cookies',
         analyticsOn: 'Analytics is on: Yandex Metrica and Google Analytics collect anonymized visit statistics. If you withdraw consent, the analytics scripts will stop loading and their cookies will be deleted.',
         analyticsOff: 'Analytics is off: Yandex Metrica and Google Analytics are not loaded and do not collect data. You can allow analytics at any time.',
-        request: 'Essential cookies are required for the site to work. With your permission, Lejka enables analytics — Yandex Metrica (web session recording and click maps) and Google Analytics (anonymized visit statistics). Without your permission, analytics scripts are not loaded. You can change your choice later.',
+        request: 'Essential cookies are required for the site to work. With your permission, Watered enables analytics — Yandex Metrica (web session recording and click maps) and Google Analytics (anonymized visit statistics). Without your permission, analytics scripts are not loaded. You can change your choice later.',
         privacyLead: 'Read more in our',
         privacyLink: 'Privacy Policy',
         retry: 'Try again',

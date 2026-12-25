@@ -708,7 +708,7 @@ function MyPlant() {
             }
 
             const title = gardenShareTitle()
-            const text = t('Мой сад в «Лейке» — коллекция комнатных растений и напоминания об уходе. Посмотрите, что у меня растёт.', 'My garden in Lejka — a collection of houseplants and care reminders. Take a look at what I am growing.')
+            const text = t('Мой сад в «Лейке» — коллекция комнатных растений и напоминания об уходе. Посмотрите, что у меня растёт.', 'My garden in Watered — a collection of houseplants and care reminders. Take a look at what I am growing.')
             trackEvent('share_clicked', { scope: 'garden' })
             const result = await shareGardenLink({ url, title, text })
             if (result === 'shared') {

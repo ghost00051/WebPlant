@@ -81,15 +81,15 @@ const COPY = {
         savePromptAfterAnswers: EN_SAVE_PROMPT_AFTER_ANSWERS,
         eyebrow: 'Try it before you sign up',
         title: 'Ask about your plants',
-        lead: "Describe what is going on with a plant, or ask how often to water it. Try Lejka's AI assistant right here — no account needed.",
+        lead: "Describe what is going on with a plant, or ask how often to water it. Try Watered's AI assistant right here — no account needed.",
         facts: [
             'Just ask in plain words — no photo required.',
             'Guests get up to 40 questions a day in the app.',
             'After three answers, we will offer to save your chat to an account.'
         ],
-        panelAria: "Guest chat with Lejka's AI assistant",
+        panelAria: "Guest chat with Watered's AI assistant",
         assistantName: 'Alice',
-        assistantRole: "Lejka's assistant · online",
+        assistantRole: "Watered's assistant · online",
         counter: count => `Answers: ${count}`,
         counterEmpty: 'No sign-up needed',
         logAria: 'Conversation with Alice',

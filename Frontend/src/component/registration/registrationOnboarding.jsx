@@ -111,7 +111,7 @@ function RegistrationOnboarding({
                 <p id='registrationOnboardingDescription'>
                     {t(
                         'Подскажем, с чего начать: интервал полива, напоминания и первые шаги в «Лейке» — под размер вашего сада.',
-                        'We will suggest where to start: watering intervals, reminders and first steps in Lejka — tailored to the size of your garden.'
+                        'We will suggest where to start: watering intervals, reminders and first steps in Watered — tailored to the size of your garden.'
                     )}
                 </p>
 

@@ -53,10 +53,10 @@ function EnLandingPage() {
                 <Link
                     className='landingBrand'
                     to={EN_HOME_PATH}
-                    aria-label='Lejka — home'
+                    aria-label='Watered — home'
                 >
                     <img src={LogoMark} alt='' />
-                    <span>Lejka</span>
+                    <span>Watered</span>
                 </Link>
                 <nav className='landingHeaderNav' aria-label='Site sections'>
                     <Link to={EN_PLANTS_PATH}>Plant guides</Link>
@@ -86,7 +86,7 @@ function EnLandingPage() {
                             schedule for every plant, reminders, and AI-powered tips.
                         </p>
                         <p className='landingIntro'>
-                            Lejka helps you keep track of your plant collection, plan
+                            Watered helps you keep track of your plant collection, plan
                             waterings, and see what is already done. Everything you
                             need is on one screen.
                         </p>
@@ -158,7 +158,7 @@ function EnLandingPage() {
                         </li>
                     </ol>
                     <Link className='landingPrimaryAction' to='/register'>
-                        Try Lejka
+                        Try Watered
                     </Link>
                 </section>
 

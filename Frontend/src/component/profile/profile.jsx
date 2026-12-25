@@ -534,7 +534,7 @@ function Profile () {
       const blobUrl = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = blobUrl
-      link.download = `leyka-data-${new Date().toISOString().slice(0, 10)}.json`
+      link.download = `${t('leyka-data', 'watered-data')}-${new Date().toISOString().slice(0, 10)}.json`
       document.body.appendChild(link)
       link.click()
       link.remove()
@@ -732,7 +732,7 @@ function Profile () {
                       ? t('Push-уведомления не поддерживаются этим браузером', 'Push notifications are not supported by this browser')
                       : Notification.permission === 'denied'
                       ? isIOS()
-                        ? t('Уведомления отключены. Откройте «Настройки» → «Уведомления» → «Лейка», разрешите их и вернитесь в приложение.', 'Notifications are disabled. Open Settings → Notifications → Leyka, allow them and return to the app.')
+                        ? t('Уведомления отключены. Откройте «Настройки» → «Уведомления» → «Лейка», разрешите их и вернитесь в приложение.', 'Notifications are disabled. Open Settings → Notifications → Watered, allow them and return to the app.')
                         : t('Уведомления отключены. Нажмите на значок замка/«Настройки сайта» в адресной строке, разрешите уведомления и обновите страницу.', 'Notifications are disabled. Click the lock/site settings icon in the address bar, allow notifications and refresh the page.')
                       : isIOS() && !isStandalone()
                       ? t('На iPhone добавьте приложение на экран «Домой»', 'On iPhone, add the app to your Home Screen')
@@ -815,7 +815,7 @@ function Profile () {
         <div className='profileSectionHeader'>
           <h2 id='profileAchievementsTitle'>{t('Достижения', 'Achievements')}</h2>
           <p className='profileSectionLead'>
-            {t('Коллекция маленьких побед: месяц с «Лейкой», растения и поливы.', 'A collection of small wins: a month with Leyka, plants and waterings.')}
+            {t('Коллекция маленьких побед: месяц с «Лейкой», растения и поливы.', 'A collection of small wins: a month with Watered, plants and waterings.')}
           </p>
         </div>
         {!achievementsReady

@@ -179,8 +179,8 @@ function PwaInstallHint() {
             <div className='pwaInstallHintContent'>
                 <p className='pwaInstallHintTitle'>
                     {needsIOSInstructions
-                        ? t('Добавьте «Лейку» на экран «Домой»', 'Add Lejka to your Home Screen')
-                        : t('Установите «Лейку» на устройство', 'Install Lejka on your device')}
+                        ? t('Добавьте «Лейку» на экран «Домой»', 'Add Watered to your Home Screen')
+                        : t('Установите «Лейку» на устройство', 'Install Watered on your device')}
                 </p>
                 <p className='pwaInstallHintDescription'>
                     {needsIOSInstructions
@@ -197,7 +197,7 @@ function PwaInstallHint() {
                     <p className='pwaInstallHintInstructions'>
                         {t(
                             'В Safari нажмите «Поделиться», затем «На экран Домой». После установки откройте «Лейку» с нового значка.',
-                            'In Safari, tap Share, then Add to Home Screen. After installing, open Lejka from its new icon.'
+                            'In Safari, tap Share, then Add to Home Screen. After installing, open Watered from its new icon.'
                         )}
                     </p>
                 )}

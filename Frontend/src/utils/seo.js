@@ -28,7 +28,7 @@ export function markPageAsNotFound() {
     const robots = document.head.querySelector('meta[name="robots"]')
     const previousRobots = robots ? robots.content : null
 
-    document.title = t('Страница не найдена — Лейка', 'Page not found — Lejka')
+    document.title = t('Страница не найдена — Лейка', 'Page not found — Watered')
     upsertMeta('name', 'robots', NOINDEX_ROBOTS)
 
     return () => {

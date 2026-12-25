@@ -176,7 +176,7 @@ export function buildFirstDayFacts(input = {}) {
           )
         : t(
             `Первый полив — ${due}. Отметьте его во вкладке «Полив», и «Лейка» начнёт считать серию.`,
-            `First watering — ${due}. Mark it in the “Watering” tab and Lejka will start counting your streak.`
+            `First watering — ${due}. Mark it in the “Watering” tab and Watered will start counting your streak.`
           )
     })
   }
@@ -188,7 +188,7 @@ export function buildFirstDayFacts(input = {}) {
           : `Справочник для «${guide.name}» советует ${guideIntervalLabel}.`)
       : t(
           'Столько «Лейка» советует для растения такого типа.',
-          'That is what Lejka recommends for this type of plant.'
+          'That is what Watered recommends for this type of plant.'
         )
     facts.push({
       id: 'interval',

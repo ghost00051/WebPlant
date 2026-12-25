@@ -12,7 +12,7 @@ export const REGISTER_PATH = '/register'
 export const GARDEN_SHARE_TITLE = 'Сад в «Лейке» — коллекция растений'
 
 export function gardenShareTitle () {
-  return t('Сад в «Лейке» — коллекция растений', 'Garden in Lejka — plant collection')
+  return t('Сад в «Лейке» — коллекция растений', 'Garden in Watered — plant collection')
 }
 
 export function isValidShareToken (value) {

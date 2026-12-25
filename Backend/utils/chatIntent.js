@@ -6,7 +6,7 @@ export { describePlantDay }
 const MAX_LOCAL_COMMAND_LENGTH = 120
 
 const POLITE_PREFIX = /^(?:алиса|лейка|пожалуйста|скажи|подскажи|покажи-ка|покажи|ну|а)[\s,]+/
-const EN_POLITE_PREFIX = /^(?:alice|lejka|please|hey|hi|hello)[\s,]+/
+const EN_POLITE_PREFIX = /^(?:alice|lejka|watered|please|hey|hi|hello)[\s,]+/
 
 const CARE_PROBLEM = /почему|отчего|желт|сохн|вянет|вянут|засыха|боле|пятн|гнил|гниёт|гниет|опал|сбросил|спасти|что\s+делать|не\s+растёт|не\s+растет|плохо\s+себя/
 
@@ -158,7 +158,7 @@ function buildPlantsOverviewEn({ plants, isAuthorized, now, timeZone }) {
         return 'To tell you about your plants, please sign in to your account. Once signed in, ask: “What should I water?” or “Show my watering schedule”.'
     }
     if (!plants.length) {
-        return 'You do not have any plants in Lejka yet. Add your first one and I will tell you when to water it.'
+        return 'You do not have any plants in Watered yet. Add your first one and I will tell you when to water it.'
     }
 
     const options = { now, timeZone }
@@ -307,7 +307,7 @@ function resolveLocalChatAnswerEn({ intent, plants, isAuthorized, now, timeZone 
     if (!plants.length) {
         return {
             intent,
-            text: 'You do not have any plants in Lejka yet. Add your first one and I will tell you when to water it.'
+            text: 'You do not have any plants in Watered yet. Add your first one and I will tell you when to water it.'
         }
     }
 

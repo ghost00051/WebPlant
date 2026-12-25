@@ -738,7 +738,7 @@ function Notifications () {
         text: isIOS()
           ? t(
               'Откройте «Настройки» → «Уведомления» → «Лейка» и разрешите уведомления. Затем вернитесь и нажмите «Проверить снова».',
-              'Open Settings → Notifications → Lejka and allow notifications. Then come back and tap "Check again".'
+              'Open Settings → Notifications → Watered and allow notifications. Then come back and tap "Check again".'
             )
           : t(
               'Нажмите на значок замка или «Настройки сайта» в адресной строке, разрешите уведомления для этого сайта и нажмите «Проверить снова».',

@@ -57,13 +57,13 @@ function monthProgressText (months, days) {
   if (months >= MONTH_WITH_LEYKA_TARGET) {
     return t(
       `С «Лейкой» ${months} ${pluralRu(months, ['месяц', 'месяца', 'месяцев'])}`,
-      `With Lejka for ${months} ${pluralEn(months, 'month', 'months')}`
+      `With Watered for ${months} ${pluralEn(months, 'month', 'months')}`
     )
   }
-  if (days <= 0) return t('Первый день с «Лейкой»', 'First day with Lejka')
+  if (days <= 0) return t('Первый день с «Лейкой»', 'First day with Watered')
   return t(
     `С «Лейкой» ${days} ${pluralRu(days, ['день', 'дня', 'дней'])} · цель — месяц`,
-    `With Lejka for ${days} ${pluralEn(days, 'day', 'days')} · goal — one month`
+    `With Watered for ${days} ${pluralEn(days, 'day', 'days')} · goal — one month`
   )
 }
 
@@ -85,7 +85,7 @@ export function buildProfileAchievements (data, now = new Date()) {
     {
       id: 'month',
       icon: 'calendar',
-      title: t('Месяц с «Лейкой»', 'A month with Lejka'),
+      title: t('Месяц с «Лейкой»', 'A month with Watered'),
       value: monthValue,
       target: MONTH_WITH_LEYKA_TARGET,
       unlocked: hasMonthData && months >= MONTH_WITH_LEYKA_TARGET,

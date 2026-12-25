@@ -2,6 +2,21 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версионирование — SemVer.
 
+## [1.6.0] — 2026-12-25
+
+EN-версия переименована: **Lejka → Watered**. Русская версия остаётся «Лейкой», домен — checktheplants.ru.
+
+### Changed
+
+* EN-бренд: английские тексты сайта и приложения, мета-теги (`title`, `description`, Open Graph, `og:site_name`, `og:image:alt`, `apple-mobile-web-app-title`), JSON-LD (`WebApplication`, `WebSite`, `Organization`, `FAQPage`), PWA-подсказка, cookie-баннер, тема письма обратной связи, заголовки приватных страниц, достижения, first-day факты, чат-приветствия и ассистент — теперь **Watered**.
+* Новый EN PWA-манифест `manifest-en.json` (`name: Watered — houseplant care`, `short_name: Watered`, `lang: en`, `start_url: /en`); EN-страницы подключают его вместо русского `manifest.json` (RU-манифест не изменён).
+* EN-чат и AI: английские локальные ответы упоминают Watered; в системную инструкцию добавлено «English brand name is Watered»; `Watered` добавлен в вежливые префиксы команд; экспорт данных в EN сохраняется как `watered-data-YYYY-MM-DD.json`.
+* EN-статья «Houseplant Lighting…» — title укорочен под лимит 60 символов после переименования (`Houseplant Lighting: How Much Light Plants Need — Watered`).
+* Версия Frontend/Backend — 1.6.0.
+
+### Notes
+
+* Русские тексты и RU-бренд «Лейка» не менялись. Внутренние ключи (`lejka_*` в localStorage, имена функций `monthsWithLeyka`, бот `lejka_bot`, выгрузка аккаунта `lejka-account`) сохранены — данные пользователей и интеграции не ломаются.
 ## [1.5.1] — 2026-12-24
 
 Патч после выкатки 1.5.0: исправлена гидратация EN-страниц и английские мета-теги; в репозиторий добавлены серверные правки здоровья k8s-подов и конфиг server.paymentdocument.ru.
