@@ -71,8 +71,6 @@ function EnLandingPage() {
                 </div>
             </header>
 
-            <PwaInstallHint />
-
             <main>
                 <section className='landingHero' aria-labelledby='enLandingTitle'>
                     <div className='landingHeroContent'>
@@ -113,6 +111,7 @@ function EnLandingPage() {
                 </section>
 
                 <EnWateringCalculator />
+                <PwaInstallHint />
 
                 <EnGuestChat />
 

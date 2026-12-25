@@ -18,8 +18,14 @@
     border-bottom: 1px solid #EAE6E0;
 }
 
-.landingPage>.pwaInstallHint {
-    margin-top: 0;
+.landingPage main > .pwaInstallHint {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    width: 100%;
+    max-width: none;
+    margin: 24px 0 0;
+    box-shadow: none;
 }
 
 .landingBrand {

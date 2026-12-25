@@ -85,8 +85,6 @@ function LandingPage() {
                 <LanguageSwitcher />
             </header>
 
-            <PwaInstallHint />
-
             <main>
                 <section className='landingHero' aria-labelledby='landingTitle'>
                     <div className='landingHeroContent'>
@@ -122,6 +120,7 @@ function LandingPage() {
                 </section>
 
                 <WateringCalculator />
+                <PwaInstallHint />
 
                 <LandingGuestChat />
 

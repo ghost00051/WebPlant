@@ -634,6 +634,17 @@ async function main () {
       detail: uncaught.slice(0, 3).join(' | ').slice(0, 400)
     })
 
+    await page.goto(server.origin + '/')
+    await page.eval(() => document.querySelector('a[href="#watering-calculator"]').click())
+    await sleep(500)
+    const calculatorVisible = await page.eval(() => {
+      const calc = document.getElementById('watering-calculator')
+      const prompt = document.querySelector('.pwaInstallHint')
+      return calc.getBoundingClientRect().top < innerHeight &&
+        (!prompt || prompt.getBoundingClientRect().top >= calc.getBoundingClientRect().bottom)
+    })
+    checks.push({ title: 'Калькулятор доступен без перекрытия баннером установки', pass: calculatorVisible })
+
     await page.goto(server.origin + '/en/plants/jade-plant')
     await page.eval(() => document.querySelector('.guideTools summary').click())
     const days = await page.eval(() => {
