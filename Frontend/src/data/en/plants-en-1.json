@@ -177,7 +177,7 @@
     "lightDetail": "Direct sun causes burns. It does best 1–2 meters from a south-facing window or on an east-facing windowsill.",
     "watering": "Water when the top layer has dried out, but don't let the root ball dry out completely. The plant tells you itself: the leaves droop slightly.",
     "humidity": "It needs high humidity. Mist the leaves 2–3 times a week, especially in winter.",
-    "updated": "2026-10-15",
+    "updated": "2026-12-25",
     "image": "/plants/spathiphyllum.svg",
     "imageAlt": "Peace lily with a white spathe among dark green leaves",
     "soil": "A loose, slightly acidic mix of leaf soil, peat, humus and sand will do. Drainage at the bottom is essential, and it helps to mulch the surface with moss so that moisture stays more even and the roots don't dry out. Choose a small pot: a peace lily only blooms when its roots tightly fill the space. Young plants are repotted every year, mature ones every 2–3 years. When repotting, don't bury the crown: otherwise the plant will bloom poorly and rot easily. Divide an overgrown clump in spring, combining division with repotting, and plant each part straight into its own tight container.",
@@ -207,6 +207,10 @@
       }
     ],
     "faq": [
+      {
+        "question": "Why are my peace lily leaves turning yellow?",
+        "answer": "Check which leaves changed first. A single old leaf can fade naturally. If several turn yellow at once and the pot feels heavy, empty the saucer and inspect the roots before watering again."
+      },
       {
         "question": "Why isn't my peace lily blooming?",
         "answer": "Most often it isn't getting enough light or the pot is too large. Put the plant 1–2 meters from a window with indirect light and don't repot it into a roomy container: it is more willing to bloom in a tight one. Feeding with a flowering-plant fertilizer also helps."

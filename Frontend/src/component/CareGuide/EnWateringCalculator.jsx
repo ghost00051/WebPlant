@@ -1,24 +1,9 @@
+import { trackEvent } from '../../utils/productEvents.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import './WateringCalculator.css'
 
-const EN_PLANTS = [
-    { slug: 'monstera', name: 'Monstera', intervalDays: '7–10', intervalLabel: 'every 7–10 days' },
-    { slug: 'ficus-benjamina', name: 'Ficus benjamina', intervalDays: '5–7', intervalLabel: 'every 5–7 days' },
-    { slug: 'sansevieria', name: 'Snake plant', intervalDays: '14–21', intervalLabel: 'every 2–3 weeks' },
-    { slug: 'spathiphyllum', name: 'Peace lily', intervalDays: '4–7', intervalLabel: 'every 4–7 days' },
-    { slug: 'zamioculcas', name: 'ZZ plant', intervalDays: '14–21', intervalLabel: 'every 2–3 weeks' },
-    { slug: 'chlorophytum', name: 'Spider plant', intervalDays: '3–7', intervalLabel: 'every 3–7 days' },
-    { slug: 'dracaena', name: 'Dracaena', intervalDays: '7–10', intervalLabel: 'every 7–10 days' },
-    { slug: 'begonia', name: 'Begonia', intervalDays: '3–5', intervalLabel: 'every 3–5 days' },
-    { slug: 'kalanchoe', name: 'Kalanchoe', intervalDays: '7–14', intervalLabel: 'every 7–14 days' },
-    {
-        slug: 'orchid-phalaenopsis',
-        name: 'Moth orchid',
-        intervalDays: '5–7',
-        intervalLabel: 'every 5–7 days (by soaking)'
-    }
-]
+import { PLANTS_EN as EN_PLANTS } from '../../data/plantsEn.js'
 
 const SEASONS = [
     { value: 'summer', label: 'Summer, hot', factor: 1 },
@@ -72,8 +57,8 @@ function intervalDaysText(minDays, maxDays) {
     return `${minDays}–${maxDays} ${dayWord(maxDays)}`
 }
 
-function EnWateringCalculator() {
-    const [speciesSlug, setSpeciesSlug] = useState(EN_PLANTS[0].slug)
+function EnWateringCalculator({ initialSlug } = {}) {
+    const [speciesSlug, setSpeciesSlug] = useState(initialSlug || EN_PLANTS[0].slug)
     const [season, setSeason] = useState('shoulder')
     const [light, setLight] = useState('bright')
     const [pot, setPot] = useState('medium')
@@ -89,13 +74,13 @@ function EnWateringCalculator() {
     const intervalText = intervalDaysText(minDays, maxDays)
 
     return (
-        <section className='wateringCalculator' aria-labelledby='wateringCalculatorTitle'>
+        <section id='watering-calculator' className='wateringCalculator' aria-labelledby='wateringCalculatorTitle'>
             <div className='wateringCalculatorIntro'>
                 <h2 id='wateringCalculatorTitle'>Watering calculator: when to water</h2>
                 <p>
                     Pick a plant and your indoor conditions — the calculator adjusts the base
                     interval for the season, light, pot size and how dry the air is.
-                    This is only a guide: check the soil 3–4 cm below the surface before
+                    This is only a guide: check the soil at root level below the surface before
                     you water.
                 </p>
             </div>
@@ -151,12 +136,15 @@ function EnWateringCalculator() {
                     adjust it to ≈ {Math.round(factor * 100)}% of the base.
                 </p>
                 <p className='wateringCalculatorHint'>
-                    If the soil 3–4 cm deep is still moist by the next watering, add a day.
-                    If the soil is completely dry two days before the reminder, you can
+                    {plant.watering}
+                    If the mix dries earlier than expected, you can
                     shorten the interval.
                 </p>
+                <p className='wateringCalculatorHint'>First check in {minDays} days if watered today. Adjust the schedule before saving.</p>
                 <div className='wateringCalculatorActions'>
-                    <Link className='wateringCalculatorPrimary' to='/register'>
+                    <Link className='wateringCalculatorPrimary'
+                        to={'/register?species=' + speciesSlug + '&days=' + minDays}
+                        onClick={() => trackEvent('plant_selected', { species: speciesSlug, days: minDays, source: 'calculator', lang: 'en' })}>
                         Save the schedule in Watered
                     </Link>
                     <Link className='wateringCalculatorSecondary' to='/en/care/kak-ponyat-pora-polivat'>

@@ -1,3 +1,4 @@
+import newGuides from './plants-new-en.json' with { type: 'json' }
 
 import plantsEn1 from './en/plants-en-1.json' with { type: 'json' }
 import plantsEn2 from './en/plants-en-2.json' with { type: 'json' }
@@ -7,7 +8,7 @@ export const EN_PLANTS_PATH = '/en/plants'
 export const EN_PLANTS_UPDATED = EN_PLANTS_META.updated
 export const EN_SECTION_META = EN_PLANTS_META
 
-export const PLANTS_EN = [...plantsEn1, ...plantsEn2]
+export const PLANTS_EN = [...plantsEn1, ...plantsEn2, ...newGuides]
 
 export function getEnPlantBySlug(slug) {
   return PLANTS_EN.find(plant => plant.slug === slug) ?? null

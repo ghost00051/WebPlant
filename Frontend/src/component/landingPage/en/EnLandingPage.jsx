@@ -1,7 +1,8 @@
+import EnWateringCalculator from '../../CareGuide/EnWateringCalculator.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import LogoMark from '../../../assets/LogoMark.svg'
-import { trackEvent } from '../../../utils/productEvents.js'
+import { observeProductView } from '../../../utils/productEvents.js'
 import LanguageSwitcher from '../../LanguageSwitcher/LanguageSwitcher.jsx'
 import {
     EN_CARE_PATH,
@@ -34,7 +35,7 @@ function EnLandingPage() {
     const demoDueLeft = countDemoDueToday(demoWateredIds)
 
     useEffect(() => {
-        trackEvent('landing_view')
+        return observeProductView('landing_view', { lang: 'en' })
     }, [])
 
     const waterDemoPlant = plantId => {
@@ -94,6 +95,7 @@ function EnLandingPage() {
                             <Link className='landingPrimaryAction' to='/register'>
                                 Get started free
                             </Link>
+                            <a className='landingSecondaryAction' href='#watering-calculator'>Calculate watering schedule</a>
                             <Link className='landingSecondaryAction' to='/login'>
                                 I already have an account
                             </Link>
@@ -109,6 +111,8 @@ function EnLandingPage() {
                         onReset={resetDemoGarden}
                     />
                 </section>
+
+                <EnWateringCalculator />
 
                 <EnGuestChat />
 

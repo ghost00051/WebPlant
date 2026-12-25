@@ -1,9 +1,12 @@
+import { trackEvent, observeProductView } from '../../utils/productEvents.js'
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import './PlantFollowCta.css'
 
 const CARE_FREQUENCY_PATH = '/en/care/kak-chasto-polivat'
 
 function EnPlantFollowCta({ plant }) {
+    useEffect(() => observeProductView('guide_view', { species: plant.slug, lang: 'en' }), [plant.slug])
     const interval = plant.intervalLabel || 'on a schedule that suits it'
 
     return (
@@ -22,7 +25,8 @@ function EnPlantFollowCta({ plant }) {
                 </ul>
             </div>
             <div className='plantFollowActions'>
-                <Link className='plantFollowPrimary' to='/register'>
+                <Link className='plantFollowPrimary' to={'/register?species=' + plant.slug}
+                    onClick={() => trackEvent('plant_selected', { species: plant.slug, source: 'guide', lang: 'en' })}>
                     Follow this plant
                 </Link>
                 <p className='plantFollowNote'>

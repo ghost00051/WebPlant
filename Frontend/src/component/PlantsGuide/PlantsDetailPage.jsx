@@ -1,3 +1,5 @@
+import GuideTools from './GuideTools.jsx'
+import { trackEvent } from '../../utils/productEvents.js'
 import { Link } from 'react-router-dom'
 import ContentPage from '../ContentPage/ContentPage.jsx'
 import Breadcrumbs from '../ContentPage/Breadcrumbs.jsx'
@@ -127,6 +129,7 @@ function PlantsDetailPage({ slug }) {
             <section className='contentSection' aria-labelledby='plantWaterTitle'>
                 <h2 id='plantWaterTitle'>Полив</h2>
                 <p>{plant.watering}</p>
+                <GuideTools key={plant.slug} slug={plant.slug} />
             </section>
 
             {plant.wateringTable && (
@@ -218,7 +221,8 @@ function PlantsDetailPage({ slug }) {
                     Добавьте в «Лейку»: {plant.name} — приложение подскажет,
                     когда пора поливать, и напомнит об уходе.
                 </p>
-                <Link to='/register'>Создать аккаунт</Link>
+                <Link to={'/register?species=' + plant.slug}
+                    onClick={() => trackEvent('plant_selected', { species: plant.slug, source: 'guide', lang: 'ru' })}>Создать аккаунт</Link>
             </div>
         </ContentPage>
     )

@@ -1,3 +1,4 @@
+import WateringCalculator from '../CareGuide/WateringCalculator.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import LogoMark from '../../assets/LogoMark.svg'
@@ -5,7 +6,7 @@ import PwaInstallHint from '../PwaInstallHint/PwaInstallHint.jsx'
 import SiteFooter from '../SiteFooter/SiteFooter.jsx'
 import { ARTICLE_NAV, PLANT_NAV } from '../../data/seoMeta.js'
 import { CARE_PATH, PLANTS_PATH, articlePath, plantPath } from '../../data/siteMap.js'
-import { trackEvent } from '../../utils/productEvents.js'
+import { observeProductView } from '../../utils/productEvents.js'
 import LandingDemoGarden from './landingDemoGarden.jsx'
 import { countDemoDueToday } from './landingDemoGardenData.js'
 import LandingGuestChat from './landingGuestChat.jsx'
@@ -56,7 +57,7 @@ function LandingPage() {
     const demoDueLeft = countDemoDueToday(demoWateredIds)
 
     useEffect(() => {
-        trackEvent('landing_view')
+        return observeProductView('landing_view', { lang: 'ru' })
     }, [])
 
     const waterDemoPlant = plantId => {
@@ -103,6 +104,7 @@ function LandingPage() {
                             <Link className='landingPrimaryAction' to='/register'>
                                 Начать бесплатно
                             </Link>
+                            <a className='landingSecondaryAction' href='#watering-calculator'>Рассчитать полив</a>
                             <Link className='landingSecondaryAction' to='/login'>
                                 У меня уже есть аккаунт
                             </Link>
@@ -118,6 +120,8 @@ function LandingPage() {
                         onReset={resetDemoGarden}
                     />
                 </section>
+
+                <WateringCalculator />
 
                 <LandingGuestChat />
 

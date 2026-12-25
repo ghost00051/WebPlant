@@ -91,6 +91,11 @@ for (const path of sitemapPaths) {
     continue
   }
 
+  const head = /<html\b[^>]*>\s*<head\b[^>]*>([\s\S]*?)<\/head>/i.exec(html)?.[1]
+  if (!head || !head.includes('<title>') || !head.includes('rel="canonical"') ||
+      !head.includes('name="description"') || (head.match(/hreflang=/g) || []).length !== 3) {
+    fail(path + ': malformed document head or missing metadata')
+  }
   const title = (/<title>([\s\S]*?)<\/title>/i.exec(html) || [null, null])[1]
   const description = metaContent(html, 'name', 'description')
   const robots = metaContent(html, 'name', 'robots')

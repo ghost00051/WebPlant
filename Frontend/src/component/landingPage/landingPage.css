@@ -622,14 +622,21 @@
 }
 
 @media (max-width: 760px) {
-    .landingHeaderNav {
-        flex-basis: inherit;
-        flex: inherit;
-        justify-content: flex-start;
+    .landingHeader {
+        flex-wrap: wrap;
+        padding: 12px 0;
+        gap: 8px;
     }
 
-    .landingHeaderNav  a:nth-child(2){
-        display: none;
+    .landingBrand {
+        margin-right: auto;
+    }
+
+    .landingHeaderNav {
+        order: 3;
+        flex: 1 0 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
     }
 }
 

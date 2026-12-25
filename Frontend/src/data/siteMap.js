@@ -24,8 +24,8 @@ export const SECTION_META = {
   home: {
     title: 'Лейка — полив комнатных растений: календарь и напоминания',
     description:
-      'Расписание полива, напоминания и дневник ухода за комнатными растениями. Справочник растений и статьи по уходу — в бесплатной «Лейке».',
-    updated: '2026-11-04'
+      'Бесплатный калькулятор полива, напоминания и дневник ухода за комнатными растениями. Справочник растений и статьи по уходу — в бесплатной «Лейке».',
+    updated: '2026-12-25'
   },
   plants: {
     title: 'Комнатные растения: справочник полива и ухода — Лейка',
@@ -118,6 +118,11 @@ export const ARTICLE_TOPICS = {
 }
 
 export const PLANT_TOPICS = {
+  'jade-plant': ['watering-frequency', 'overwatering', 'seasons'],
+  'aloe-vera': ['light', 'soil', 'overwatering'],
+  mammillaria: ['light', 'seasons', 'vacation'],
+  anthurium: ['humidity', 'yellowing', 'light'],
+  calathea: ['humidity', 'watering-frequency', 'light'],
   monstera: ['watering-frequency', 'humidity', 'light', 'yellowing'],
   'ficus-benjamina': ['watering-frequency', 'yellowing', 'light', 'repotting'],
   sansevieria: ['watering-frequency', 'overwatering', 'light', 'vacation', 'soil'],

@@ -417,7 +417,7 @@ async function postSubscription(subscription) {
     )
 }
 
-export async function subscribeToPush() {
+export async function subscribeToPush({ background = false } = {}) {
     if (!isPushSupported()) {
         throw new Error(t('Push не поддерживается', 'Push is not supported'))
     }
@@ -445,6 +445,7 @@ export async function subscribeToPush() {
 
     let subscription = await registration.pushManager.getSubscription()
 
+    const existing = Boolean(subscription)
     if (subscription && !subscriptionMatchesKey(subscription, keyBytes)) {
         await subscription.unsubscribe().catch(error => {
             console.warn('Не удалось отписать несовместимую push-подписку:', error)
@@ -482,7 +483,7 @@ export async function subscribeToPush() {
         )
     }
 
-    trackEventOnce('push_subscribed')
+    if (!background && !existing) trackEventOnce('push_subscribed')
 
     writeLocalStorage(PUSH_SYNC_KEY, String(Date.now()))
     return subscription
@@ -648,7 +649,7 @@ export async function restorePushSubscription(options = {}) {
     if (isPushDisabledOnThisDevice()) return null
 
     try {
-        const subscription = await subscribeToPush()
+        const subscription = await subscribeToPush({ background: true })
         writeLocalStorage(PUSH_SYNC_KEY, String(Date.now()))
         return subscription
     } catch (error) {
@@ -666,7 +667,7 @@ export async function syncPushSubscription(options = {}) {
     if (lastSyncAt > 0 && now - lastSyncAt < PUSH_SYNC_INTERVAL_MS) return null
 
     try {
-        const subscription = await subscribeToPush()
+        const subscription = await subscribeToPush({ background: true })
         writeLocalStorage(PUSH_SYNC_KEY, String(now))
         return subscription
     } catch (error) {

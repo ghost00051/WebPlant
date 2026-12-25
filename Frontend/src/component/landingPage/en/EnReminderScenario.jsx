@@ -12,7 +12,7 @@ function EnReminderScenario({ dueLeft }) {
                 <span className='landingReminderIcon' aria-hidden='true'>
                     ☀
                 </span>
-                <p className='landingReminderTitle'>Nothing to water today</p>
+                <p className='landingReminderTitle'>{remaining ? 'Watering due today' : 'All plants watered'}</p>
             </div>
             <p className='landingReminderText' aria-live='polite'>
                 {remaining > 0

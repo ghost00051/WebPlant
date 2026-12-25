@@ -1,4 +1,4 @@
-export const EN_SITE_UPDATED = '2026-12-24'
+export const EN_SITE_UPDATED = '2026-12-25'
 
 export const EN_HOME_META = {
   title: 'Watered — houseplant watering schedule and reminders',
@@ -8,9 +8,9 @@ export const EN_HOME_META = {
 }
 
 export const EN_PLANTS_META = {
-  title: 'Houseplant watering guide: 10 plants and care tips — Watered',
+  title: 'Houseplant watering guide: 15 plants and care tips — Watered',
   description:
-    'How often to water monstera, dracaena, spider plant and 7 more houseplants: seasonal schedules, light, humidity and common problems.',
+    'How often to water monstera, dracaena, spider plant and 12 more houseplants: seasonal schedules, light, humidity and common problems.',
   updated: EN_SITE_UPDATED
 }
 
@@ -80,5 +80,5 @@ export const EN_CARE_START_LINKS = [
   }
 ]
 
-export const EN_GUIDE_PLANTS_COUNT = 10
+export const EN_GUIDE_PLANTS_COUNT = 15
 export const EN_GUIDE_ARTICLES_COUNT = 13

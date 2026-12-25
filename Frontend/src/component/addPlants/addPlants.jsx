@@ -239,7 +239,7 @@ function AddPlants() {
 
     const [autoInterval, setAutoInterval] = useState(null)
     const [autoIntervalState, setAutoIntervalState] = useState('idle')
-    const intervalTouchedRef = useRef(false)
+    const intervalTouchedRef = useRef(hasQueryPrefill || Boolean(initialDraft))
     const adviceRequestRef = useRef('')
 
     const [photoSpeciesState, setPhotoSpeciesState] = useState('idle')

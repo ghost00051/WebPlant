@@ -34,7 +34,7 @@
     display: grid;
     gap: 14px;
     grid-area: form;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
 }
 
 .wateringCalculatorField {
@@ -47,6 +47,9 @@
 }
 
 .wateringCalculatorField select {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
     min-height: 44px;
     padding: 10px 12px;
     border: 1px solid var(--theme-border, #D9D3CB);
@@ -137,4 +140,36 @@
             'form'
             'result';
     }
+}
+
+.wateringCalculatorField, .wateringCalculatorResult, .wateringCalculatorIntro {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.wateringCalculatorPrimary {
+    box-sizing: border-box;
+    max-width: 100%;
+    background: #236d71;
+}
+
+.guideTools {
+    margin-top: 16px;
+    overflow-wrap: anywhere;
+}
+.guideTools summary, .guideTools button {
+    cursor: pointer;
+    color: var(--theme-accent-text, #215a51);
+    font: inherit;
+    font-weight: 600;
+    padding: 10px 0;
+}
+.guideTools button {
+    border: 0;
+    background: transparent;
+    margin-right: 12px;
+}
+.guideTools .wateringCalculator {
+    margin: 8px 0 16px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'intro' 'form' 'result';
 }

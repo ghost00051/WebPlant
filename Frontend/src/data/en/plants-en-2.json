@@ -363,7 +363,7 @@
     "lightDetail": "An east or west window is ideal. On a south window it needs protection from the midday sun.",
     "watering": "It is easiest to water by soaking: put the pot in warm water for 15 minutes and let it drain. The medium should dry out completely between waterings.",
     "humidity": "50–70 % is optimal. It is important that water does not stand in the leaf joints — that causes rot at the growing point.",
-    "updated": "2026-11-10",
+    "updated": "2026-12-25",
     "image": "/plants/orchid-phalaenopsis.svg",
     "imageAlt": "Moth orchid with white flowers in a clear pot",
     "soil": "Regular potting soil is not suitable for an orchid: it needs medium-grade bark with added sphagnum moss and expanded clay. In this mix the roots breathe and do not rot, and moisture is retained in moderation. A clear pot makes it easier to monitor the roots and watering, and a tight pot encourages flowering. Repot every 2–3 years, when the bark has broken down and turned to dust, and always after flowering has finished. When repotting, remove hollow and rotten roots, dust the cuts with cinnamon or charcoal, and leave the root crown above the bark level so it does not rot.",
@@ -403,6 +403,10 @@
       }
     ],
     "faq": [
+      {
+        "question": "How do I know my orchid needs water?",
+        "answer": "Compare the weight of the pot after draining and a few days later. Look through the pot for moisture inside the bark. If the centre is damp, wait even when exposed roots look silver."
+      },
       {
         "question": "How should I water a Phalaenopsis orchid?",
         "answer": "Soaking is easiest: put the pot in warm stood water for 15 minutes, then let the excess drain. Between waterings the bark should dry out completely. Be sure to blot water from the leaf joints with a tissue so the growing point does not rot."

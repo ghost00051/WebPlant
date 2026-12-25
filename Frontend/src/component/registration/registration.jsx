@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { resolveAddPlantPrefill } from '../../utils/plantConditions.js'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import './registration.css'
 import './dark-theme.css'
 import './adaptiv.css'
@@ -21,7 +22,7 @@ import sparkles from '../../assets/sparkles.svg'
 import ThemedIcon from '../ThemedIcon/ThemedIcon'
 import { loginWithPasskey } from '../../utils/passkey.js'
 import { API_URL } from '../../utils/api.js'
-import { trackEvent } from '../../utils/productEvents.js'
+import { trackEvent, observeProductView } from '../../utils/productEvents.js'
 import { getUiLang, t } from '../../i18n/ui.js'
 import {
   clearGuestChatHistory,
@@ -115,6 +116,14 @@ function Registration ({ initialMode = 'login' }) {
   const privacyConsentRef = useRef(null)
   const termsConsentRef = useRef(null)
   const navigate = useNavigate()
+  const [query] = useSearchParams()
+  const selection = resolveAddPlantPrefill(query)
+  const destination = selection.matchedGuide
+    ? '/add-plant?' + new URLSearchParams({ species: selection.slug, days: selection.intervalDays })
+    : '/home'
+  useEffect(() => {
+    if (!isLogin) return observeProductView('register_view', { lang: getUiLang(), species: selection.slug })
+  }, [isLogin, selection.slug])
 
   useLayoutEffect(() => {
     const wrapper = blocksWrapperRef.current
@@ -153,7 +162,7 @@ function Registration ({ initialMode = 'login' }) {
         })
 
         if (response.ok) {
-          navigate('/home', { replace: true })
+          navigate(destination, { replace: true })
         } else if (response.status !== 401) {
           console.error('Не удалось проверить авторизацию:', response.status)
         }
@@ -166,7 +175,7 @@ function Registration ({ initialMode = 'login' }) {
 
     checkAuth()
     return () => controller.abort()
-  }, [navigate])
+  }, [navigate, destination])
 
   const applyGuestLinkResult = payload => {
     const result = readGuestLinkResult(payload)
@@ -185,7 +194,7 @@ function Registration ({ initialMode = 'login' }) {
     setShowOnboarding(false)
 
     if (skip) {
-      navigate('/home', { replace: true })
+      navigate(destination, { replace: true })
       return
     }
 
@@ -202,7 +211,7 @@ function Registration ({ initialMode = 'login' }) {
       return
     }
 
-    navigate('/home', { replace: true })
+    navigate(destination, { replace: true })
   }
 
   const reattachPush = async () => {
@@ -407,7 +416,8 @@ function Registration ({ initialMode = 'login' }) {
 
       await waitAtMost(reattachPush(), PUSH_REATTACH_TIMEOUT_MS)
       setCarriedChatAnswers(answersCarried)
-      setShowOnboarding(true)
+      if (selection.matchedGuide) navigate(destination, { replace: true })
+      else setShowOnboarding(true)
     } catch (error) {
       console.error('Ошибка регистрации:', error)
       setFormError(
@@ -462,7 +472,7 @@ function Registration ({ initialMode = 'login' }) {
       const payload = await response.json().catch(() => ({}))
       applyGuestLinkResult(payload)
       await waitAtMost(reattachPush(), PUSH_REATTACH_TIMEOUT_MS)
-      navigate('/home', { replace: true })
+      navigate(destination, { replace: true })
     } catch (error) {
       console.error('Ошибка входа:', error)
       setFormError(
@@ -486,7 +496,7 @@ function Registration ({ initialMode = 'login' }) {
       const payload = await loginWithPasskey(emailEntr.trim(), rememberMe)
       applyGuestLinkResult(payload)
       await waitAtMost(reattachPush(), PUSH_REATTACH_TIMEOUT_MS)
-      navigate('/home', { replace: true })
+      navigate(destination, { replace: true })
     } catch (error) {
       console.error('Ошибка входа по ключу доступа:', error)
       setFormError(

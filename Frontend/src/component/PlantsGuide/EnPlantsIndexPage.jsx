@@ -13,7 +13,7 @@ function EnPlantsIndexPage() {
             </nav>
 
             <div className='contentHero'>
-                <h1>Houseplant watering guide: 10 plants and care tips</h1>
+                <h1>Houseplant watering guide: 15 plants and care tips</h1>
                 <p className='contentLead'>
                     How often to water popular houseplants, what light and humidity they need,
                     and what yellow leaves, brown tips or dropping leaves are telling you.

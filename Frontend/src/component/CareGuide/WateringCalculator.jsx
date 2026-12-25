@@ -1,3 +1,4 @@
+import { trackEvent } from '../../utils/productEvents.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PLANTS } from '../../data/plants.js'
@@ -62,8 +63,8 @@ function intervalDaysText(minDays, maxDays) {
     return `${minDays}–${maxDays} ${dayWord(maxDays)}`
 }
 
-function WateringCalculator() {
-    const [speciesSlug, setSpeciesSlug] = useState(PLANTS[0].slug)
+function WateringCalculator({ initialSlug } = {}) {
+    const [speciesSlug, setSpeciesSlug] = useState(initialSlug || PLANTS[0].slug)
     const [season, setSeason] = useState('shoulder')
     const [light, setLight] = useState('bright')
     const [pot, setPot] = useState('medium')
@@ -79,13 +80,13 @@ function WateringCalculator() {
     const intervalText = intervalDaysText(minDays, maxDays)
 
     return (
-        <section className='wateringCalculator' aria-labelledby='wateringCalculatorTitle'>
+        <section id='watering-calculator' className='wateringCalculator' aria-labelledby='wateringCalculatorTitle'>
             <div className='wateringCalculatorIntro'>
                 <h2 id='wateringCalculatorTitle'>Калькулятор: когда поливать</h2>
                 <p>
                     Выберите растение и условия в комнате — калькулятор поправит базовый
                     интервал с учётом сезона, света, объёма горшка и сухости воздуха.
-                    Это ориентир: перед поливом проверьте грунт на глубине 3–4 см.
+                    Это ориентир: перед поливом проверьте влажность субстрата.
                 </p>
             </div>
             <form className='wateringCalculatorForm' onSubmit={event => event.preventDefault()}>
@@ -140,11 +141,14 @@ function WateringCalculator() {
                     условия: ≈ {Math.round(factor * 100)}% от базового.
                 </p>
                 <p className='wateringCalculatorHint'>
-                    Если к следующему поливу грунт на глубине 3–4 см ещё сырой, добавьте день.
-                    Если грунт полностью сухой за два дня до напоминания — интервал можно сократить.
+                    {plant.watering}
+                    Если грунт сохнет быстрее, сократите интервал между проверками.
                 </p>
+                <p className='wateringCalculatorHint'>Если полили сегодня, проверьте влажность через {minDays} {dayWord(minDays)}. Интервал можно изменить перед сохранением.</p>
                 <div className='wateringCalculatorActions'>
-                    <Link className='wateringCalculatorPrimary' to='/register'>
+                    <Link className='wateringCalculatorPrimary'
+                        to={'/register?species=' + speciesSlug + '&days=' + minDays}
+                        onClick={() => trackEvent('plant_selected', { species: speciesSlug, days: minDays, source: 'calculator', lang: 'ru' })}>
                         Сохранить график в «Лейке»
                     </Link>
                     <Link className='wateringCalculatorSecondary' to='/care/kak-ponyat-pora-polivat'>

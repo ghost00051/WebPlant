@@ -68,6 +68,10 @@ export const ARTICLE_META_OVERRIDES = {
 }
 
 export const PLANT_META_OVERRIDES = {
+  'jade-plant': {
+    title: 'Денежное дерево зимой и летом — как поливать толстянку',
+    description: 'Как проверить влажность у корней толстянки, почему у денежного дерева мягкие листья и когда перенести полив зимой. Расчёт графика ухода.'
+  },
   dracaena: {
     title: 'Драцена: полив, уход и проблемы листьев — Лейка',
     description:

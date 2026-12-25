@@ -18,7 +18,7 @@ import EnPlantsIndexPage from './component/PlantsGuide/EnPlantsIndexPage.jsx'
 import EnPlantPage from './component/PlantsGuide/EnPlantPage.jsx'
 import EnCareIndexPage from './component/CareGuide/EnCareIndexPage.jsx'
 import EnCareDetailPage from './component/CareGuide/EnCareDetailPage.jsx'
-import { shouldAutoRedirectToEnglish } from './utils/languagePreference.js'
+import { shouldAutoRedirectToEnglish, setStoredLang } from './utils/languagePreference.js'
 import { getUiLang } from './i18n/ui.js'
 import { getAlternateForPath } from './data/seoAlternates.js'
 import ContentPage from './component/ContentPage/ContentPage.jsx'
@@ -375,14 +375,15 @@ function AppContent () {
   const [uiLang, setUiLang] = useState(pathIsEnglish ? 'en' : 'ru')
 
   useEffect(() => {
+    if (pathIsEnglish) setStoredLang('en')
     setUiLang(pathIsEnglish ? 'en' : getUiLang())
   }, [location.pathname, pathIsEnglish])
 
   useEffect(() => {
     if (!shouldAutoRedirectToEnglish(location.pathname)) return
     const target = getAlternateForPath(location.pathname, 'en')
-    if (target) navigate(target, { replace: true })
-  }, [location.pathname, navigate])
+    if (target) navigate(target + location.search + location.hash, { replace: true })
+  }, [location.pathname, location.search, location.hash, navigate])
 
   useEffect(() => {
     if (!privateRoute) {

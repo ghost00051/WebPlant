@@ -1,3 +1,5 @@
+import GuideTools from './GuideTools.jsx'
+import { trackEvent } from '../../utils/productEvents.js'
 import { Link } from 'react-router-dom'
 import EnPlantsLayout from './EnPlantsLayout.jsx'
 import ContentTable from '../ContentPage/ContentTable.jsx'
@@ -105,6 +107,7 @@ function EnPlantPage({ slug }) {
             <section className='contentSection' aria-labelledby='plantWaterTitle'>
                 <h2 id='plantWaterTitle'>Watering</h2>
                 <p>{plant.watering}</p>
+                <GuideTools key={plant.slug} slug={plant.slug} english />
             </section>
 
             {plant.wateringTable && (
@@ -196,7 +199,8 @@ function EnPlantPage({ slug }) {
                     Add {plant.name} to Watered: the app will suggest a watering schedule and
                     remind you about care.
                 </p>
-                <Link to='/register'>Try Watered free</Link>
+                <Link to={'/register?species=' + plant.slug}
+                    onClick={() => trackEvent('plant_selected', { species: plant.slug, source: 'guide', lang: 'en' })}>Try Watered free</Link>
             </div>
         </EnPlantsLayout>
     )

@@ -150,7 +150,7 @@ function setPageMetadata(html, { title, description, canonical, indexable, struc
   }
 
   if (lang && lang !== 'ru') {
-    page = page.replace(/<html\s+lang="[^"]*"/i, `<html lang="${escapeHtml(lang)}">`)
+    page = page.replace(/<html\s+lang="[^"]*"/i, `<html lang="${escapeHtml(lang)}"`)
   }
   if (ogLocale) {
     page = replaceMeta(page, 'property', 'og:locale', ogLocale)

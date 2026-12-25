@@ -38,6 +38,8 @@
 }
 
 .plantFollowPrimary {
+    box-sizing: border-box;
+    max-width: 100%;
     display: inline-block;
     padding: 14px 24px;
     border-radius: 12px;
