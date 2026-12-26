@@ -1,3 +1,4 @@
+import ArticleActions from './ArticleActions.jsx'
 import { Link } from 'react-router-dom'
 import ContentPage from '../ContentPage/ContentPage.jsx'
 import Breadcrumbs from '../ContentPage/Breadcrumbs.jsx'
@@ -73,6 +74,8 @@ function CareDetailPage({ slug }) {
                 </p>
                 <p className='contentLead'>{article.intro}</p>
             </div>
+
+            <ArticleActions key={slug} slug={slug} />
 
             {sections.map(section => (
                 <section className='contentSection' key={section.heading}>

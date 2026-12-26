@@ -173,3 +173,26 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'intro' 'form' 'result';
 }
+
+.articleActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 24px;
+    margin: 12px 0 24px;
+}
+.articleActions > a, .articleActions summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--theme-accent-text, #215a51);
+    padding: 12px 0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.articleActions details { min-width: 0; }
+.articleActions details[open] { flex: 1 1 100%; }
+.articleActions .wateringCalculator {
+    margin-top: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'intro' 'form' 'result';
+}

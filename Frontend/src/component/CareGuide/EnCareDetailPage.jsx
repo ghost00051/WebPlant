@@ -1,3 +1,4 @@
+import ArticleActions from './ArticleActions.jsx'
 import { Link } from 'react-router-dom'
 import EnPlantsLayout from '../PlantsGuide/EnPlantsLayout.jsx'
 import ContentTable from '../ContentPage/ContentTable.jsx'
@@ -78,6 +79,8 @@ function EnCareDetailPage({ slug }) {
                 </p>
                 <p className='contentLead'>{article.intro}</p>
             </div>
+
+            <ArticleActions key={slug} slug={slug} english />
 
             {sections.map(section => (
                 <section className='contentSection' key={section.heading}>

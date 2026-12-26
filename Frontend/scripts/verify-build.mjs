@@ -1,3 +1,4 @@
+import { socialImagePath } from '../src/utils/socialImage.js'
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { SECTION_META } from '../src/data/siteMap.js'
@@ -181,7 +182,11 @@ for (const file of htmlFiles) {
   if (!canonical) issues.push('нет canonical')
   if (robots && robots.includes('noindex')) issues.push('неожиданный noindex')
   if (!html.includes('data-prerendered="true"')) issues.push('нет пререндера')
-  if (ogImage !== `${siteUrl}/og-image.png`) issues.push('og:image не 1200x630-обложка')
+  const coverPath = socialImagePath(new URL(canonical || '/', siteUrl).pathname)
+  if (ogImage !== siteUrl + coverPath) issues.push('og:image не соответствует странице')
+  const cover = await readFile(join(dist, coverPath.slice(1))).catch(() => null)
+  const dimensions = cover && pngSize(cover)
+  if (dimensions?.width !== 1200 || dimensions?.height !== 630) issues.push('ожидается PNG 1200×630')
 
   const bodyText = html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')

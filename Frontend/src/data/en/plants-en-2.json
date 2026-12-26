@@ -9,7 +9,7 @@
     "lightDetail": "It grows almost anywhere, but variegated cultivars turn solid green when they get too little light.",
     "watering": "Water when the top layer of soil has dried out. In summer it may need water twice a week.",
     "humidity": "It is not fussy about humidity, but responds to misting with juicier leaves.",
-    "updated": "2026-11-10",
+    "updated": "2026-12-26",
     "image": "/plants/chlorophytum.svg",
     "imageAlt": "Spider plant with long striped leaves and plantlets on runners",
     "soil": "An all-purpose potting mix with added sand and humus will do: it should hold moisture but not pack down into a dense clod. A 2–3 cm drainage layer is a must. Spider plant's thick, fleshy roots quickly fill the pot and start pushing the plant up out of the soil, so repot young plants every year and mature ones every 2 years, preferably in spring. Choose a wide, shallow pot: the root system grows outward. When repotting, gently spread out the tuberous swellings and do not bury the crown, or the lower leaves will start to rot at the base.",
@@ -55,23 +55,15 @@
       },
       {
         "question": "Why are my spider plant's leaf tips turning brown?",
-        "answer": "The cause is usually dry air, infrequent watering, or hard water. Move the plant away from the radiator, water with stood water, and mist the leaves: new tips will grow in evenly, and the dried ones can be trimmed neatly along the leaf shape."
-      },
-      {
-        "question": "How do I propagate spider plant from plantlets?",
-        "answer": "Small rosettes with the beginnings of roots form on the runners. Separate a plantlet and plant it in a light mix, covering it with a bag for a week to keep in moisture. The cutting will start growing quickly, and a mature plant can be divided when you repot it."
-      },
-      {
-        "question": "How often should I water spider plant in winter?",
-        "answer": "In winter, one watering every 7–14 days is usually enough. Spider plant keeps growing in warm air, but shorter days and heating mean the soil dries at different rates in different pots. Go by whether the top 2–3 cm are dry and by how heavy the pot feels."
-      },
-      {
-        "question": "Why are my spider plant's leaf tips turning brown?",
         "answer": "Most often it is dry air, hard water, and letting the soil dry out too much. Spider plant responds well to extra humidity and soft water. Cut off the dry tips and add misting or a tray of wet expanded clay to your routine, especially in winter."
       },
       {
         "question": "How do I propagate spider plant from plantlets?",
         "answer": "Separate a plantlet with small roots from the flower stalk and plant it in a light mix, or stand it in water for 1–2 weeks until roots form. Water the young plant more often than a mature one — whenever the top layer dries, without overwatering."
+      },
+      {
+        "question": "How often should I water spider plant in winter?",
+        "answer": "In winter, one watering every 7–14 days is usually enough. Spider plant keeps growing in warm air, but shorter days and heating mean the soil dries at different rates in different pots. Go by whether the top 2–3 cm are dry and by how heavy the pot feels."
       },
       {
         "question": "Can I water spider plant from the bottom?",
@@ -117,8 +109,11 @@
         ]
       ]
     },
-    "metaTitle": "Spider Plant Watering Guide: How Often to Water — Watered",
-    "metaDescription": "How often to water spider plant (every 3–7 days), plus a seasonal schedule, light, humidity, brown tips and propagation — a practical Chlorophytum care guide."
+    "metaTitle": "Spider Plant Care | Watering, Brown Tips and Plantlets",
+    "metaDescription": "Learn when to water your spider plant, how to check for soggy roots, what causes brown tips and when to pot up baby spider plants.",
+    "published": "2026-11-10",
+    "h1": "How to care for a spider plant",
+    "intro": "Feel the top 2–3 cm of soil before watering. If the leaves droop while the mix is still wet, check drainage first. Move the plant away from direct midday sun and empty the saucer."
   },
   {
     "slug": "dracaena",
@@ -127,21 +122,21 @@
     "intervalLabel": "every 7–10 days",
     "intervalDays": "7–10",
     "light": "Bright indirect light",
-    "lightDetail": "It needs steady light without direct rays. It does well by an east or west window.",
-    "watering": "Water when the soil has dried out to half its depth. Standing water in the saucer is not acceptable.",
-    "humidity": "Humidity of 50–60 % is beneficial. Hard water leaves a white residue on the leaves, so it is best to let water stand or filter it.",
-    "updated": "2026-11-10",
+    "lightDetail": "Choose a spot near an east or west window with bright, indirect light. If the leaves get strong afternoon sun, use a sheer curtain. Keep the pot away from cold drafts and hot radiators.",
+    "watering": "Check the top 2 inches (5 cm) of soil with your finger. If it still feels damp, wait and check again in a few days. Once dry, water the entire surface slowly until water runs through the drainage holes. Empty the saucer.",
+    "humidity": "Average indoor humidity is usually fine. Keep the leaves away from hot, dry air.",
+    "updated": "2026-12-26",
     "image": "/plants/dracaena.svg",
-    "imageAlt": "Dracaena with narrow leaves and a woody stem in an interior",
-    "soil": "It needs a loose, neutral potting mix: an all-purpose blend with sand or perlite and a little peat. Drainage is essential, and the pot should be stable and 2–3 cm wider than the root ball: the heavy stem easily tips over a lightweight pot. Repot every 2–3 years in spring; right after purchase it is best to leave the plant alone and give it 2 weeks to adjust. When repotting, do not bury the root crown: the stem will start to rot at the base. If the soil is compacted and water drains slowly, replace the mix completely rather than just topping it up with fresh soil.",
-    "seasonal": "In winter, water less often, letting the soil dry out almost completely, and move the plant away from radiators and cold drafts. The optimal temperature is 18–22 °C; at 12 °C or below, the roots stop taking up water and the leaves turn yellow. In summer, in indirect light, water when half the root ball has dried and feed once a month with a fertilizer for foliage plants. Dracaena likes fresh air but not drafts: air the room without leaving the plant in the path of a cold stream. In summer, a warm shower is helpful for washing dust off the narrow leaves.",
+    "imageAlt": "Illustration of a potted Madagascar dragon tree with two leafy canes",
+    "soil": "Use a loose houseplant mix with perlite for drainage. A heavy outer pot can steady a tall cane. Lift the nursery pot out to water it and let it drain before putting it back.",
+    "seasonal": "In spring and summer, check moisture about once a week. In winter, growth slows and the same pot may take two or three weeks to dry. Use the soil check above before watering in any season.",
     "pests": "Dracaena can be attacked by spider mites, scale insects, and thrips. Mites appear in dry air and leave fine webbing, thrips leave silvery streaks and small black dots on the leaves, and scale shows up as raised bumps on the stem. A warm shower, wiping the leaves with soapy water, and two insecticide treatments 7–10 days apart help. Standing water causes stem rot: the tissue turns soft and a bad smell appears. Cut the affected part of the stem back to healthy wood, dust the cut with charcoal, and you can re-root the top.",
     "note": "Dracaena is sensitive to fluoride and salts in tap water: these are what cause dry brown tips. Stood, filtered, or rainwater noticeably improves the look of the leaves within a month.",
     "problems": [
       {
         "title": "Brown dry tips",
         "reason": "Dry air, hard water, or cold drafts.",
-        "action": "Let the water stand, raise humidity, and move the plant away from drafts."
+        "action": "Try rainwater and move the plant away from drafts or heaters. Check whether new leaves develop brown tips."
       },
       {
         "title": "Soft stem",
@@ -156,7 +151,7 @@
       {
         "title": "Lower leaves turning yellow en masse",
         "reason": "Overwatering or water that is too cold.",
-        "action": "Let the soil dry, check drainage, and water only with room-temperature water after half the root ball has dried."
+        "action": "Let the soil dry, check drainage, and water only with room-temperature water once the top 2 inches (5 cm) are dry."
       },
       {
         "title": "Brown spots in the middle of the leaf",
@@ -171,32 +166,24 @@
     ],
     "faq": [
       {
-        "question": "Why are my dracaena's leaf tips drying out?",
-        "answer": "Most often the culprit is hard tap water with fluoride and salts, as well as dry air. Switch to stood or filtered water, raise humidity, and move the plant away from the radiator. The dry tips can be trimmed carefully along the leaf shape."
+        "question": "When should I plant dracaena outdoors?",
+        "answer": "Dracaena marginata is sensitive to frost. In a climate with cold winters, keep it in a pot and move it outside only for warm weather. Choose a sheltered, shaded spot and bring it indoors before nights turn cold."
+      },
+      {
+        "question": "Should I repot my dracaena as soon as I buy it?",
+        "answer": "Check the roots and drainage first. If the plant is healthy and the roots have space, it can stay in its original pot. If roots form a tight mat around the pot, plan to move it up one size in spring."
       },
       {
         "question": "How often should I water dracaena in winter?",
-        "answer": "In winter, at around 18–20 °C, you need to water rarely — about every 2 weeks and only after the soil has dried halfway. Standing water in the saucer is not acceptable: it rots the stem and the plant loses its leaves."
+        "answer": "Start by checking every two weeks. Wait until the top 2 inches (5 cm) feel dry, then water thoroughly and let the pot drain."
+      },
+      {
+        "question": "Why are my dracaena’s leaf tips turning brown?",
+        "answer": "Check for inconsistent watering, hot air from a vent and strong sun. If those are unlikely, try rainwater or water filtered to remove fluoride and watch the new growth."
       },
       {
         "question": "Can I prune dracaena?",
         "answer": "Yes, pruning rejuvenates the plant. Cut the stem at the height you want, treat the cut with charcoal, and new shoots will grow from the side buds. The cut-off top can be rooted in water or damp sand, and a stem cutting produces several rosettes."
-      },
-      {
-        "question": "How often should I water dracaena in winter?",
-        "answer": "In winter, the guide is every 14–21 days, but the soil decides, not the calendar. With radiators running, the top layer dries quickly while the middle of the root ball can stay wet: check with a stick at a depth of 5–7 cm. If the root ball is cool and damp, postpone watering."
-      },
-      {
-        "question": "Why are my dracaena's leaf tips drying out?",
-        "answer": "Most often it is dry air in winter, hard water, and irregular watering. The tips will not recover — trim them carefully along the leaf shape. From there, stood or filtered water, extra humidity, and a steady schedule without letting the soil dry out too much help."
-      },
-      {
-        "question": "Can I water dracaena from the bottom?",
-        "answer": "Top watering is better: it washes salts out of the soil and lets you see how the water drains. Bottom watering is acceptable as a one-off if you drain the remainder after 20–30 minutes. A permanent 'swamp' in the saucer leads to root rot and yellowing of the lower leaves."
-      },
-      {
-        "question": "How many times a week should I water dracaena in summer?",
-        "answer": "Usually one watering every 7–10 days is enough: in a week the soil dries to just the right depth. In hot weather and on a sunny windowsill, a second watering may be needed, but only after checking the soil, not 'by the days of the week'."
       },
       {
         "question": "Is it normal for dracaena to drop its lower leaves?",
@@ -207,14 +194,14 @@
       "caption": "How often to water dracaena: a seasonal chart",
       "columns": [
         "Period",
-        "How often",
+        "When to check",
         "What to check"
       ],
       "rows": [
         [
           "Spring–summer (March–August)",
           "every 7–10 days",
-          "The top 3–4 cm of soil should be dry"
+          "Check that the top 2 inches (5 cm) are dry"
         ],
         [
           "Autumn (September–November)",
@@ -224,7 +211,7 @@
         [
           "Winter (December–February)",
           "every 14–21 days",
-          "At 18–20 °C; check the soil more often near a radiator"
+          "Check sooner in a warm room with dry air"
         ],
         [
           "Heat above 26 °C",
@@ -238,8 +225,11 @@
         ]
       ]
     },
-    "metaTitle": "Dracaena Watering & Care Guide — Watered",
-    "metaDescription": "How often to water dracaena (every 7–10 days), a winter schedule, brown leaf tips, light and humidity — a practical Dracaena marginata care guide."
+    "metaTitle": "When to Plant or Repot Dracaena | Indoor Care Guide",
+    "metaDescription": "Spring is the best time to repot a crowded dracaena. Check the roots, choose the next pot size and learn when to water your dragon tree indoors.",
+    "published": "2026-11-10",
+    "h1": "When to plant dracaena and how to care for it indoors",
+    "intro": "Repot an indoor dracaena in spring when its roots crowd the pot. A newly bought dragon tree can stay in its nursery pot if water drains freely and the roots still have room."
   },
   {
     "slug": "begonia",

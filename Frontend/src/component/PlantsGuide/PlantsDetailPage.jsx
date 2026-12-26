@@ -80,8 +80,9 @@ function PlantsDetailPage({ slug }) {
             />
 
             <div className='contentHero'>
-                <h1>{plant.name}: полив и уход</h1>
-                <p className='contentLead'>{plant.latin}</p>
+                <h1>{plant.h1 || plant.name + ': полив и уход'}</h1>
+                <p className='contentLead'><i>{plant.latin}</i></p>
+                {plant.intro && <p className='plantAnswer'>{plant.intro}</p>}
                 {plant.image && (
                     <img
                         className='contentLead'
@@ -129,6 +130,12 @@ function PlantsDetailPage({ slug }) {
             <section className='contentSection' aria-labelledby='plantWaterTitle'>
                 <h2 id='plantWaterTitle'>Полив</h2>
                 <p>{plant.watering}</p>
+                {plant.slug === 'dracaena' && (
+                    <p><Link to='/care/poliv-draceny-zimoy'>Как поливать драцену зимой</Link></p>
+                )}
+                {plant.slug === 'chlorophytum' && (
+                    <p><Link to='/care/kak-chasto-polivat-hlorofitum'>Полив хлорофитума по сезонам</Link></p>
+                )}
                 <GuideTools key={plant.slug} slug={plant.slug} />
             </section>
 

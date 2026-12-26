@@ -66,7 +66,8 @@ function EnPlantPage({ slug }) {
 
             <div className='contentHero'>
                 <h1>{plant.h1 || `${plant.name}: watering and care`}</h1>
-                <p className='contentLead'>{plant.latin}</p>
+                <p className='contentLead'><i>{plant.latin}</i></p>
+                {plant.intro && <p className='plantAnswer'>{plant.intro}</p>}
                 {plant.image && (
                     <img
                         className='contentLead'
@@ -81,8 +82,36 @@ function EnPlantPage({ slug }) {
                 )}
             </div>
 
+            {plant.slug === 'dracaena' && (
+                <section className='contentSection' aria-labelledby='dracaena-planting'>
+                    <h2 id='dracaena-planting'>When to plant or repot dracaena</h2>
+                    <p>
+                        In spring, gently slide the root ball out of the pot. A few roots
+                        at a drainage hole are normal. A dense ring of roots with little
+                        soil visible means the plant needs more space.
+                    </p>
+                    <ol>
+                        <li>Pick a pot with drainage holes, about 1 inch (2–3 cm) wider than the root ball.</li>
+                        <li>Set the plant at its original depth. Fill the gaps around the roots with fresh, loose potting mix.</li>
+                        <li>Water to settle the mix, let it drain and check the soil before the next watering.</li>
+                    </ol>
+                    <p>
+                        <strong>Planting a cutting?</strong> Summer is a good time to root a stem cutting.
+                        Keep it warm in bright, indirect light while roots develop.
+                    </p>
+                    <p>
+                        <strong>Growing outdoors?</strong> A Madagascar dragon tree needs frost-free conditions.
+                        In colder climates, take the pot outside for warm summer days and bring it indoors before nights turn cold.
+                    </p>
+                    <p>
+                        <Link to='/en/care/peresadka-posle-pokupki'>Repotting a newly bought plant</Link>
+                        {' · '}<a href='https://www.rhs.org.uk/plants/dracaena/how-to-grow-dracaena'>Royal Horticultural Society growing guide</a>
+                    </p>
+                </section>
+            )}
+
             <section className='contentSection' aria-labelledby='plantFactsTitle'>
-                <h2 id='plantFactsTitle'>Quick facts</h2>
+                <h2 id='plantFactsTitle'>{plant.slug === 'dracaena' ? 'How to care for dracaena indoors' : 'Quick facts'}</h2>
                 <dl className='contentFacts'>
                     <div className='contentFact'>
                         <dt>Watering</dt>
@@ -107,6 +136,12 @@ function EnPlantPage({ slug }) {
             <section className='contentSection' aria-labelledby='plantWaterTitle'>
                 <h2 id='plantWaterTitle'>Watering</h2>
                 <p>{plant.watering}</p>
+                {plant.slug === 'dracaena' && (
+                    <p><Link to='/en/care/poliv-draceny-zimoy'>Watering dracaena in winter</Link></p>
+                )}
+                {plant.slug === 'chlorophytum' && (
+                    <p><Link to='/en/care/kak-chasto-polivat-hlorofitum'>Spider plant watering by season</Link></p>
+                )}
                 <GuideTools key={plant.slug} slug={plant.slug} english />
             </section>
 

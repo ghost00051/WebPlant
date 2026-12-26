@@ -1,3 +1,4 @@
+import { socialImagePath } from '../src/utils/socialImage.js'
 import { readFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 
@@ -141,7 +142,10 @@ for (const path of sitemapPaths) {
   const ogType = metaContent(html, 'property', 'og:type')
   const twitterCard = metaContent(html, 'name', 'twitter:card')
   if (!ogTitle) fail(`${path}: нет og:title`)
-  if (ogImage !== `${siteUrl}/og-image.png`) fail(`${path}: og:image не обложка`)
+  if (ogImage !== siteUrl + socialImagePath(path) ||
+      metaContent(html, 'property', 'og:image:secure_url') !== ogImage ||
+      metaContent(html, 'name', 'twitter:image') !== ogImage ||
+      !metaContent(html, 'property', 'og:image:alt')) fail(path + ': некорректная обложка')
   if (twitterCard !== 'summary_large_image') fail(`${path}: нет twitter:card`)
   const isEnglish = path === '/en' || path.startsWith('/en/')
   const isArticlePath = path.startsWith('/plants/') || path.startsWith('/care/') || path.startsWith('/en/plants/') || path.startsWith('/en/care/')

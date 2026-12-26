@@ -645,6 +645,25 @@ async function main () {
     })
     checks.push({ title: 'Калькулятор доступен без перекрытия баннером установки', pass: calculatorVisible })
 
+    await page.goto(server.origin + '/en/plants/dracaena')
+    const dracaena = await page.eval(() => document.title.startsWith('When to Plant') &&
+      document.querySelector('h1')?.innerText.toLowerCase().includes('when to plant'))
+    await page.clickLink('/en/care/poliv-draceny-zimoy')
+    await waitForPath(page, '/en/care/poliv-draceny-zimoy')
+    await sleep(600)
+    await page.eval(() => document.querySelector('.articleActions summary')?.click())
+    await sleep(350)
+    const winter = await page.eval(() =>
+      document.querySelector('meta[property="og:image"]')?.content.endsWith('en-care-poliv-draceny-zimoy.png') &&
+      document.querySelector('.articleActions select')?.value === 'dracaena' &&
+      document.querySelector('.articleActions .wateringCalculatorPrimary')?.href.includes('species=dracaena') &&
+      document.documentElement.scrollWidth <= innerWidth)
+    checks.push({ title: 'Dracaena → winter article → prefilled calculator', pass: dracaena && winter })
+
+    await page.goto(server.origin + '/care/kak-vesti-dnevnik-uhoda')
+    const diary = await page.eval(() => Boolean(document.querySelector('.articleActions a[href="/register"]')))
+    checks.push({ title: 'Journal article → registration', pass: diary })
+
     await page.goto(server.origin + '/en/plants/jade-plant')
     await page.eval(() => document.querySelector('.guideTools summary').click())
     const days = await page.eval(() => {

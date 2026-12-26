@@ -144,7 +144,7 @@ function EnWateringCalculator({ initialSlug } = {}) {
                 <div className='wateringCalculatorActions'>
                     <Link className='wateringCalculatorPrimary'
                         to={'/register?species=' + speciesSlug + '&days=' + minDays}
-                        onClick={() => trackEvent('plant_selected', { species: speciesSlug, days: minDays, source: 'calculator', lang: 'en' })}>
+                        onClick={() => trackEvent('plant_selected', { species: speciesSlug, days: minDays, source: window.location.pathname.includes('/care/') ? 'article_calculator' : 'calculator', lang: 'en' })}>
                         Save the schedule in Watered
                     </Link>
                     <Link className='wateringCalculatorSecondary' to='/en/care/kak-ponyat-pora-polivat'>

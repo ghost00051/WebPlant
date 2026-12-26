@@ -9,7 +9,7 @@
     "lightDetail": "It tolerates partial shade well, but in low light its leaves grow smaller and stop developing splits. Direct midday sun will scorch them.",
     "watering": "Water when the top 3–4 cm of soil is dry. In summer, that's usually every 7–10 days; in winter, less often — every 2–3 weeks.",
     "humidity": "It likes humidity of 60 % or higher. Misting and wiping the leaves with a damp cloth are both helpful — dust settles quickly on its broad leaves.",
-    "updated": "2026-10-15",
+    "updated": "2026-12-26",
     "image": "/plants/monstera.svg",
     "imageAlt": "Monstera with large split leaves in a pot by a window",
     "soil": "A loose, nutrient-rich aroid mix works well: regular potting soil, orchid bark and perlite in roughly equal parts. The bark is there for air, not food — in dense soil the roots suffocate. A 3–4 cm layer of expanded clay drainage at the bottom of the pot is a must, and water should never stand in the saucer. Young plants are repotted every spring; mature ones every 2–3 years, when roots start showing through the drainage holes. Choose a pot 2–3 cm wider than the old one: in an overly spacious pot, monstera puts energy into roots at the expense of leaves. A large specimen needs a sturdy planter that won't tip over under the weight of its leaves.",
@@ -52,8 +52,11 @@
         "answer": "Most likely the air in the room is too dry, especially with the heating on. Regular misting, a tray of wet expanded clay and watering with soft, stood water usually solve the problem within a few weeks. The dry edges won't recover, but new leaves will come out clean."
       }
     ],
-    "metaTitle": "How Often to Water Monstera: Care Guide — Watered",
-    "metaDescription": "How often to water monstera, which light and humidity it needs, and what yellow leaves or missing splits mean. Practical care tips from Watered."
+    "metaTitle": "Monstera Indoor Care | Water, Light and Split Leaves",
+    "metaDescription": "Check the top 3–4 cm of soil before watering. Find a bright spot for your monstera and learn why leaves turn yellow or grow without splits.",
+    "published": "2026-10-15",
+    "h1": "How to care for a monstera indoors",
+    "intro": "Give your monstera bright, indirect light and water when the top 3–4 cm of soil feel dry. If the newest leaves stay small and whole, check the light and give the vine a support to climb."
   },
   {
     "slug": "ficus-benjamina",
@@ -237,7 +240,7 @@
     "lightDetail": "It tolerates almost any light except deep shade. In bright indirect light it grows noticeably faster.",
     "watering": "It stores water in its tubers, so it handles long dry spells. Water only after the soil has dried out completely.",
     "humidity": "Normal indoor humidity is fine. No misting needed.",
-    "updated": "2026-11-10",
+    "updated": "2026-12-26",
     "image": "/plants/zamioculcas.svg",
     "imageAlt": "ZZ plant with dark glossy leaves on thick stems",
     "soil": "It needs the loosest possible substrate: cactus mix with perlite, sand and fine bark added so that they make up at least a third of the volume. The coarse particles keep the mix from compacting and protect the tubers from standing water. A 3–4 cm drainage layer is essential, and water should not stand in the saucer for more than 20 minutes. Choose a stable, shallow pot 2–3 cm wider than the tuber clump: in a spacious container the soil takes a long time to dry. Repot every 3–4 years in spring, when the tubers fill the pot. When repotting, don't bury the tubers completely — they should only be lightly covered with soil, or they will start to rot.",
@@ -283,7 +286,7 @@
       },
       {
         "question": "Why are my ZZ plant's leaves turning yellow?",
-        "answer": "The most common cause is overwatering and tuber rot. Check the soil and saucer, and stop watering for 2–3 weeks. If the tubers have gone soft, take the plant out, clean off the damaged tissue and repot into fresh, loose substrate."
+        "answer": "The first cause is overwatering and water standing in the saucer: the tubers rot, and the leaves turn yellow and go soft. Less often the cause is a lack of light or old soil. Check the tubers: healthy ones are firm and light-colored, damaged ones are dark and soft — remove them when repotting."
       },
       {
         "question": "Is a ZZ plant toxic to pets?",
@@ -296,10 +299,6 @@
       {
         "question": "Can a ZZ plant go a month without watering?",
         "answer": "Yes, a mature plant easily handles 3–4 weeks without water, especially in a cool spot with low light. Before a long absence, water the soil well and move the pot out of direct sun. When you get back, water gradually without soaking the root ball."
-      },
-      {
-        "question": "Why are my ZZ plant's leaves turning yellow?",
-        "answer": "The first cause is overwatering and water standing in the saucer: the tubers rot, and the leaves turn yellow and go soft. Less often the cause is a lack of light or old soil. Check the tubers: healthy ones are firm and light-colored, damaged ones are dark and soft — remove them when repotting."
       },
       {
         "question": "How do I know when to water my ZZ plant?",
@@ -346,6 +345,7 @@
       ]
     },
     "metaTitle": "How Often to Water a ZZ Plant: Care Guide — Watered",
-    "metaDescription": "How often to water a ZZ plant, which light it needs and why its leaves turn yellow. Easy zamioculcas care, watering and repotting tips from Watered."
+    "metaDescription": "How often to water a ZZ plant, which light it needs and why its leaves turn yellow. Easy zamioculcas care, watering and repotting tips from Watered.",
+    "published": "2026-11-10"
   }
 ]

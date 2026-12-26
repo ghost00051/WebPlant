@@ -1,3 +1,4 @@
+import { socialImagePath } from '../../utils/socialImage.js'
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { getArticleMeta, getPlantMeta } from '../../data/seoMeta.js'
@@ -250,6 +251,16 @@ function SeoMetadata() {
         upsertMeta('property', 'og:title', meta.title)
         upsertMeta('property', 'og:description', meta.description)
         upsertMeta('property', 'og:url', canonicalUrl)
+        const imagePath = meta.indexable ? socialImagePath(normalized)
+            : GARDEN_PATH_PATTERN.test(normalized) ? '/og-garden.png' : '/og-image.png'
+        const image = new URL(imagePath, SITE_URL).href
+        upsertMeta('property', 'og:image', image)
+        upsertMeta('property', 'og:image:secure_url', image)
+        upsertMeta('property', 'og:image:alt', meta.title)
+        upsertMeta('property', 'og:site_name', lang === 'en' ? 'Watered' : 'Лейка')
+        upsertMeta('property', 'og:type', /^\/(en\/)?(plants|care)\//.test(normalized) && meta.indexable ? 'article' : 'website')
+        upsertMeta('name', 'twitter:image', image)
+        upsertMeta('name', 'twitter:image:alt', meta.title)
         upsertMeta('name', 'twitter:title', meta.title)
         upsertMeta('name', 'twitter:description', meta.description)
 

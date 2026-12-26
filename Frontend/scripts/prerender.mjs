@@ -1,3 +1,6 @@
+import { renderCovers } from './social-images.mjs'
+import { socialImagePath } from '../src/utils/socialImage.js'
+const covers = []
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { createServer } from 'vite'
@@ -106,6 +109,14 @@ function buildWebApplication(html) {
 }
 
 function setPageMetadata(html, { title, description, canonical, indexable, structuredData, keepTemplateStructuredData = false, ogImage, ogImageAlt, ogType = 'website', articlePublishedTime, articleModifiedTime, articleSection, omitCanonical = false, omitOgUrl = false, lang = 'ru', ogLocale, alternates = null }) {
+  if (indexable) {
+    const path = new URL(canonical).pathname
+    const article = structuredData?.find(item => item['@type'] === 'Article')
+    const heading = article?.headline || title.replace(/^(Лейка|Watered) — | — (Лейка|Watered)$/g, '')
+    covers.push({ path, title: heading, lang })
+    ogImage = siteUrl + socialImagePath(path)
+    ogImageAlt = title
+  }
   let page = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`)
   page = replaceMeta(page, 'name', 'description', description)
   page = replaceMeta(
@@ -137,6 +148,7 @@ function setPageMetadata(html, { title, description, canonical, indexable, struc
   page = replaceMeta(page, 'name', 'twitter:description', description)
   if (ogImage) {
     page = replaceMeta(page, 'property', 'og:image', ogImage)
+    page = replaceMeta(page, 'property', 'og:image:secure_url', ogImage)
     page = replaceMeta(page, 'name', 'twitter:image', ogImage)
     if (ogImageAlt) {
       page = replaceMeta(page, 'property', 'og:image:alt', ogImageAlt)
@@ -504,14 +516,14 @@ try {
       {
         '@context': 'https://schema.org',
         '@type': 'Article',
-        headline: `${plant.name}: полив и уход`,
+        headline: plant.h1 || plant.name + ': полив и уход',
         description: meta.description,
         inLanguage: 'ru',
-        datePublished: plant.updated || buildDate,
+        datePublished: plant.published || plant.updated || buildDate,
         dateModified: plant.updated || buildDate,
         articleSection: 'Справочник растений',
         image: [
-          `${siteUrl}/og-image.png`,
+          siteUrl + socialImagePath(path),
           ...(plant.image ? [`${siteUrl}${plant.image}`] : [])
         ],
         mainEntityOfPage: `${siteUrl}${path}`,
@@ -540,7 +552,7 @@ try {
         indexable: true,
         alternates: getAlternates(path),
         ogType: 'article',
-        articlePublishedTime: isoDateTime(plant.updated || buildDate),
+        articlePublishedTime: isoDateTime(plant.published || plant.updated || buildDate),
         articleModifiedTime: isoDateTime(plant.updated || buildDate),
         articleSection: 'Справочник растений',
         structuredData
@@ -603,7 +615,7 @@ try {
         inLanguage: 'ru',
         datePublished: lastmod,
         dateModified: lastmod,
-        image: [`${siteUrl}/og-image.png`],
+        image: [siteUrl + socialImagePath(path)],
         mainEntityOfPage: `${siteUrl}${path}`,
         author: {
           '@type': 'Person',
@@ -788,11 +800,11 @@ try {
         headline,
         description: meta.description,
         inLanguage: 'en',
-        datePublished: plant.updated,
+        datePublished: plant.published || plant.updated,
         dateModified: plant.updated,
         articleSection: 'Plant guides',
         image: [
-          `${siteUrl}/og-image.png`,
+          siteUrl + socialImagePath(path),
           ...(plant.image ? [`${siteUrl}${plant.image}`] : [])
         ],
         mainEntityOfPage: `${siteUrl}${path}`,
@@ -811,7 +823,7 @@ try {
       ogLocale: 'en_US',
       alternates: getAlternates(path),
       ogType: 'article',
-      articlePublishedTime: isoDateTime(plant.updated),
+      articlePublishedTime: isoDateTime(plant.published || plant.updated),
       articleModifiedTime: isoDateTime(plant.updated),
       articleSection: 'Plant guides',
       structuredData
@@ -894,7 +906,7 @@ try {
         inLanguage: 'en',
         datePublished: lastmod,
         dateModified: lastmod,
-        image: [`${siteUrl}/og-image.png`],
+        image: [siteUrl + socialImagePath(path)],
         mainEntityOfPage: `${siteUrl}${path}`,
         author: { '@type': 'Person', name: 'Ivan Nikitin' },
         publisher: { '@type': 'Organization', name: 'Watered', url: `${siteUrl}/` }
@@ -956,6 +968,7 @@ try {
     'utf8'
   )
 
+  await renderCovers(outputDirectory, covers)
   await copyFile(resolve(root, 'htaccess'), resolve(outputDirectory, '.htaccess'))
 
   console.log(
