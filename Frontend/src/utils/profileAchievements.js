@@ -1,4 +1,5 @@
 import { pluralRu } from './careStreak.js'
+import { t } from '../i18n/ui.js'
 
 export const MONTH_WITH_LEYKA_TARGET = 1
 export const MONTH_WITH_LEYKA_DAYS = 30
@@ -6,6 +7,10 @@ export const PLANTS_ACHIEVEMENT_TARGET = 5
 export const WATERINGS_ACHIEVEMENT_TARGET = 10
 
 const DAY_MS = 24 * 60 * 60 * 1000
+
+function pluralEn(value, one, many) {
+  return Math.abs(Number(value)) === 1 ? one : many
+}
 
 function readCount (value) {
   const number = Number(value)
@@ -46,12 +51,20 @@ export function daysWithLeyka (createdAt, now = new Date()) {
 }
 
 function monthProgressText (months, days) {
-  if (months === null || days === null) return 'Дата регистрации недоступна'
-  if (months >= MONTH_WITH_LEYKA_TARGET) {
-    return `С «Лейкой» ${months} ${pluralRu(months, ['месяц', 'месяца', 'месяцев'])}`
+  if (months === null || days === null) {
+    return t('Дата регистрации недоступна', 'Registration date unavailable')
   }
-  if (days <= 0) return 'Первый день с «Лейкой»'
-  return `С «Лейкой» ${days} ${pluralRu(days, ['день', 'дня', 'дней'])} · цель — месяц`
+  if (months >= MONTH_WITH_LEYKA_TARGET) {
+    return t(
+      `С «Лейкой» ${months} ${pluralRu(months, ['месяц', 'месяца', 'месяцев'])}`,
+      `With Watered for ${months} ${pluralEn(months, 'month', 'months')}`
+    )
+  }
+  if (days <= 0) return t('Первый день с «Лейкой»', 'First day with Watered')
+  return t(
+    `С «Лейкой» ${days} ${pluralRu(days, ['день', 'дня', 'дней'])} · цель — месяц`,
+    `With Watered for ${days} ${pluralEn(days, 'day', 'days')} · goal — one month`
+  )
 }
 
 export function buildProfileAchievements (data, now = new Date()) {
@@ -72,7 +85,7 @@ export function buildProfileAchievements (data, now = new Date()) {
     {
       id: 'month',
       icon: 'calendar',
-      title: 'Месяц с «Лейкой»',
+      title: t('Месяц с «Лейкой»', 'A month with Watered'),
       value: monthValue,
       target: MONTH_WITH_LEYKA_TARGET,
       unlocked: hasMonthData && months >= MONTH_WITH_LEYKA_TARGET,
@@ -83,24 +96,36 @@ export function buildProfileAchievements (data, now = new Date()) {
     {
       id: 'plants',
       icon: 'plants',
-      title: `${PLANTS_ACHIEVEMENT_TARGET} растений`,
+      title: t(
+        `${PLANTS_ACHIEVEMENT_TARGET} растений`,
+        `${PLANTS_ACHIEVEMENT_TARGET} plants`
+      ),
       value: Math.min(plants, PLANTS_ACHIEVEMENT_TARGET),
       target: PLANTS_ACHIEVEMENT_TARGET,
       unlocked: plants >= PLANTS_ACHIEVEMENT_TARGET,
       available: true,
       progressPercent: percentOf(plants, PLANTS_ACHIEVEMENT_TARGET),
-      progressText: `${Math.min(plants, PLANTS_ACHIEVEMENT_TARGET)} из ${PLANTS_ACHIEVEMENT_TARGET} растений`
+      progressText: t(
+        `${Math.min(plants, PLANTS_ACHIEVEMENT_TARGET)} из ${PLANTS_ACHIEVEMENT_TARGET} растений`,
+        `${Math.min(plants, PLANTS_ACHIEVEMENT_TARGET)} of ${PLANTS_ACHIEVEMENT_TARGET} plants`
+      )
     },
     {
       id: 'waterings',
       icon: 'waterings',
-      title: `${WATERINGS_ACHIEVEMENT_TARGET} поливов`,
+      title: t(
+        `${WATERINGS_ACHIEVEMENT_TARGET} поливов`,
+        `${WATERINGS_ACHIEVEMENT_TARGET} waterings`
+      ),
       value: Math.min(waterings, WATERINGS_ACHIEVEMENT_TARGET),
       target: WATERINGS_ACHIEVEMENT_TARGET,
       unlocked: waterings >= WATERINGS_ACHIEVEMENT_TARGET,
       available: true,
       progressPercent: percentOf(waterings, WATERINGS_ACHIEVEMENT_TARGET),
-      progressText: `${Math.min(waterings, WATERINGS_ACHIEVEMENT_TARGET)} из ${WATERINGS_ACHIEVEMENT_TARGET} поливов`
+      progressText: t(
+        `${Math.min(waterings, WATERINGS_ACHIEVEMENT_TARGET)} из ${WATERINGS_ACHIEVEMENT_TARGET} поливов`,
+        `${Math.min(waterings, WATERINGS_ACHIEVEMENT_TARGET)} of ${WATERINGS_ACHIEVEMENT_TARGET} waterings`
+      )
     }
   ]
 }
@@ -113,5 +138,8 @@ export function achievementsUnlockedCount (achievements) {
 export function achievementsSummaryText (achievements) {
   const total = Array.isArray(achievements) ? achievements.length : 0
   const unlocked = achievementsUnlockedCount(achievements)
-  return `Открыто ${unlocked} из ${total} ${pluralRu(total, ['достижения', 'достижений', 'достижений'])}`
+  return t(
+    `Открыто ${unlocked} из ${total} ${pluralRu(total, ['достижения', 'достижений', 'достижений'])}`,
+    `Unlocked ${unlocked} of ${total} ${pluralEn(total, 'achievement', 'achievements')}`
+  )
 }

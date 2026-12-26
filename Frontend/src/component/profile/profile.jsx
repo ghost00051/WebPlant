@@ -23,7 +23,7 @@ import { TAB_ELEMENT_ID, TAB_PANEL_ID } from '../tools/tabs.js'
 import { API_URL, getCareStreak } from '../../utils/api.js'
 import { openCookieConsentSettings } from '../../utils/cookieConsentSettings.js'
 import { fetchWithTimeout } from '../../utils/fetchWithTimeout.js'
-import { FEEDBACK_EMAIL, FEEDBACK_MAILTO } from '../../utils/feedback.js'
+import { FEEDBACK_EMAIL, getFeedbackMailto } from '../../utils/feedback.js'
 import { useTheme } from '../../context/useTheme.js'
 import GardenShareCard from '../gardenShare/GardenShareCard.jsx'
 import MessengerBots from '../messengerBots/MessengerBots.jsx'
@@ -37,6 +37,7 @@ import CalendarIcon from '../../assets/CalendarIcon.svg'
 import dropletIcon from '../../assets/droplet.svg'
 import leafIcon from '../../assets/leaf.svg'
 import './dark-theme.css'
+import { t } from '../../i18n/ui.js'
 
 const ACHIEVEMENT_ICONS = {
   calendar: CalendarIcon,
@@ -111,7 +112,7 @@ function Profile () {
         credentials: 'include'
       })
       if (!response.ok) {
-        setPlantsLoadError('Не удалось загрузить растения.')
+        setPlantsLoadError(t('Не удалось загрузить растения.', 'Could not load plants.'))
         return
       }
       const data = await response.json()
@@ -119,11 +120,11 @@ function Profile () {
         setPlantsLoadError('')
         setPlant(data.length)
       } else {
-        setPlantsLoadError('Сервер вернул некорректный список растений.')
+        setPlantsLoadError(t('Сервер вернул некорректный список растений.', 'The server returned an invalid plant list.'))
       }
     } catch (error) {
       console.error('Ошибка получения расписания:', error)
-      setPlantsLoadError('Не удалось загрузить растения.')
+      setPlantsLoadError(t('Не удалось загрузить растения.', 'Could not load plants.'))
     }
   }, [])
 
@@ -134,18 +135,18 @@ function Profile () {
         credentials: 'include'
       })
       if (!response.ok) {
-        setHistoryLoadError('Не удалось загрузить историю поливов.')
+        setHistoryLoadError(t('Не удалось загрузить историю поливов.', 'Could not load watering history.'))
         return
       }
       const data = await response.json()
       if (!Number.isInteger(data.total) || data.total < 0) {
-        throw new Error('Сервер вернул некорректное количество поливов')
+        throw new Error(t('Сервер вернул некорректное количество поливов', 'The server returned an invalid watering count'))
       }
       setHistoryLoadError('')
       setHistory(data.total)
     } catch (error) {
       console.error('Ошибка получения истории:', error)
-      setHistoryLoadError('Не удалось загрузить историю поливов.')
+      setHistoryLoadError(t('Не удалось загрузить историю поливов.', 'Could not load watering history.'))
     }
   }, [])
 
@@ -156,7 +157,7 @@ function Profile () {
         credentials: 'include'
       })
       if (!res.ok) {
-        setCompletionLoadError('Не удалось посчитать статистику поливов.')
+        setCompletionLoadError(t('Не удалось посчитать статистику поливов.', 'Could not calculate watering statistics.'))
         return
       }
       const data = await res.json()
@@ -164,7 +165,7 @@ function Profile () {
       setCompletion(data)
     } catch (e) {
       console.error('Ошибка completion:', e)
-      setCompletionLoadError('Не удалось посчитать статистику поливов.')
+      setCompletionLoadError(t('Не удалось посчитать статистику поливов.', 'Could not calculate watering statistics.'))
     }
   }, [])
 
@@ -215,7 +216,7 @@ function Profile () {
         if (!isMounted) return
         console.error('Ошибка загрузки ключей доступа:', error)
         setPasskeyError(
-          'Не удалось загрузить ключи доступа. Обновите страницу и попробуйте ещё раз.'
+          t('Не удалось загрузить ключи доступа. Обновите страницу и попробуйте ещё раз.', 'Could not load passkeys. Refresh the page and try again.')
         )
       })
 
@@ -249,7 +250,7 @@ function Profile () {
       })
       .catch(error => {
         console.error('Ошибка загрузки настроек уведомлений:', error)
-        if (isMounted) setSummaryError('Не удалось загрузить настройку сводки.')
+        if (isMounted) setSummaryError(t('Не удалось загрузить настройку сводки.', 'Could not load the summary setting.'))
       })
       .finally(() => {
         if (isMounted) {
@@ -289,7 +290,7 @@ function Profile () {
             if (isMounted) {
               setPushError(
                 error?.message ||
-                  'Не удалось синхронизировать push-подписку с сервером. Включите уведомления ещё раз.'
+                  t('Не удалось синхронизировать push-подписку с сервером. Включите уведомления ещё раз.', 'Could not sync the push subscription with the server. Turn notifications on again.')
               )
             }
           }
@@ -298,7 +299,7 @@ function Profile () {
         console.error('Ошибка проверки push-подписки:', error)
         if (isMounted) {
           setPushError(
-            'Не удалось проверить push-подписку. Попробуйте включить её ещё раз.'
+            t('Не удалось проверить push-подписку. Попробуйте включить её ещё раз.', 'Could not check the push subscription. Try turning it on again.')
           )
         }
       } finally {
@@ -321,18 +322,18 @@ function Profile () {
     try {
       if (shouldEnable) {
         if (!isPushSupported()) {
-          throw new Error('Push-уведомления не поддерживаются этим браузером')
+          throw new Error(t('Push-уведомления не поддерживаются этим браузером', 'Push notifications are not supported by this browser'))
         }
         if (isIOS() && !isStandalone()) {
           throw new Error(
-            'На iPhone или iPad сначала добавьте приложение на экран «Домой» и откройте его оттуда'
+            t('На iPhone или iPad сначала добавьте приложение на экран «Домой» и откройте его оттуда', 'On iPhone or iPad, first add the app to your Home Screen and open it from there')
           )
         }
 
         const granted = await requestPermission()
         if (!granted) {
           throw new Error(
-            'Разрешение на уведомления не получено. Разрешите уведомления в настройках браузера и попробуйте включить ещё раз.'
+            t('Разрешение на уведомления не получено. Разрешите уведомления в настройках браузера и попробуйте включить ещё раз.', 'Notification permission was not granted. Allow notifications in your browser settings and try turning them on again.')
           )
         }
 
@@ -356,13 +357,13 @@ function Profile () {
       if (unsubscribeError) {
         setPushError(
           unsubscribeError.message ||
-            'Локально уведомления отключены, но не удалось сообщить серверу. Позже подписка будет удалена автоматически.'
+            t('Локально уведомления отключены, но не удалось сообщить серверу. Позже подписка будет удалена автоматически.', 'Notifications are off locally, but the server could not be notified. The subscription will be deleted automatically later.')
         )
       }
     } catch (error) {
       console.error('Ошибка изменения push-подписки:', error)
       setPushError(
-        error.message || 'Не удалось изменить настройку push-уведомлений'
+        error.message || t('Не удалось изменить настройку push-уведомлений', 'Could not change the push notification setting')
       )
     } finally {
       setPushChanging(false)
@@ -373,7 +374,7 @@ function Profile () {
     const enabled = event.target.checked
     if (summaryChanging) return
     if (enabled && !pushEnabled) {
-      setSummaryError('Сначала включите push-уведомления на этом устройстве.')
+      setSummaryError(t('Сначала включите push-уведомления на этом устройстве.', 'First turn on push notifications on this device.'))
       return
     }
 
@@ -398,7 +399,7 @@ function Profile () {
       setMorningSummaryEnabled(preferences.morning_summary_enabled === true)
     } catch (error) {
       console.error('Ошибка изменения утренней сводки:', error)
-      setSummaryError(error.message || 'Не удалось изменить настройку сводки.')
+      setSummaryError(error.message || t('Не удалось изменить настройку сводки.', 'Could not change the summary setting.'))
     } finally {
       setSummaryChanging(false)
     }
@@ -429,7 +430,7 @@ function Profile () {
       setCareAdviceEnabled(preferences.care_advice_enabled !== false)
     } catch (error) {
       console.error('Ошибка изменения советов по уходу:', error)
-      setCareAdviceError(error.message || 'Не удалось изменить настройку советов.')
+      setCareAdviceError(error.message || t('Не удалось изменить настройку советов.', 'Could not change the care tips setting.'))
     } finally {
       setCareAdviceChanging(false)
     }
@@ -442,7 +443,7 @@ function Profile () {
     try {
       await setThemePreference(nextTheme)
     } catch (error) {
-      setThemeError(error.message || 'Не удалось сохранить тему оформления.')
+      setThemeError(error.message || t('Не удалось сохранить тему оформления.', 'Could not save the theme.'))
     } finally {
       setThemeChanging(false)
     }
@@ -456,15 +457,15 @@ function Profile () {
     setPasskeyMessage('')
 
     try {
-      await registerPasskey('Ключ доступа')
+      await registerPasskey(t('Ключ доступа', 'Passkey'))
       setPasskeyCount(count => (count ?? 0) + 1)
       setPasskeyMessage(
-        'Ключ доступа создан. Теперь с его помощью можно входить в аккаунт.'
+        t('Ключ доступа создан. Теперь с его помощью можно входить в аккаунт.', 'Passkey created. You can now use it to sign in to your account.')
       )
     } catch (error) {
       console.error('Ошибка создания ключа доступа:', error)
       setPasskeyError(
-        error.message || 'Не удалось создать ключ доступа. Попробуйте ещё раз.'
+        error.message || t('Не удалось создать ключ доступа. Попробуйте ещё раз.', 'Could not create the passkey. Try again.')
       )
     } finally {
       setIsRegisteringPasskey(false)
@@ -483,12 +484,12 @@ function Profile () {
         credentials: 'include'
       })
       if (!response.ok) {
-        throw new Error(`Не удалось выйти из аккаунта: HTTP ${response.status}`)
+        throw new Error(t(`Не удалось выйти из аккаунта: HTTP ${response.status}`, `Could not sign out: HTTP ${response.status}`))
       }
     } catch (error) {
       console.error('Ошибка выхода:', error)
       setLogoutError(
-        error.message || 'Не удалось выйти из аккаунта. Попробуйте ещё раз.'
+        error.message || t('Не удалось выйти из аккаунта. Попробуйте ещё раз.', 'Could not sign out. Try again.')
       )
       return
     }
@@ -514,17 +515,17 @@ function Profile () {
       if (!response.ok) {
         if (response.status === 404 || response.status === 501) {
           throw new Error(
-            'Экспорт данных пока недоступен. Функция появится после обновления сервера.'
+            t('Экспорт данных пока недоступен. Функция появится после обновления сервера.', 'Data export is not available yet. This feature will appear after the server is updated.')
           )
         }
         const data = await response.json().catch(() => ({}))
         throw new Error(
-          data.message || `Не удалось подготовить экспорт: HTTP ${response.status}`
+          data.message || t(`Не удалось подготовить экспорт: HTTP ${response.status}`, `Could not prepare the export: HTTP ${response.status}`)
         )
       }
       const data = await response.json().catch(() => null)
       if (!data || typeof data !== 'object') {
-        throw new Error('Сервер вернул некорректные данные для экспорта.')
+        throw new Error(t('Сервер вернул некорректные данные для экспорта.', 'The server returned invalid export data.'))
       }
 
       const blob = new Blob([JSON.stringify(data, null, 2)], {
@@ -533,16 +534,16 @@ function Profile () {
       const blobUrl = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = blobUrl
-      link.download = `leyka-data-${new Date().toISOString().slice(0, 10)}.json`
+      link.download = `${t('leyka-data', 'watered-data')}-${new Date().toISOString().slice(0, 10)}.json`
       document.body.appendChild(link)
       link.click()
       link.remove()
       window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000)
 
-      setExportStatus('Файл с вашими данными скачивается.')
+      setExportStatus(t('Файл с вашими данными скачивается.', 'Your data file is downloading.'))
     } catch (error) {
       console.error('Ошибка экспорта данных:', error)
-      setExportError(error.message || 'Не удалось экспортировать данные. Попробуйте ещё раз.')
+      setExportError(error.message || t('Не удалось экспортировать данные. Попробуйте ещё раз.', 'Could not export your data. Try again.'))
     } finally {
       setExportBusy(false)
     }
@@ -564,8 +565,8 @@ function Profile () {
 
   const confirmDeleteAccount = async () => {
     if (deleteBusy) return
-    if (deleteConfirmText.trim().toUpperCase() !== 'УДАЛИТЬ') {
-      setDeleteError('Введите слово УДАЛИТЬ, чтобы подтвердить удаление.')
+    if (deleteConfirmText.trim().toUpperCase() !== t('УДАЛИТЬ', 'DELETE')) {
+      setDeleteError(t('Введите слово УДАЛИТЬ, чтобы подтвердить удаление.', 'Type DELETE to confirm account deletion.'))
       return
     }
 
@@ -579,12 +580,12 @@ function Profile () {
       if (!response.ok) {
         if (response.status === 404 || response.status === 501) {
           throw new Error(
-            'Удаление аккаунта пока недоступно. Функция появится после обновления сервера.'
+            t('Удаление аккаунта пока недоступно. Функция появится после обновления сервера.', 'Account deletion is not available yet. This feature will appear after the server is updated.')
           )
         }
         const data = await response.json().catch(() => ({}))
         throw new Error(
-          data.message || `Не удалось удалить аккаунт: HTTP ${response.status}`
+          data.message || t(`Не удалось удалить аккаунт: HTTP ${response.status}`, `Could not delete the account: HTTP ${response.status}`)
         )
       }
 
@@ -597,7 +598,7 @@ function Profile () {
       navigate('/', { replace: true })
     } catch (error) {
       console.error('Ошибка удаления аккаунта:', error)
-      setDeleteError(error.message || 'Не удалось удалить аккаунт. Попробуйте ещё раз.')
+      setDeleteError(error.message || t('Не удалось удалить аккаунт. Попробуйте ещё раз.', 'Could not delete the account. Try again.'))
     } finally {
       setDeleteBusy(false)
     }
@@ -660,7 +661,7 @@ function Profile () {
         id={TAB_PANEL_ID('profile')}
         aria-labelledby={TAB_ELEMENT_ID('profile')}
       >
-        <p>Загрузка...</p>
+        <p>{t('Загрузка...', 'Loading...')}</p>
       </div>
     )
   }
@@ -686,7 +687,7 @@ function Profile () {
       aria-labelledby={TAB_ELEMENT_ID('profile')}
     >
       <div className='headerBlocskProfils'>
-        <h1>Личный кабинет</h1>
+        <h1>{t('Личный кабинет', 'My account')}</h1>
       </div>
       <div className='blocksDescriptionProfile'>
         <div className='nameBlocksDescriptionProfile'>
@@ -696,12 +697,12 @@ function Profile () {
           <div className='descritpionOfProfile'>
             <p>{displayName}</p>
             <p>{profile.email}</p>
-            {isAdmin && <p className='adminProfileBadge'>Администратор</p>}
+            {isAdmin && <p className='adminProfileBadge'>{t('Администратор', 'Administrator')}</p>}
           </div>
         </div>
         <Link to='/edit-profile' className='buttonOfEdProfile'>
           <ThemedIcon src={Pencil} alt='' />
-          <p>Редактировать профиль</p>
+          <p>{t('Редактировать профиль', 'Edit profile')}</p>
         </Link>
       </div>
       <section
@@ -709,34 +710,33 @@ function Profile () {
         aria-labelledby='profileRemindersTitle'
       >
         <div className='profileSectionHeader'>
-          <h2 id='profileRemindersTitle'>Напоминания</h2>
+          <h2 id='profileRemindersTitle'>{t('Напоминания', 'Reminders')}</h2>
           <p className='profileSectionLead'>
-            Push в браузере или бот в Telegram / MAX — выберите канал, чтобы не
-            пропустить полив. Подключение займёт меньше минуты.
+            {t('Push в браузере или бот в Telegram / MAX — выберите канал, чтобы не пропустить полив. Подключение займёт меньше минуты.', 'Push in your browser or a bot in Telegram / MAX — choose a channel so you do not miss a watering. Setup takes less than a minute.')}
           </p>
         </div>
         <div
           className='settingsNotification'
           role='group'
-          aria-label='Push и уведомления в приложении'
+          aria-label={t('Push и уведомления в приложении', 'Push and in-app notifications')}
         >
-          <h3 className='headerOfsettingsNotification'>Push в приложении</h3>
+          <h3 className='headerOfsettingsNotification'>{t('Push в приложении', 'Push in the app')}</h3>
           <div className='pushSettings'>
             <div>
-              <p>Push-уведомления</p>
+              <p>{t('Push-уведомления', 'Push notifications')}</p>
               <p role={pushError ? 'alert' : 'status'}>
                 {pushLoading
-                  ? 'Проверяем подписку...'
+                  ? t('Проверяем подписку...', 'Checking subscription...')
                   : pushError ||
                     (!isPushSupported()
-                      ? 'Push-уведомления не поддерживаются этим браузером'
+                      ? t('Push-уведомления не поддерживаются этим браузером', 'Push notifications are not supported by this browser')
                       : Notification.permission === 'denied'
                       ? isIOS()
-                        ? 'Уведомления отключены. Откройте «Настройки» → «Уведомления» → «Лейка», разрешите их и вернитесь в приложение.'
-                        : 'Уведомления отключены. Нажмите на значок замка/«Настройки сайта» в адресной строке, разрешите уведомления и обновите страницу.'
+                        ? t('Уведомления отключены. Откройте «Настройки» → «Уведомления» → «Лейка», разрешите их и вернитесь в приложение.', 'Notifications are disabled. Open Settings → Notifications → Watered, allow them and return to the app.')
+                        : t('Уведомления отключены. Нажмите на значок замка/«Настройки сайта» в адресной строке, разрешите уведомления и обновите страницу.', 'Notifications are disabled. Click the lock/site settings icon in the address bar, allow notifications and refresh the page.')
                       : isIOS() && !isStandalone()
-                      ? 'На iPhone добавьте приложение на экран «Домой»'
-                      : 'Напомним, когда пора полить')}
+                      ? t('На iPhone добавьте приложение на экран «Домой»', 'On iPhone, add the app to your Home Screen')
+                      : t('Напомним, когда пора полить', 'We will remind you when it is time to water'))}
               </p>
             </div>
             <label className='appleSwitchSettings'>
@@ -745,7 +745,7 @@ function Profile () {
                 checked={pushEnabled}
                 disabled={pushLoading || pushChanging || !isPushSupported() || Notification.permission === 'denied'}
                 onChange={handlePushChange}
-                aria-label='Push-уведомления'
+                aria-label={t('Push-уведомления', 'Push notifications')}
                 aria-busy={pushLoading || pushChanging}
               />
               <span className='sliderSettings'></span>
@@ -753,16 +753,16 @@ function Profile () {
           </div>
           <div className='pushSettings'>
             <div>
-              <p>Утренняя сводка</p>
+              <p>{t('Утренняя сводка', 'Morning summary')}</p>
               <p role={summaryError ? 'alert' : 'status'}>
                 {summaryLoading
-                  ? 'Проверяем настройку...'
+                  ? t('Проверяем настройку...', 'Checking setting...')
                   : summaryError ||
                     (morningSummaryEnabled && !pushEnabled
-                      ? 'Включите push на этом устройстве для получения сводки'
+                      ? t('Включите push на этом устройстве для получения сводки', 'Turn on push on this device to receive the summary')
                       : morningSummaryEnabled
-                      ? 'Каждый день в 9:00 по вашему часовому поясу: растения к поливу. Сводка — это режим «одна сводка на весь сад»; без неё приходят отдельные напоминания по растениям.'
-                      : 'Сводка выключена: приходят отдельные напоминания по растениям (около 9:00, 14:00 и 19:00), ежедневная сводка не отправляется.')}
+                      ? t('Каждый день в 9:00 по вашему часовому поясу: растения к поливу. Сводка — это режим «одна сводка на весь сад»; без неё приходят отдельные напоминания по растениям.', 'Every day at 9:00 in your time zone: plants to water. The summary is the "one summary for the whole garden" mode; without it you get separate reminders for each plant.')
+                      : t('Сводка выключена: приходят отдельные напоминания по растениям (около 9:00, 14:00 и 19:00), ежедневная сводка не отправляется.', 'The summary is off: separate reminders for each plant arrive (around 9:00, 14:00 and 19:00), and no daily summary is sent.'))}
               </p>
             </div>
             <label className='appleSwitchSettings'>
@@ -775,7 +775,7 @@ function Profile () {
                   (!morningSummaryEnabled && !pushEnabled)
                 }
                 onChange={handleMorningSummaryChange}
-                aria-label='Утренняя сводка'
+                aria-label={t('Утренняя сводка', 'Morning summary')}
                 aria-busy={summaryLoading || summaryChanging}
               />
               <span className='sliderSettings'></span>
@@ -783,14 +783,14 @@ function Profile () {
           </div>
           <div className='pushSettings'>
             <div>
-              <p>Советы по уходу</p>
+              <p>{t('Советы по уходу', 'Care tips')}</p>
               <p role={careAdviceError ? 'alert' : 'status'}>
                 {careAdviceLoading
-                  ? 'Проверяем настройку...'
+                  ? t('Проверяем настройку...', 'Checking setting...')
                   : careAdviceError ||
                     (careAdviceEnabled
-                      ? 'Когда пора подкормить, увлажнить или осмотреть растение — с учётом сезона и лимитов'
-                      : 'Советы по уходу отключены')}
+                      ? t('Когда пора подкормить, увлажнить или осмотреть растение — с учётом сезона и лимитов', 'When it is time to feed, moisten or inspect a plant — taking the season and limits into account')
+                      : t('Советы по уходу отключены', 'Care tips are off'))}
               </p>
             </div>
             <label className='appleSwitchSettings'>
@@ -799,7 +799,7 @@ function Profile () {
                 checked={careAdviceEnabled}
                 disabled={careAdviceLoading || careAdviceChanging}
                 onChange={handleCareAdviceChange}
-                aria-label='Советы по уходу'
+                aria-label={t('Советы по уходу', 'Care tips')}
                 aria-busy={careAdviceLoading || careAdviceChanging}
               />
               <span className='sliderSettings'></span>
@@ -813,9 +813,9 @@ function Profile () {
         aria-labelledby='profileAchievementsTitle'
       >
         <div className='profileSectionHeader'>
-          <h2 id='profileAchievementsTitle'>Достижения</h2>
+          <h2 id='profileAchievementsTitle'>{t('Достижения', 'Achievements')}</h2>
           <p className='profileSectionLead'>
-            Коллекция маленьких побед: месяц с «Лейкой», растения и поливы.
+            {t('Коллекция маленьких побед: месяц с «Лейкой», растения и поливы.', 'A collection of small wins: a month with Watered, plants and waterings.')}
           </p>
         </div>
         {!achievementsReady
@@ -829,13 +829,13 @@ function Profile () {
                     className='accountDataExport'
                     onClick={retryProfileStats}
                   >
-                    Повторить
+                    {t('Повторить', 'Retry')}
                   </button>
                 </div>
                 )
               : (
                 <p className='profileAchievementsStatus' role='status'>
-                  Считаем достижения…
+                  {t('Считаем достижения…', 'Counting achievements…')}
                 </p>
                 )
             )
@@ -871,7 +871,7 @@ function Profile () {
                       </span>
                     </div>
                     {achievement.unlocked && (
-                      <span className='profileAchievementBadge'>Получено</span>
+                      <span className='profileAchievementBadge'>{t('Получено', 'Earned')}</span>
                     )}
                   </li>
                 ))}
@@ -881,7 +881,7 @@ function Profile () {
               </p>
               {bestStreak !== null && (
                 <p className='profileAchievementsStreak'>
-                  Личный рекорд серии: {streakCountLabel(bestStreak)}
+                  {t(`Личный рекорд серии: ${streakCountLabel(bestStreak)}`, `Longest streak: ${streakCountLabel(bestStreak)}`)}
                 </p>
               )}
             </>
@@ -892,7 +892,7 @@ function Profile () {
         className='passkeySettings'
         aria-labelledby='passkeySettingsTitle'
       >
-        <h2 id='passkeySettingsTitle'>Вход с ключом доступа</h2>
+        <h2 id='passkeySettingsTitle'>{t('Вход с ключом доступа', 'Sign in with a passkey')}</h2>
         {passkeyError && (
           <p className='passkeyMessage passkeyError' role='alert'>
             {passkeyError}
@@ -906,26 +906,21 @@ function Profile () {
         {passkeyCount === null ? (
           !passkeyError && (
             <p className='passkeyStatus'>
-              Проверяем сохранённые ключи доступа...
+              {t('Проверяем сохранённые ключи доступа...', 'Checking saved passkeys...')}
             </p>
           )
         ) : passkeyCount > 0 ? (
           <p className='passkeyStatus'>
-            Ключ доступа уже добавлен. При следующем входе можно подтвердить
-            личность Face ID, отпечатком пальца или способом, который предлагает
-            устройство.
+            {t('Ключ доступа уже добавлен. При следующем входе можно подтвердить личность Face ID, отпечатком пальца или способом, который предлагает устройство.', 'A passkey has already been added. Next time you sign in, you can verify your identity with Face ID, fingerprint or whatever method your device offers.')}
           </p>
         ) : !passkeySupported ? (
           <p className='passkeyStatus'>
-            Создание ключа доступа доступно на поддерживаемом устройстве и через
-            защищённое HTTPS-соединение.
+            {t('Создание ключа доступа доступно на поддерживаемом устройстве и через защищённое HTTPS-соединение.', 'Creating a passkey is available on a supported device and over a secure HTTPS connection.')}
           </p>
         ) : (
           <>
             <p className='passkeyStatus'>
-              Ключ ещё не создан. Добавьте его на этом устройстве, чтобы
-              использовать биометрию или другой доступный способ подтверждения
-              при входе.
+              {t('Ключ ещё не создан. Добавьте его на этом устройстве, чтобы использовать биометрию или другой доступный способ подтверждения при входе.', 'No passkey yet. Add one on this device to use biometrics or another available verification method when signing in.')}
             </p>
             <button
               type='button'
@@ -934,8 +929,8 @@ function Profile () {
               onClick={handleRegisterPasskey}
             >
               {isRegisteringPasskey
-                ? 'Создание ключа...'
-                : 'Создать ключ доступа'}
+                ? t('Создание ключа...', 'Creating passkey...')
+                : t('Создать ключ доступа', 'Create a passkey')}
             </button>
           </>
         )}
@@ -943,24 +938,24 @@ function Profile () {
       <div className='informationOfProfile'>
         <div className='plantQuantity'>
           <p>{plant}</p>
-          <p>Растений</p>
+          <p>{t('Растений', 'Plants')}</p>
         </div>
         <div className='historyWaterPlant'>
           <p>{history}</p>
-          <p>Поливов в истории</p>
+          <p>{t('Поливов в истории', 'Waterings in history')}</p>
         </div>
         <div className='interestPlant'>
           <p className='interestPlantValue'>
             {Number.isFinite(completion?.percent) ? `${completion.percent}%` : '—'}
           </p>
-          <p>Поливов вовремя</p>
+          <p>{t('Поливов вовремя', 'Waterings on time')}</p>
           {!Number.isFinite(completion?.percent) && (
             <p className='interestPlantHint'>
               {completionLoadError
                 ? completionLoadError
                 : completion
-                  ? 'Появится после первого полива.'
-                  : 'Считаем статистику…'}
+                  ? t('Появится после первого полива.', 'Appears after your first watering.')
+                  : t('Считаем статистику…', 'Calculating statistics…')}
             </p>
           )}
           {completionLoadError && (
@@ -969,15 +964,15 @@ function Profile () {
               className='accountDataExport'
               onClick={retryProfileStats}
             >
-              Повторить
+              {t('Повторить', 'Retry')}
             </button>
           )}
         </div>
       </div>
       <div className='gofOfHeaderOfAllPlants'>
-        <p className='HeaderOfAllPlants'>Мои растения</p>
+        <p className='HeaderOfAllPlants'>{t('Мои растения', 'My plants')}</p>
         <Link to='/my-plants' className='buttonOfPlant'>
-          Все растения
+          {t('Все растения', 'All plants')}
           {Number.isInteger(plant) ? ` (${plant})` : ''}
         </Link>
       </div>
@@ -985,7 +980,7 @@ function Profile () {
         <Suspense
           fallback={
             <p className='adminPushLoading' role='status'>
-              Загружаем панель администратора…
+              {t('Загружаем панель администратора…', 'Loading the admin panel…')}
             </p>
           }
         >
@@ -994,7 +989,7 @@ function Profile () {
         </Suspense>
       )}
       <div className='visualTheme'>
-        <p>Тема оформления</p>
+        <p>{t('Тема оформления', 'Appearance theme')}</p>
         {themeError && (
           <p className='themePreferenceError' role='alert'>
             {themeError}
@@ -1008,7 +1003,7 @@ function Profile () {
             disabled={themeChanging}
             onClick={() => handleThemeChange('light')}
           >
-            Светлая
+            {t('Светлая', 'Light')}
           </button>
           <button
             type='button'
@@ -1017,7 +1012,7 @@ function Profile () {
             disabled={themeChanging}
             onClick={() => handleThemeChange('dark')}
           >
-            Тёмная
+            {t('Тёмная', 'Dark')}
           </button>
           <button
             type='button'
@@ -1026,23 +1021,25 @@ function Profile () {
             disabled={themeChanging}
             onClick={() => handleThemeChange('system')}
           >
-            Системная
+            {t('Системная', 'System')}
           </button>
         </div>
         <p className='themeModeDescription'>
           {themeMode === 'system'
-            ? `Сейчас используется ${
-                theme === 'dark' ? 'тёмная' : 'светлая'
-              } тема устройства`
-            : `Тема задана вручную: ${theme === 'dark' ? 'тёмная' : 'светлая'}`}
+            ? t(
+                `Сейчас используется ${theme === 'dark' ? 'тёмная' : 'светлая'} тема устройства`,
+                `Currently using the device's ${theme === 'dark' ? 'dark' : 'light'} theme`
+              )
+            : t(
+                `Тема задана вручную: ${theme === 'dark' ? 'тёмная' : 'светлая'}`,
+                `Theme set manually: ${theme === 'dark' ? 'dark' : 'light'}`
+              )}
         </p>
       </div>
       <section className='accountData' aria-labelledby='cookieSettingsTitle'>
-        <h2 id='cookieSettingsTitle'>Cookie и аналитика</h2>
+        <h2 id='cookieSettingsTitle'>{t('Cookie и аналитика', 'Cookies and analytics')}</h2>
         <p className='accountDataText'>
-          Обязательные файлы cookie нужны для работы приложения, аналитика
-          включается только с вашего согласия. Здесь можно включить аналитику
-          или отозвать согласие в любой момент — выбор применяется сразу.
+          {t('Обязательные файлы cookie нужны для работы приложения, аналитика включается только с вашего согласия. Здесь можно включить аналитику или отозвать согласие в любой момент — выбор применяется сразу.', 'Essential cookies are required for the app to work; analytics is enabled only with your consent. Here you can enable analytics or withdraw consent at any time — your choice applies immediately.')}
         </p>
         <div className='accountDataActions'>
           <button
@@ -1051,15 +1048,14 @@ function Profile () {
             aria-haspopup='dialog'
             onClick={openCookieConsentSettings}
           >
-            Настройки cookie
+            {t('Настройки cookie', 'Cookie settings')}
           </button>
         </div>
       </section>
       <section className='accountData' aria-labelledby='accountDataTitle'>
-        <h2 id='accountDataTitle'>Данные и аккаунт</h2>
+        <h2 id='accountDataTitle'>{t('Данные и аккаунт', 'Data and account')}</h2>
         <p className='accountDataText'>
-          Скачайте копию своих данных в формате JSON или удалите аккаунт вместе
-          со всеми растениями и историей полива.
+          {t('Скачайте копию своих данных в формате JSON или удалите аккаунт вместе со всеми растениями и историей полива.', 'Download a copy of your data in JSON format or delete your account along with all plants and watering history.')}
         </p>
         <div className='accountDataActions'>
           <button
@@ -1069,7 +1065,7 @@ function Profile () {
             disabled={exportBusy}
             aria-busy={exportBusy}
           >
-            {exportBusy ? 'Готовим файл…' : 'Экспорт данных'}
+            {exportBusy ? t('Готовим файл…', 'Preparing file…') : t('Экспорт данных', 'Export data')}
           </button>
           <button
             type='button'
@@ -1078,7 +1074,7 @@ function Profile () {
             onClick={openDeleteDialog}
             disabled={deleteBusy}
           >
-            Удалить аккаунт
+            {t('Удалить аккаунт', 'Delete account')}
           </button>
         </div>
         {exportStatus && (
@@ -1098,7 +1094,7 @@ function Profile () {
             {logoutError}
           </p>
         )}
-        <button onClick={() => exitOfProduct()}>Выйти</button>
+        <button onClick={() => exitOfProduct()}>{t('Выйти', 'Sign out')}</button>
       </div>
       {deleteDialogOpen && (
         <div
@@ -1115,14 +1111,12 @@ function Profile () {
             aria-describedby='deleteAccountDescription'
             ref={deleteDialogRef}
           >
-            <h2 id='deleteAccountTitle'>Удалить аккаунт безвозвратно?</h2>
+            <h2 id='deleteAccountTitle'>{t('Удалить аккаунт безвозвратно?', 'Delete your account permanently?')}</h2>
             <p id='deleteAccountDescription'>
-              Будут удалены профиль, растения, история полива и настройки.
-              Отменить это действие нельзя. Копию данных можно сохранить заранее
-              кнопкой «Экспорт данных».
+              {t('Будут удалены профиль, растения, история полива и настройки. Отменить это действие нельзя. Копию данных можно сохранить заранее кнопкой «Экспорт данных».', 'Your profile, plants, watering history and settings will be deleted. This action cannot be undone. You can save a copy of your data beforehand with the "Export data" button.')}
             </p>
             <label className='accountDialogLabel' htmlFor='deleteAccountConfirm'>
-              Введите слово УДАЛИТЬ, чтобы подтвердить
+              {t('Введите слово УДАЛИТЬ, чтобы подтвердить', 'Type DELETE to confirm')}
             </label>
             <input
               id='deleteAccountConfirm'
@@ -1146,7 +1140,7 @@ function Profile () {
             )}
             <div className='accountDialogActions'>
               <button type='button' onClick={closeDeleteDialog} disabled={deleteBusy}>
-                Отмена
+                {t('Отмена', 'Cancel')}
               </button>
               <button
                 type='button'
@@ -1154,18 +1148,18 @@ function Profile () {
                 onClick={confirmDeleteAccount}
                 disabled={deleteBusy}
               >
-                {deleteBusy ? 'Удаляем…' : 'Удалить аккаунт'}
+                {deleteBusy ? t('Удаляем…', 'Deleting…') : t('Удалить аккаунт', 'Delete account')}
               </button>
             </div>
           </section>
         </div>
       )}
       <footer className='profileAppVersion'>
-        <p>Версия приложения {import.meta.env.VITE_APP_VERSION}</p>
+        <p>{t('Версия приложения', 'App version')} {import.meta.env.VITE_APP_VERSION}</p>
         <p className='profileFeedback'>
-          Нашли баг или хотите предложить что-то своё? Напишите на{' '}
-          <a href={FEEDBACK_MAILTO}>{FEEDBACK_EMAIL}</a>
-          <small>С уважением, разработчик Иван</small>
+          {t('Нашли баг или хотите предложить что-то своё? Напишите на', 'Found a bug or have an idea? Write to')}{' '}
+          <a href={getFeedbackMailto()}>{FEEDBACK_EMAIL}</a>
+          <small>{t('С уважением, разработчик Иван', 'Best regards, developer Ivan')}</small>
         </p>
       </footer>
     </div>

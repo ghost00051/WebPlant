@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<rect width="800" height="600" rx="36" fill="#faf8f5"/>
+<circle cx="400" cy="296" r="206" fill="#7c9082" fill-opacity="0.16"/>
+<ellipse cx="400" cy="552" rx="152" ry="18" fill="#2f3a36" fill-opacity="0.08"/>
+<path d="M400 448 V174 M400 360 L292 248 M400 312 L511 206" fill="none" stroke="#2f3a36" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse rx="30" ry="51" fill="#7c9082" stroke="#2f3a36" stroke-width="4" transform="translate(364 132) rotate(-51)"/>
+<ellipse rx="30" ry="51" fill="#7c9082" stroke="#2f3a36" stroke-width="4" transform="translate(436 132) rotate(51)"/>
+<ellipse rx="30" ry="51" fill="#7c9082" stroke="#2f3a36" stroke-width="4" transform="translate(364 209) rotate(-51)"/>
+<ellipse rx="30" ry="51" fill="#7c9082" stroke="#2f3a36" stroke-width="4" transform="translate(436 209) rotate(51)"/>
+<ellipse rx="30" ry="51" fill="#7c9082" stroke="#2f3a36" stroke-width="4" transform="translate(256 227) rotate(-51)"/>
+<ellipse rx="30" ry="51" fill="#7c9082" stroke="#2f3a36" stroke-width="4" transform="translate(328 227) rotate(51)"/>
+<ellipse rx="30" ry="51" fill="#7c9082" stroke="#2f3a36" stroke-width="4" transform="translate(475 185) rotate(-51)"/>
+<ellipse rx="30" ry="51" fill="#7c9082" stroke="#2f3a36" stroke-width="4" transform="translate(547 185) rotate(51)"/>
+<ellipse rx="30" ry="51" fill="#7c9082" stroke="#2f3a36" stroke-width="4" transform="translate(296 292) rotate(-51)"/>
+<ellipse rx="30" ry="51" fill="#7c9082" stroke="#2f3a36" stroke-width="4" transform="translate(368 292) rotate(51)"/>
+<ellipse rx="30" ry="51" fill="#7c9082" stroke="#2f3a36" stroke-width="4" transform="translate(433 264) rotate(-51)"/>
+<ellipse rx="30" ry="51" fill="#7c9082" stroke="#2f3a36" stroke-width="4" transform="translate(505 264) rotate(51)"/>
+<path d="M290 430 L510 430 L476 542 Q400 558 324 542 Z" fill="#319197" stroke="#2f3a36" stroke-width="7" stroke-linejoin="round"/><rect x="282" y="406" width="236" height="36" rx="18" fill="#319197" stroke="#2f3a36" stroke-width="7"/><ellipse cx="400" cy="424" rx="100" ry="13" fill="#2f3a36" fill-opacity="0.3"/>
+</svg>

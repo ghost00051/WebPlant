@@ -92,6 +92,9 @@ function resolveCandidate (root, urlPath) {
   if (rel.includes('..')) return []
   if (!rel) return [join(root, 'index.html')]
   const noSlash = rel.replace(/\/+$/, '')
+  if (/^en(?:\/(?:plants|care)(?:\/[a-z0-9-]+)?)?$/.test(noSlash)) {
+    return [join(root, noSlash.replaceAll('/', '-') + '.html')]
+  }
   if (PRIVATE_PAGES.includes(noSlash)) return [join(root, `${noSlash}.html`)]
   if (noSlash === 'plants') return [join(root, 'plants.html')]
   if (noSlash === 'care') return [join(root, 'care.html')]
@@ -316,6 +319,7 @@ async function openPage (browser, origin) {
     ]
   })
 
+  let signedIn = false
   browser.connection.on('Fetch.requestPaused', (params, eventSessionId) => {
     if (eventSessionId !== sessionId) return
     const request = params.request
@@ -350,7 +354,14 @@ async function openPage (browser, origin) {
       respond(200, COOKIE_CONSENTS)
       return
     }
+    if (path === '/api/plants/' || path === '/api/plants') return respond(200, [])
+    if (path === '/api/notifications') return respond(200, { items: [], unreadCount: 0 })
+    if (path === '/api/users/registration' && request.method === 'POST') {
+      signedIn = true
+      return respond(201, { id: 1 })
+    }
     if (path === '/api/users/me') {
+      if (signedIn) return respond(200, { id: 1, name: 'Test' })
       respond(401, { message: 'Требуется авторизация' })
       return
     }
@@ -529,6 +540,10 @@ async function main () {
 
     for (const route of routes) {
       await page.goto(server.origin + route)
+      const overflow = await page.eval(() => Array.from(document.querySelectorAll(
+        '.landingHeader, .plantFollowActions, .wateringCalculatorField'
+      )).filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className))
+      checks.push({ title: route + ' — нет переполнения', pass: !overflow.length, detail: overflow.join(', ') })
       const cls = await page.cls()
       const exceptions = page.state.exceptions.slice()
       const consoleErrors = page.state.consoleErrors.slice()
@@ -619,6 +634,71 @@ async function main () {
       detail: uncaught.slice(0, 3).join(' | ').slice(0, 400)
     })
 
+    await page.goto(server.origin + '/')
+    await page.eval(() => document.querySelector('a[href="#watering-calculator"]').click())
+    await sleep(500)
+    const calculatorVisible = await page.eval(() => {
+      const calc = document.getElementById('watering-calculator')
+      const prompt = document.querySelector('.pwaInstallHint')
+      return calc.getBoundingClientRect().top < innerHeight &&
+        (!prompt || prompt.getBoundingClientRect().top >= calc.getBoundingClientRect().bottom)
+    })
+    checks.push({ title: 'Калькулятор доступен без перекрытия баннером установки', pass: calculatorVisible })
+
+    await page.goto(server.origin + '/en/plants/dracaena')
+    const dracaena = await page.eval(() => document.title.startsWith('When to Plant') &&
+      document.querySelector('h1')?.innerText.toLowerCase().includes('when to plant'))
+    await page.clickLink('/en/care/poliv-draceny-zimoy')
+    await waitForPath(page, '/en/care/poliv-draceny-zimoy')
+    await sleep(600)
+    await page.eval(() => document.querySelector('.articleActions summary')?.click())
+    await sleep(350)
+    const winter = await page.eval(() =>
+      document.querySelector('meta[property="og:image"]')?.content.endsWith('en-care-poliv-draceny-zimoy.png') &&
+      document.querySelector('.articleActions select')?.value === 'dracaena' &&
+      document.querySelector('.articleActions .wateringCalculatorPrimary')?.href.includes('species=dracaena') &&
+      document.documentElement.scrollWidth <= innerWidth)
+    checks.push({ title: 'Dracaena → winter article → prefilled calculator', pass: dracaena && winter })
+
+    await page.goto(server.origin + '/care/kak-vesti-dnevnik-uhoda')
+    const diary = await page.eval(() => Boolean(document.querySelector('.articleActions a[href="/register"]')))
+    checks.push({ title: 'Journal article → registration', pass: diary })
+
+    await page.goto(server.origin + '/en/plants/jade-plant')
+    await page.eval(() => document.querySelector('.guideTools summary').click())
+    const days = await page.eval(() => {
+      const link = document.querySelector('.wateringCalculatorPrimary')
+      link.click()
+      return new URL(link.href).searchParams.get('days')
+    })
+    await waitForPath(page, '/register')
+    await sleep(600)
+    const english = await page.eval(() => document.querySelector('#registration-email')?.form.innerText.includes('Password'))
+    await page.eval(() => {
+      const form = document.querySelector('#registration-email').form
+      for (const [name, value] of Object.entries({
+        name: 'Test', 'registration-email': 'test@example.invalid', 'registration-password': 'Sample123456'
+      })) {
+        const input = form.elements.namedItem(name)
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value)
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+      for (const box of Array.from(form.querySelectorAll('input[type=checkbox]')).slice(0, 2)) box.click()
+    })
+    await sleep(120)
+    await page.eval(() => document.querySelector('#registration-email').form.requestSubmit())
+    await waitForPath(page, '/add-plant')
+    await sleep(800)
+    const prefilled = await page.eval(expected => {
+      const params = new URLSearchParams(location.search)
+      return params.get('species') === 'jade-plant' && params.get('days') === expected &&
+        Array.from(document.querySelectorAll('input')).some(el => el.value === 'Jade plant')
+    }, days)
+    checks.push({
+      title: 'EN → калькулятор → регистрация → добавление выбранного растения',
+      pass: english && prefilled && Number(days) > 0 && !page.state.exceptions.length,
+      detail: JSON.stringify({ english, prefilled, days, path: await page.pathname(), errors: page.state.exceptions })
+    })
     await page.close()
   } finally {
     try {

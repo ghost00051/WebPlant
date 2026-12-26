@@ -2,6 +2,31 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import PlantPhoto from '../PlantPhoto/PlantPhoto'
 import { buildPlantDaySheetTitle } from '../../utils/plantDayTasks.js'
+import { t } from '../../i18n/ui.js'
+
+const EN_CARE_TITLES = {
+  fertilize: 'Feeding',
+  spray: 'Spraying',
+  leaf_clean: 'Leaf wiping',
+  rotate: 'Rotate toward light',
+  pest_check: 'Pest check',
+  humidity_support: 'Air humidity'
+}
+
+const EN_TASK_DESCRIPTIONS = {
+  'Растение ждёт полива сегодня': 'The plant needs water today',
+  'Полив не был отмечен': 'Watering wasn’t marked',
+  'Нужно указать средство и дозировку': 'Specify the product and dosage',
+  'Отметьте, когда выполните': 'Mark it when you complete it'
+}
+
+const taskTitle = task =>
+  task.kind === 'water'
+    ? t(task.title, 'Watering')
+    : t(task.title, EN_CARE_TITLES[task.actionCode] ?? task.title)
+
+const taskDescription = task =>
+  t(task.description, EN_TASK_DESCRIPTIONS[task.description] ?? task.description)
 
 function PlantDaySheet ({
   open,
@@ -52,8 +77,11 @@ function PlantDaySheet ({
 
   if (!open || !plant) return null
 
-  const name = plant.name || 'Растение'
-  const title = buildPlantDaySheetTitle(plant)
+  const name = plant.name || t('Растение', 'Plant')
+  const title = t(
+    buildPlantDaySheetTitle(plant),
+    `Care: ${(plant.name || '').trim() || 'Plant'}`
+  )
   const hasTasks = Array.isArray(tasks) && tasks.length > 0
   const careBusyId = busyKey
 
@@ -79,10 +107,13 @@ function PlantDaySheet ({
               <span className='plantDaySheetPhotoFallback' aria-hidden='true' />
             )}
             <div>
-              <p className='plantDaySheetEyebrow'>Задачи на сегодня</p>
+              <p className='plantDaySheetEyebrow'>{t('Задачи на сегодня', 'Tasks for today')}</p>
               <h2 id='plantDaySheetTitle'>{title}</h2>
               <p id='plantDaySheetSubtitle' className='plantDaySheetSubtitle'>
-                Полив и уход в одном списке — отмечайте в один тап.
+                {t(
+                  'Полив и уход в одном списке — отмечайте в один тап.',
+                  'Watering and care in one list — mark them in a single tap.'
+                )}
               </p>
             </div>
           </div>
@@ -91,14 +122,14 @@ function PlantDaySheet ({
             ref={closeRef}
             className='plantDaySheetClose'
             onClick={onClose}
-            aria-label='Закрыть задачи растения'
+            aria-label={t('Закрыть задачи растения', 'Close plant tasks')}
           >
             <span aria-hidden='true'>×</span>
           </button>
         </header>
 
         {hasTasks ? (
-          <ul className='plantDaySheetTasks' aria-label={`Задачи: ${name}`}>
+          <ul className='plantDaySheetTasks' aria-label={t(`Задачи: ${name}`, `Tasks: ${name}`)}>
             {tasks.map(task => {
               const isWater = task.kind === 'water'
               const careId = `${plant.id}:${task.actionCode}:${iso}`
@@ -108,8 +139,8 @@ function PlantDaySheet ({
               return (
                 <li key={`${task.kind}-${task.actionCode}-${task.scheduledFor || iso}`} className='plantDayTask'>
                   <div className='plantDayTaskText'>
-                    <p className='plantDayTaskTitle'>{task.title}</p>
-                    <p className='plantDayTaskDescription'>{task.description}</p>
+                    <p className='plantDayTaskTitle'>{taskTitle(task)}</p>
+                    <p className='plantDayTaskDescription'>{taskDescription(task)}</p>
                   </div>
                   <button
                     type='button'
@@ -130,14 +161,14 @@ function PlantDaySheet ({
                     aria-busy={busy || undefined}
                   >
                     {busy
-                      ? 'Отмечаем…'
+                      ? t('Отмечаем…', 'Marking…')
                       : isWater
                         ? task.scheduledFor
-                          ? 'Полил(а) позже'
-                          : 'Полить'
+                          ? t('Полил(а) позже', 'Watered it later')
+                          : t('Полить', 'Water')
                         : task.actionCode === 'fertilize'
-                          ? 'Записать'
-                          : 'Отметить'}
+                          ? t('Записать', 'Log')
+                          : t('Отметить', 'Mark as done')}
                   </button>
                 </li>
               )
@@ -145,7 +176,10 @@ function PlantDaySheet ({
           </ul>
         ) : (
           <p className='plantDaySheetEmpty' role='status'>
-            На сегодня задач нет. Можно добавить уход вручную.
+            {t(
+              'На сегодня задач нет. Можно добавить уход вручную.',
+              'No tasks for today. You can add care manually.'
+            )}
           </p>
         )}
 
@@ -161,10 +195,10 @@ function PlantDaySheet ({
             className='plantDaySheetMore'
             onClick={() => onOpenCareSheet(plant.id, 'leaf_clean')}
           >
-            Другой уход
+            {t('Другой уход', 'Other care')}
           </button>
           <Link to='/my-plants' className='plantDaySheetLink'>
-            Открыть растение
+            {t('Открыть растение', 'Open plant')}
           </Link>
         </div>
       </section>

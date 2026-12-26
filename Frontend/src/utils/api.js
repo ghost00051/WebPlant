@@ -1,4 +1,5 @@
 import { fetchWithTimeout } from './fetchWithTimeout.js'
+import { t } from '../i18n/ui.js'
 
 const DEFAULT_API_URL = 'https://server.checktheplants.ru/api'
 
@@ -22,17 +23,53 @@ const MESSENGER_CHANNEL_TITLES = {
 const UNAVAILABLE_STATUSES = new Set([404, 501, 502, 503, 504])
 
 const STATUS_MESSAGES = {
-  400: 'Сервер не принял запрос. Проверьте данные и попробуйте ещё раз.',
-  401: 'Нужно снова войти в аккаунт.',
-  403: 'Нет доступа к этому действию.',
-  404: 'Функция пока недоступна: сервер ещё не обновлён.',
-  409: 'Состояние уже изменилось. Обновите страницу и попробуйте ещё раз.',
-  429: 'Слишком много попыток. Подождите немного и попробуйте ещё раз.',
-  500: 'На сервере произошла ошибка. Попробуйте ещё раз позже.',
-  501: 'Функция пока недоступна: сервер ещё не обновлён.',
-  502: 'Сервер временно недоступен. Попробуйте ещё раз позже.',
-  503: 'Сервис временно недоступен. Попробуйте позже.',
-  504: 'Сервер не ответил вовремя. Попробуйте ещё раз позже.'
+  400: [
+    'Сервер не принял запрос. Проверьте данные и попробуйте ещё раз.',
+    'The server rejected the request. Check the data and try again.'
+  ],
+  401: ['Нужно снова войти в аккаунт.', 'Please sign in to your account again.'],
+  403: ['Нет доступа к этому действию.', 'You do not have access to this action.'],
+  404: [
+    'Функция пока недоступна: сервер ещё не обновлён.',
+    'This feature is not available yet: the server has not been updated.'
+  ],
+  409: [
+    'Состояние уже изменилось. Обновите страницу и попробуйте ещё раз.',
+    'The state has already changed. Refresh the page and try again.'
+  ],
+  429: [
+    'Слишком много попыток. Подождите немного и попробуйте ещё раз.',
+    'Too many attempts. Wait a little and try again.'
+  ],
+  500: [
+    'На сервере произошла ошибка. Попробуйте ещё раз позже.',
+    'A server error occurred. Try again later.'
+  ],
+  501: [
+    'Функция пока недоступна: сервер ещё не обновлён.',
+    'This feature is not available yet: the server has not been updated.'
+  ],
+  502: [
+    'Сервер временно недоступен. Попробуйте ещё раз позже.',
+    'The server is temporarily unavailable. Try again later.'
+  ],
+  503: [
+    'Сервис временно недоступен. Попробуйте позже.',
+    'The service is temporarily unavailable. Try again later.'
+  ],
+  504: [
+    'Сервер не ответил вовремя. Попробуйте ещё раз позже.',
+    'The server did not respond in time. Try again later.'
+  ]
+}
+
+function statusMessage (status) {
+  const messages = STATUS_MESSAGES[status]
+  if (messages) return t(messages[0], messages[1])
+  return t(
+    `Не удалось выполнить запрос (HTTP ${status}).`,
+    `The request failed (HTTP ${status}).`
+  )
 }
 
 export class ApiError extends Error {
@@ -72,10 +109,16 @@ export function normalizeMessengerChannel (value) {
 function requireMessengerChannel (value) {
   const channel = normalizeMessengerChannel(value)
   if (!channel) {
-    throw new ApiError('Неизвестный мессенджер. Обновите страницу и попробуйте ещё раз.', {
-      status: 400,
-      code: 'invalid-channel'
-    })
+    throw new ApiError(
+      t(
+        'Неизвестный мессенджер. Обновите страницу и попробуйте ещё раз.',
+        'Unknown messenger. Refresh the page and try again.'
+      ),
+      {
+        status: 400,
+        code: 'invalid-channel'
+      }
+    )
   }
   return channel
 }
@@ -115,16 +158,22 @@ async function requestApi (path, {
     }, timeoutMs)
   } catch (error) {
     if (error?.name === 'AbortError') {
-      throw new ApiError('Запрос отменён.', { code: 'aborted', cause: error })
+      throw new ApiError(t('Запрос отменён.', 'Request cancelled.'), { code: 'aborted', cause: error })
     }
-    if (/превышено время/i.test(String(error?.message || ''))) {
+    if (error?.code === 'timeout' || /превышено время|timed out/i.test(String(error?.message || ''))) {
       throw new ApiError(
-        'Сервер не ответил вовремя. Проверьте подключение и попробуйте ещё раз.',
+        t(
+          'Сервер не ответил вовремя. Проверьте подключение и попробуйте ещё раз.',
+          'The server did not respond in time. Check your connection and try again.'
+        ),
         { code: 'timeout', cause: error }
       )
     }
     throw new ApiError(
-      'Не удалось связаться с сервером. Проверьте подключение и попробуйте ещё раз.',
+      t(
+        'Не удалось связаться с сервером. Проверьте подключение и попробуйте ещё раз.',
+        'Could not connect to the server. Check your connection and try again.'
+      ),
       { code: 'network', cause: error }
     )
   }
@@ -133,11 +182,8 @@ async function requestApi (path, {
 
   if (!response.ok) {
     const serverMessage = toOptionalString(data?.message)
-    const statusMessage =
-      STATUS_MESSAGES[response.status] ||
-      `Не удалось выполнить запрос (HTTP ${response.status}).`
 
-    throw new ApiError(serverMessage || statusMessage, {
+    throw new ApiError(serverMessage || statusMessage(response.status), {
       status: response.status,
       code: toOptionalString(data?.code) || ''
     })
@@ -185,9 +231,15 @@ function defaultMessengerChannel (channel) {
 
 export function normalizeMessengerChannelsPayload (payload) {
   if (!payload || typeof payload !== 'object' || !Array.isArray(payload.channels)) {
-    throw new ApiError('Сервер вернул некорректный список мессенджеров.', {
-      code: 'invalid-response'
-    })
+    throw new ApiError(
+      t(
+        'Сервер вернул некорректный список мессенджеров.',
+        'The server returned an invalid list of messengers.'
+      ),
+      {
+        code: 'invalid-response'
+      }
+    )
   }
 
   const byChannel = new Map()
@@ -225,7 +277,10 @@ export async function createMessengerLinkCode (channel, options = {}) {
 
   if (!code || !deepLink) {
     throw new ApiError(
-      'Сервер не вернул код подключения. Попробуйте ещё раз или зайдите позже.',
+      t(
+        'Сервер не вернул код подключения. Попробуйте ещё раз или зайдите позже.',
+        'The server did not return a connection code. Try again or come back later.'
+      ),
       { code: 'invalid-response' }
     )
   }
@@ -274,9 +329,15 @@ export async function updateMessengerPreferences (channel, notificationsEnabled,
 
 export function normalizeCareStreakPayload (payload) {
   if (!payload || typeof payload !== 'object') {
-    throw new ApiError('Сервер вернул некорректные данные серии ухода.', {
-      code: 'invalid-response'
-    })
+    throw new ApiError(
+      t(
+        'Сервер вернул некорректные данные серии ухода.',
+        'The server returned invalid care streak data.'
+      ),
+      {
+        code: 'invalid-response'
+      }
+    )
   }
 
   const weekRaw =
@@ -313,7 +374,7 @@ export function normalizeCareStreakPayload (payload) {
     latestRecap: recapRaw
       ? {
           id: recapRaw.id ?? null,
-          title: toOptionalString(recapRaw.title) || 'Итоги недели',
+          title: toOptionalString(recapRaw.title) || t('Итоги недели', 'Weekly recap'),
           body: typeof recapRaw.body === 'string' ? recapRaw.body : '',
           createdAt: toOptionalIsoString(recapRaw.createdAt),
           payload:
@@ -340,23 +401,34 @@ const CHAT_SESSION_ID_PATTERN =
 const CHAT_MESSAGE_MAX_LENGTH = 1000
 const GUEST_CHAT_TIMEOUT_MS = 20_000
 
+export function normalizeGuestChatLang (value) {
+  return typeof value === 'string' && value.trim().toLowerCase() === 'en' ? 'en' : ''
+}
+
 export function normalizeChatSessionId (value) {
   if (typeof value !== 'string') return null
   const trimmed = value.trim()
   return CHAT_SESSION_ID_PATTERN.test(trimmed) ? trimmed : null
 }
 
-export function normalizeChatAnswerPayload (payload) {
+export function normalizeChatAnswerPayload (payload, { lang = '' } = {}) {
+  const isEnglish = normalizeGuestChatLang(lang) === 'en'
+
   if (!payload || typeof payload !== 'object') {
-    throw new ApiError('Сервер вернул некорректный ответ ИИ-помощника.', {
-      code: 'invalid-response'
-    })
+    throw new ApiError(
+      isEnglish
+        ? 'The server returned an invalid AI assistant response.'
+        : 'Сервер вернул некорректный ответ ИИ-помощника.',
+      { code: 'invalid-response' }
+    )
   }
 
   const text = typeof payload.text === 'string' ? payload.text.trim() : ''
   if (!text) {
     throw new ApiError(
-      'Алиса не вернула ответ. Попробуйте спросить ещё раз или зайдите позже.',
+      isEnglish
+        ? 'Alice did not return an answer. Try asking again or come back a little later.'
+        : 'Алиса не вернула ответ. Попробуйте спросить ещё раз или зайдите позже.',
       { code: 'invalid-response' }
     )
   }
@@ -374,24 +446,30 @@ export function normalizeChatAnswerPayload (payload) {
 export async function sendGuestChatMessage ({
   message,
   sessionId,
+  lang,
   signal,
   timeoutMs = GUEST_CHAT_TIMEOUT_MS
 } = {}) {
+  const normalizedLang = normalizeGuestChatLang(lang)
+  const isEnglish = normalizedLang === 'en'
   const text = typeof message === 'string' ? message.trim() : ''
   if (!text) {
-    throw new ApiError('Напишите вопрос — и Алиса ответит.', {
-      status: 400,
-      code: 'empty-message'
-    })
+    throw new ApiError(
+      isEnglish ? 'Write a question and Alice will answer.' : 'Напишите вопрос — и Алиса ответит.',
+      { status: 400, code: 'empty-message' }
+    )
   }
   if (text.length > CHAT_MESSAGE_MAX_LENGTH) {
-    throw new ApiError('Вопрос слишком длинный: до 1000 символов.', {
-      status: 400,
-      code: 'message-too-long'
-    })
+    throw new ApiError(
+      isEnglish
+        ? 'The question is too long: 1,000 characters max.'
+        : 'Вопрос слишком длинный: до 1000 символов.',
+      { status: 400, code: 'message-too-long' }
+    )
   }
 
   const body = { message: text }
+  if (isEnglish) body.lang = 'en'
   const normalizedSessionId = normalizeChatSessionId(sessionId)
   if (normalizedSessionId) body.sessionId = normalizedSessionId
 
@@ -402,5 +480,5 @@ export async function sendGuestChatMessage ({
     timeoutMs
   })
 
-  return normalizeChatAnswerPayload(data)
+  return normalizeChatAnswerPayload(data, { lang: normalizedLang })
 }

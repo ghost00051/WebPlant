@@ -1,6 +1,9 @@
 
 import { ARTICLES } from './careArticles.js'
 import { PLANTS } from './plants.js'
+import { PLANTS_EN, EN_PLANT_META, enPlantPath } from './plantsEn.js'
+import { ARTICLES_EN, EN_ARTICLE_META } from './careArticlesEn.js'
+import { EN_HOME_META, EN_PLANTS_META, EN_CARE_META } from './enSite.js'
 
 export const SITE_URL = 'https://checktheplants.ru'
 
@@ -8,11 +11,21 @@ export const HOME_PATH = '/'
 export const PLANTS_PATH = '/plants'
 export const CARE_PATH = '/care'
 
+export const EN_HOME_PATH = '/en'
+export const EN_PLANTS_PATH = '/en/plants'
+export const EN_CARE_PATH = '/en/care'
+export { enPlantPath }
+
+export function enArticlePath(slug) {
+  return `${EN_CARE_PATH}/${slug}`
+}
+
 export const SECTION_META = {
   home: {
     title: 'Лейка — полив комнатных растений: календарь и напоминания',
     description:
-      'Расписание полива, напоминания и дневник ухода за комнатными растениями. Справочник растений и статьи по уходу — в бесплатной «Лейке».'
+      'Бесплатный калькулятор полива, напоминания и дневник ухода за комнатными растениями. Справочник растений и статьи по уходу — в бесплатной «Лейке».',
+    updated: '2026-12-25'
   },
   plants: {
     title: 'Комнатные растения: справочник полива и ухода — Лейка',
@@ -95,10 +108,21 @@ export const ARTICLE_TOPICS = {
   ],
   'kak-vesti-dnevnik-uhoda': [
     'diary', 'watering-frequency', 'watering-check', 'yellowing'
+  ],
+  'kak-chasto-polivat-hlorofitum': [
+    'watering-frequency', 'humidity', 'light', 'yellowing'
+  ],
+  'poliv-draceny-zimoy': [
+    'seasons', 'watering-frequency', 'yellowing', 'humidity'
   ]
 }
 
 export const PLANT_TOPICS = {
+  'jade-plant': ['watering-frequency', 'overwatering', 'seasons'],
+  'aloe-vera': ['light', 'soil', 'overwatering'],
+  mammillaria: ['light', 'seasons', 'vacation'],
+  anthurium: ['humidity', 'yellowing', 'light'],
+  calathea: ['humidity', 'watering-frequency', 'light'],
   monstera: ['watering-frequency', 'humidity', 'light', 'yellowing'],
   'ficus-benjamina': ['watering-frequency', 'yellowing', 'light', 'repotting'],
   sansevieria: ['watering-frequency', 'overwatering', 'light', 'vacation', 'soil'],
@@ -162,6 +186,23 @@ export function getArticlePlants(articleSlug, limit = 3) {
   return rankByTopics(PLANTS, ARTICLE_TOPICS[articleSlug] ?? [], PLANT_TOPICS, null, limit)
 }
 
+
+export function getRelatedArticlesEn(slug, limit = 3) {
+  return rankByTopics(ARTICLES_EN, ARTICLE_TOPICS[slug] ?? [], ARTICLE_TOPICS, slug, limit)
+}
+
+export function getRelatedPlantsEn(slug, limit = 4) {
+  return rankByTopics(PLANTS_EN, PLANT_TOPICS[slug] ?? [], PLANT_TOPICS, slug, limit)
+}
+
+export function getPlantArticlesEn(plantSlug, limit = 3) {
+  return rankByTopics(ARTICLES_EN, PLANT_TOPICS[plantSlug] ?? [], ARTICLE_TOPICS, null, limit)
+}
+
+export function getArticlePlantsEn(articleSlug, limit = 3) {
+  return rankByTopics(PLANTS_EN, ARTICLE_TOPICS[articleSlug] ?? [], PLANT_TOPICS, null, limit)
+}
+
 function toPrerenderList() {
   const pages = [
     {
@@ -205,6 +246,57 @@ function toPrerenderList() {
       slug: article.slug,
       title: `${article.title} — Лейка`,
       description: article.description,
+      lastmod: article.updated
+    })
+  }
+
+  pages.push({
+    route: 'en.html',
+    path: EN_HOME_PATH,
+    kind: 'enHome',
+    title: EN_HOME_META.title,
+    description: EN_HOME_META.description,
+    lastmod: EN_HOME_META.updated
+  })
+
+  pages.push({
+    route: 'en-plants.html',
+    path: EN_PLANTS_PATH,
+    kind: 'enPlantsIndex',
+    title: EN_PLANTS_META.title,
+    description: EN_PLANTS_META.description,
+    lastmod: EN_PLANTS_META.updated
+  })
+
+  for (const plant of PLANTS_EN) {
+    pages.push({
+      route: `en-plants-${plant.slug}.html`,
+      path: enPlantPath(plant.slug),
+      kind: 'enPlantDetail',
+      slug: plant.slug,
+      title: EN_PLANT_META[plant.slug].title,
+      description: EN_PLANT_META[plant.slug].description,
+      lastmod: plant.updated
+    })
+  }
+
+  pages.push({
+    route: 'en-care.html',
+    path: EN_CARE_PATH,
+    kind: 'enCareIndex',
+    title: EN_CARE_META.title,
+    description: EN_CARE_META.description,
+    lastmod: EN_CARE_META.updated
+  })
+
+  for (const article of ARTICLES_EN) {
+    pages.push({
+      route: `en-care-${article.slug}.html`,
+      path: enArticlePath(article.slug),
+      kind: 'enArticleDetail',
+      slug: article.slug,
+      title: EN_ARTICLE_META[article.slug].title,
+      description: EN_ARTICLE_META[article.slug].description,
       lastmod: article.updated
     })
   }

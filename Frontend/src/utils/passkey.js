@@ -5,6 +5,7 @@ import {
     platformAuthenticatorIsAvailable,
 } from '@simplewebauthn/browser'
 import { API_URL } from './api.js'
+import { t } from '../i18n/ui.js'
 
 const API = API_URL
 
@@ -19,24 +20,30 @@ export async function isPasskeySupported() {
 }
 
 function mapError(e) {
-    if (!e) return 'Неизвестная ошибка'
+    if (!e) return t('Неизвестная ошибка', 'Unknown error')
     switch (e.name) {
         case 'NotAllowedError':
-            return 'Отменено. Попробуйте ещё раз'
+            return t('Отменено. Попробуйте ещё раз', 'Cancelled. Try again')
         case 'InvalidStateError':
-            return 'Этот ключ уже зарегистрирован'
+            return t('Этот ключ уже зарегистрирован', 'This passkey is already registered')
         case 'SecurityError':
-            return 'Требуется HTTPS'
+            return t('Требуется HTTPS', 'HTTPS is required')
         case 'AbortError':
-            return 'Устройство не ответило'
+            return t('Устройство не ответило', 'The device did not respond')
         case 'ConstraintError':
-            return 'Устройство не поддерживает нужный алгоритм'
+            return t(
+                'Устройство не поддерживает нужный алгоритм',
+                'The device does not support the required algorithm'
+            )
         case 'NotSupportedError':
-            return 'Устройство не поддерживает вход с ключом доступа'
+            return t(
+                'Устройство не поддерживает вход с ключом доступа',
+                'The device does not support passkey sign-in'
+            )
         case 'TimeoutError':
-            return 'Превышено время ожидания'
+            return t('Превышено время ожидания', 'Timed out')
         default:
-            return e.message || 'Ошибка'
+            return e.message || t('Ошибка', 'Error')
     }
 }
 
@@ -48,7 +55,7 @@ export async function registerPasskey(deviceName) {
 
     if (!startRes.ok) {
         const err = await startRes.json().catch(() => ({}))
-        throw new Error(err.message || 'Не удалось начать регистрацию')
+        throw new Error(err.message || t('Не удалось начать регистрацию', 'Could not start registration'))
     }
 
     const options = await startRes.json()
@@ -70,7 +77,7 @@ export async function registerPasskey(deviceName) {
 
     if (!finishRes.ok) {
         const err = await finishRes.json().catch(() => ({}))
-        throw new Error(err.message || 'Не удалось сохранить ключ')
+        throw new Error(err.message || t('Не удалось сохранить ключ', 'Could not save the passkey'))
     }
 
     return finishRes.json()
@@ -79,13 +86,19 @@ export async function registerPasskey(deviceName) {
 export async function loginWithPasskey(email, rememberMe = false) {
     if (typeof window === 'undefined' || !window.isSecureContext) {
         throw new Error(
-            'Вход с ключом доступа доступен только через HTTPS. Откройте production-сайт или настройте HTTPS для локального адреса.'
+            t(
+                'Вход с ключом доступа доступен только через HTTPS. Откройте production-сайт или настройте HTTPS для локального адреса.',
+                'Passkey sign-in is only available over HTTPS. Open the production site or set up HTTPS for the local address.'
+            )
         )
     }
 
     if (!browserSupportsWebAuthn()) {
         throw new Error(
-            'Этот браузер не предоставляет WebAuthn. Откройте сайт в Safari по HTTPS и попробуйте снова.'
+            t(
+                'Этот браузер не предоставляет WebAuthn. Откройте сайт в Safari по HTTPS и попробуйте снова.',
+                'This browser does not provide WebAuthn. Open the site in Safari over HTTPS and try again.'
+            )
         )
     }
 
@@ -98,7 +111,7 @@ export async function loginWithPasskey(email, rememberMe = false) {
 
     if (!startRes.ok) {
         const err = await startRes.json().catch(() => ({}))
-        throw new Error(err.message || 'Не удалось начать вход')
+        throw new Error(err.message || t('Не удалось начать вход', 'Could not start sign-in'))
     }
 
     const options = await startRes.json()
@@ -120,7 +133,7 @@ export async function loginWithPasskey(email, rememberMe = false) {
 
     if (!finishRes.ok) {
         const err = await finishRes.json().catch(() => ({}))
-        throw new Error(err.message || 'Не удалось войти')
+        throw new Error(err.message || t('Не удалось войти', 'Could not sign in'))
     }
 
     return finishRes.json()
@@ -128,7 +141,7 @@ export async function loginWithPasskey(email, rememberMe = false) {
 
 export async function listPasskeys() {
     const res = await fetch(`${API}/users/passkey`, { credentials: 'include' })
-    if (!res.ok) throw new Error('Не удалось получить список')
+    if (!res.ok) throw new Error(t('Не удалось получить список', 'Could not load the passkey list'))
     return res.json()
 }
 
@@ -139,7 +152,7 @@ export async function renamePasskey(id, deviceName) {
         credentials: 'include',
         body: JSON.stringify({ device_name: deviceName })
     })
-    if (!res.ok) throw new Error('Не удалось переименовать')
+    if (!res.ok) throw new Error(t('Не удалось переименовать', 'Could not rename the passkey'))
     return res.json()
 }
 
@@ -148,7 +161,7 @@ export async function deletePasskey(id) {
         method: 'DELETE',
         credentials: 'include'
     })
-    if (!res.ok) throw new Error('Не удалось удалить')
+    if (!res.ok) throw new Error(t('Не удалось удалить', 'Could not delete the passkey'))
     return res.json()
 }
 

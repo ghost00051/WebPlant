@@ -1,5 +1,7 @@
+import { socialImagePath } from '../src/utils/socialImage.js'
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
+import { SECTION_META } from '../src/data/siteMap.js'
 
 const root = resolve(import.meta.dirname, '..')
 const dist = resolve(root, 'dist')
@@ -116,14 +118,20 @@ ok(
 )
 ok('sitemap: нет дублей адресов', new Set(sitemapLocs).size === sitemapLocs.length)
 {
-  const lastmods = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m => m[1])
+  const entries = [
+    ...sitemap.matchAll(
+      /<url>[\s\S]*?<loc>([^<]+)<\/loc>[\s\S]*?<lastmod>([^<]+)<\/lastmod>[\s\S]*?<\/url>/g
+    )
+  ].map(match => ({ loc: match[1], lastmod: match[2] }))
+  const lastmods = entries.map(entry => entry.lastmod)
+  ok('sitemap: у каждого URL есть lastmod', entries.length === sitemapLocs.length)
   ok(
     'sitemap: нет дат в будущем',
     lastmods.every(lastmod => lastmod <= today)
   )
   ok(
-    'sitemap: lastmod автоматический (есть дата текущей сборки)',
-    lastmods.includes(today)
+    'sitemap: lastmod главной = дате обновления контента',
+    entries.find(entry => entry.loc === `${siteUrl}/`)?.lastmod === SECTION_META.home.updated
   )
 }
 ok(
@@ -174,7 +182,11 @@ for (const file of htmlFiles) {
   if (!canonical) issues.push('нет canonical')
   if (robots && robots.includes('noindex')) issues.push('неожиданный noindex')
   if (!html.includes('data-prerendered="true"')) issues.push('нет пререндера')
-  if (ogImage !== `${siteUrl}/og-image.png`) issues.push('og:image не 1200x630-обложка')
+  const coverPath = socialImagePath(new URL(canonical || '/', siteUrl).pathname)
+  if (ogImage !== siteUrl + coverPath) issues.push('og:image не соответствует странице')
+  const cover = await readFile(join(dist, coverPath.slice(1))).catch(() => null)
+  const dimensions = cover && pngSize(cover)
+  if (dimensions?.width !== 1200 || dimensions?.height !== 630) issues.push('ожидается PNG 1200×630')
 
   const bodyText = html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')

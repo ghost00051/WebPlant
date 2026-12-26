@@ -1,12 +1,43 @@
+import { t } from '../i18n/ui.js'
+
 export const PLANT_COUNT_STORAGE_KEY = 'webplant_registration_plant_count'
 export const ADD_PLANT_PATH = '/add-plant'
 export const ADD_PLANT_MULTI_PATH = '/add-plant?multi=1'
 
-export const PLANT_COUNT_PRESETS = Object.freeze([
-  { id: 'one-three', label: '1–3', description: 'Пара любимых растений' },
-  { id: 'four-ten', label: '4–10', description: 'Небольшая коллекция' },
-  { id: 'many', label: 'Много', description: 'Больше 10 — целый сад' }
+const PLANT_COUNT_PRESET_PAIRS = Object.freeze([
+  {
+    id: 'one-three',
+    label: ['1–3', '1–3'],
+    description: ['Пара любимых растений', 'A couple of favorite plants']
+  },
+  {
+    id: 'four-ten',
+    label: ['4–10', '4–10'],
+    description: ['Небольшая коллекция', 'A small collection']
+  },
+  {
+    id: 'many',
+    label: ['Много', 'Many'],
+    description: ['Больше 10 — целый сад', 'More than 10 — a whole garden']
+  }
 ])
+
+function localizePreset(definition) {
+  const preset = { id: definition.id }
+  Object.defineProperty(preset, 'label', {
+    enumerable: true,
+    get: () => t(definition.label[0], definition.label[1])
+  })
+  Object.defineProperty(preset, 'description', {
+    enumerable: true,
+    get: () => t(definition.description[0], definition.description[1])
+  })
+  return Object.freeze(preset)
+}
+
+export const PLANT_COUNT_PRESETS = Object.freeze(
+  PLANT_COUNT_PRESET_PAIRS.map(localizePreset)
+)
 
 const PRESET_IDS = new Set(PLANT_COUNT_PRESETS.map(preset => preset.id))
 

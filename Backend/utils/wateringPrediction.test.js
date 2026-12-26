@@ -266,3 +266,21 @@ test('buildPredictionMetadata: предсказание заменяется, о
     const cleared = buildPredictionMetadata(metadata, null)
     assert.equal(cleared[PREDICTION_METADATA_KEY], undefined)
 })
+
+test('first watering preserves accepted manual intervals without observations', () => {
+    for (const days of [1, 2, 7, 30, 90, 365]) {
+        const plant = { name: 'Монстера', watering_interval_days: days }
+        const result = buildPrediction({ plant, waterings: ['2026-12-01'] })
+        assert.equal(result.intervalDays, days)
+        assert.equal(result.prediction.samples, 0)
+    }
+})
+
+test('winter transition includes the new log and applies only at the boundary', () => {
+    const plant = { name: 'Монстера', watering_interval_days: 10 }
+    const waterings = ['2026-11-11', '2026-11-21', '2026-12-01']
+    const forecast = () => buildPrediction({ plant, waterings, now: new Date(waterings.at(-1)), timeZone: TZ })
+    assert.equal(forecast().intervalDays, 11)
+    waterings.push('2026-12-11')
+    assert.equal(forecast().intervalDays, 10)
+})

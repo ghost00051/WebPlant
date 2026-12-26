@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  EN_GUEST_CHAT_STORAGE_KEY,
   GUEST_CHAT_MAX_MESSAGES,
   GUEST_CHAT_STORAGE_KEY,
   GUEST_CHAT_SAVE_PROMPT_AFTER_ANSWERS,
@@ -8,6 +9,7 @@ import {
   clearGuestChatHistory,
   countGuestChatAnswers,
   countGuestChatQuestions,
+  guestChatStorageKey,
   hasGuestChatHistory,
   normalizeGuestChatHistory,
   normalizeGuestChatMessage,
@@ -116,6 +118,44 @@ test('readGuestChatHistory: битый localStorage не роняет прило
   const storage = createMemoryStorage({ [GUEST_CHAT_STORAGE_KEY]: '{не json' })
   const history = readGuestChatHistory({ storage })
   assert.deepEqual(history.messages, [])
+})
+
+test('guestChatStorageKey: английская история хранится отдельно от русской', () => {
+  assert.equal(guestChatStorageKey('en'), EN_GUEST_CHAT_STORAGE_KEY)
+  assert.equal(guestChatStorageKey('ru'), GUEST_CHAT_STORAGE_KEY)
+  assert.equal(guestChatStorageKey(), GUEST_CHAT_STORAGE_KEY)
+
+  const storage = createMemoryStorage()
+  const ruHistory = normalizeGuestChatHistory({
+    messages: [{ role: 'user', text: 'Когда поливать?' }]
+  })
+  const enHistory = normalizeGuestChatHistory({
+    sessionId: '33333333-3333-4333-8333-333333333333',
+    messages: [{ role: 'user', text: 'When should I water?' }]
+  })
+
+  assert.equal(saveGuestChatHistory(ruHistory, { storage }), true)
+  assert.equal(
+    saveGuestChatHistory(enHistory, { storage, storageKey: guestChatStorageKey('en') }),
+    true
+  )
+  assert.equal(storage.getItem(GUEST_CHAT_STORAGE_KEY) !== null, true)
+  assert.equal(storage.getItem(EN_GUEST_CHAT_STORAGE_KEY) !== null, true)
+
+  assert.equal(readGuestChatHistory({ storage }).messages[0].text, 'Когда поливать?')
+  const restoredEn = readGuestChatHistory({
+    storage,
+    storageKey: guestChatStorageKey('en')
+  })
+  assert.equal(restoredEn.messages[0].text, 'When should I water?')
+  assert.equal(restoredEn.sessionId, '33333333-3333-4333-8333-333333333333')
+
+  assert.equal(
+    clearGuestChatHistory({ storage, storageKey: guestChatStorageKey('en') }),
+    true
+  )
+  assert.equal(hasGuestChatHistory({ storage, storageKey: guestChatStorageKey('en') }), false)
+  assert.equal(hasGuestChatHistory({ storage }), true)
 })
 
 test('saveGuestChatHistory: пустая история не пишется', () => {

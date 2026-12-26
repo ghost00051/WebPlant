@@ -1,3 +1,5 @@
+import { t } from '../i18n/ui.js'
+
 export const DEFAULT_TIMEOUT_MS = 15000
 
 export async function fetchWithTimeout(
@@ -29,7 +31,10 @@ export async function fetchWithTimeout(
     } catch (error) {
         if (timedOut) {
             throw new Error(
-                `Превышено время ожидания ответа сервера (${Math.round(timeoutMs / 1000)} с)`,
+                t(
+                    `Превышено время ожидания ответа сервера (${Math.round(timeoutMs / 1000)} с)`,
+                    `The server response timed out (${Math.round(timeoutMs / 1000)} s)`
+                ),
                 { cause: error }
             )
         }

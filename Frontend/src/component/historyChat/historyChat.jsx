@@ -3,6 +3,7 @@ import NewChatBtn from '../../assets/NewChatBtn.svg'
 import ChevronLeft from '../../assets/chevron-left.svg'
 import ThemedIcon from '../ThemedIcon/ThemedIcon'
 import { dayOfMonth, monthGenitive } from '../../utils/date.js'
+import { t, getUiLang } from '../../i18n/ui.js'
 import './historyChat.css'
 
 const FOCUSABLE_SELECTOR = [
@@ -32,16 +33,20 @@ function sessionDateLabel(value) {
   if (Number.isNaN(date.getTime())) return ''
 
   const now = new Date()
-  if (isSameLocalDay(date, now)) return 'Сегодня'
+  if (isSameLocalDay(date, now)) return t('Сегодня', 'Today')
 
   const yesterday = new Date(now)
   yesterday.setDate(now.getDate() - 1)
-  if (isSameLocalDay(date, yesterday)) return 'Вчера'
+  if (isSameLocalDay(date, yesterday)) return t('Вчера', 'Yesterday')
 
+  if (getUiLang() === 'en') {
+    return new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long' }).format(date)
+  }
   return `${dayOfMonth(date)} ${monthGenitive(date)}`
 }
 
 function pluralMessages(count) {
+  if (getUiLang() === 'en') return count === 1 ? 'message' : 'messages'
   const mod10 = count % 10
   const mod100 = count % 100
   if (mod10 === 1 && mod100 !== 11) return 'сообщение'
@@ -137,7 +142,7 @@ function HistoryChat({
         <button
           type='button'
           className='historyChatBackdrop'
-          aria-label='Закрыть историю чатов'
+          aria-label={t('Закрыть историю чатов', 'Close chat history')}
           onClick={onClose}
         />
       )}
@@ -147,7 +152,7 @@ function HistoryChat({
         role={drawerOpen ? 'dialog' : undefined}
         aria-modal={drawerOpen ? 'true' : undefined}
         aria-labelledby={drawerOpen ? 'historyChatTitle' : undefined}
-        aria-label={drawerOpen ? undefined : 'История чатов'}
+        aria-label={drawerOpen ? undefined : t('История чатов', 'Chat history')}
         aria-hidden={isDrawerMode && !isOpen ? 'true' : undefined}
         inert={isDrawerMode && !isOpen ? '' : undefined}
         onKeyDown={handleKeyDown}
@@ -157,19 +162,19 @@ function HistoryChat({
             <button
               type='button'
               className='historyChatIconBtn historyChatClose'
-              aria-label='Закрыть историю чатов'
-              title='Закрыть'
+              aria-label={t('Закрыть историю чатов', 'Close chat history')}
+              title={t('Закрыть', 'Close')}
               onClick={onClose}
             >
               <ThemedIcon src={ChevronLeft} alt='' />
             </button>
-            <p className='historyChatTitle' id='historyChatTitle'>История чата</p>
+            <p className='historyChatTitle' id='historyChatTitle'>{t('История чата', 'Chat history')}</p>
           </div>
           <button
             type='button'
             className='historyChatIconBtn historyChatNewBtn'
-            aria-label='Новый чат'
-            title='Новый чат'
+            aria-label={t('Новый чат', 'New chat')}
+            title={t('Новый чат', 'New chat')}
             onClick={onNewChat}
           >
             <ThemedIcon src={NewChatBtn} alt='' />
@@ -178,12 +183,15 @@ function HistoryChat({
 
         <div className='historyChatList'>
           {isLoading && sessions.length === 0 && (
-            <p className='historyChatEmpty'>Загружаю историю…</p>
+            <p className='historyChatEmpty'>{t('Загружаю историю…', 'Loading history…')}</p>
           )}
 
           {!isLoading && sessions.length === 0 && (
             <p className='historyChatEmpty'>
-              Пока здесь пусто. Задайте первый вопрос — чат сохранится и появится в этом списке.
+              {t(
+                'Пока здесь пусто. Задайте первый вопрос — чат сохранится и появится в этом списке.',
+                'Nothing here yet. Ask your first question — the chat will be saved and appear in this list.'
+              )}
             </p>
           )}
 
@@ -207,8 +215,8 @@ function HistoryChat({
                 <button
                   type='button'
                   className='historyChatItemDelete'
-                  aria-label={`Удалить чат «${session.title}»`}
-                  title='Удалить чат'
+                  aria-label={t(`Удалить чат «${session.title}»`, `Delete chat “${session.title}”`)}
+                  title={t('Удалить чат', 'Delete chat')}
                   onClick={() => onDelete?.(session.id)}
                 >
                   ×
@@ -219,7 +227,10 @@ function HistoryChat({
         </div>
 
         <p className='historyChatFooter'>
-          При каждом запуске приложения открывается новый чат, а прошлые остаются здесь.
+          {t(
+            'При каждом запуске приложения открывается новый чат, а прошлые остаются здесь.',
+            'Each time you open the app, a new chat starts, and past chats stay here.'
+          )}
         </p>
       </aside>
     </>

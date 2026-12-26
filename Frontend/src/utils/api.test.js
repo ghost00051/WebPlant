@@ -8,6 +8,7 @@ import {
   isApiUnavailable,
   normalizeCareStreakPayload,
   normalizeChatAnswerPayload,
+  normalizeGuestChatLang,
   normalizeMessengerChannelsPayload,
   safeExternalUrl,
   sendGuestChatMessage,
@@ -433,3 +434,73 @@ test('sendGuestChatMessage: 429 и 503 приходят как ApiError с со�
   )
 })
 
+test('normalizeGuestChatLang: особым случаем является только en, остальное — русский путь', () => {
+  assert.equal(normalizeGuestChatLang('en'), 'en')
+  assert.equal(normalizeGuestChatLang(' EN '), 'en')
+  assert.equal(normalizeGuestChatLang('ru'), '')
+  assert.equal(normalizeGuestChatLang('de'), '')
+  assert.equal(normalizeGuestChatLang(undefined), '')
+  assert.equal(normalizeGuestChatLang(null), '')
+})
+
+test('sendGuestChatMessage: lang=en передаётся в теле запроса, ru/неизвестный — не передаётся', async () => {
+  let capturedBody = null
+  let capturedUrl = ''
+
+  await withFetchMock((url, options) => {
+    capturedUrl = String(url)
+    capturedBody = JSON.parse(options.body)
+    return jsonResponse({
+      text: 'Water it when the top 3–4 cm of soil is dry.',
+      sessionId: '33333333-3333-4333-8333-333333333333'
+    })
+  }, async () => {
+    const answer = await sendGuestChatMessage({
+      message: '  How often should I water?  ',
+      lang: 'en'
+    })
+    assert.match(answer.text, /Water it/)
+  })
+
+  assert.match(capturedUrl, /\/chat\/chat$/)
+  assert.deepEqual(capturedBody, {
+    message: 'How often should I water?',
+    lang: 'en'
+  })
+
+  let ruBody = null
+  await withFetchMock((url, options) => {
+    ruBody = JSON.parse(options.body)
+    return jsonResponse({ text: 'Поливайте по мере просыхания.' })
+  }, async () => {
+    await sendGuestChatMessage({ message: 'Полив?', lang: 'ru' })
+  })
+  assert.deepEqual(ruBody, { message: 'Полив?' })
+})
+
+test('sendGuestChatMessage: при lang=en ошибки валидации и ответа — на английском', async () => {
+  let calls = 0
+  await withFetchMock(() => {
+    calls += 1
+    return jsonResponse({ text: 'ok' })
+  }, async () => {
+    await expectApiError(sendGuestChatMessage({ message: '   ', lang: 'en' }), error => {
+      assert.equal(error.code, 'empty-message')
+      assert.match(error.message, /Write a question/)
+    })
+    await expectApiError(sendGuestChatMessage({ message: 'a'.repeat(1001), lang: 'en' }), error => {
+      assert.equal(error.code, 'message-too-long')
+      assert.match(error.message, /too long/i)
+    })
+  })
+  assert.equal(calls, 0)
+
+  assert.throws(
+    () => normalizeChatAnswerPayload({ text: '   ' }, { lang: 'en' }),
+    error => error.code === 'invalid-response' && /Alice did not return an answer/.test(error.message)
+  )
+  assert.throws(
+    () => normalizeChatAnswerPayload(null, { lang: 'en' }),
+    error => error.code === 'invalid-response' && /invalid AI assistant response/.test(error.message)
+  )
+})

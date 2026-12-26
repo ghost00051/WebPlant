@@ -14,6 +14,7 @@ import {
     normalizeWantedPlant,
     removeWantedPlants
 } from '../../utils/gardenHandoff.js'
+import { t } from '../../i18n/ui.js'
 
 const PLURAL_FORMS = ['растение', 'растения', 'растений']
 const DEFAULT_WANTED_INTERVAL_DAYS = 7
@@ -29,7 +30,12 @@ function plural(count, forms) {
 }
 
 function plantsWord(count) {
-    return plural(count, PLURAL_FORMS)
+    const value = Math.abs(Number(count))
+    return t(plural(count, PLURAL_FORMS), value === 1 ? 'plant' : 'plants')
+}
+
+function daysWordEn(days) {
+    return Math.abs(Number(days)) === 1 ? 'day' : 'days'
 }
 
 function daysLabel(days) {
@@ -157,7 +163,7 @@ function MultiAddDialog({ onClose, wantedPlants = [] }) {
             })
             setUnmatched(current => current.filter(item => !sameWantedPlant(item, plant)))
             removeWantedPlants([plant])
-            setUnmatchedNotice(`«${plant.name}» добавлено в ваш сад`)
+            setUnmatchedNotice(t(`«${plant.name}» добавлено в ваш сад`, `“${plant.name}” has been added to your garden`))
             trackEvent('plant_created', {
                 hasPhoto: false,
                 hasSpecies: Boolean(plant.species),
@@ -167,7 +173,7 @@ function MultiAddDialog({ onClose, wantedPlants = [] }) {
         } catch (error) {
             console.error('Ошибка добавления растения из общего сада:', error)
             setUnmatchedError(
-                `Не удалось добавить «${plant.name}». Проверьте подключение и попробуйте ещё раз.`
+                t(`Не удалось добавить «${plant.name}». Проверьте подключение и попробуйте ещё раз.`, `Could not add “${plant.name}”. Check your connection and try again.`)
             )
         } finally {
             setUnmatchedBusyName('')
@@ -208,7 +214,7 @@ function MultiAddDialog({ onClose, wantedPlants = [] }) {
 
         if (!created) {
             setFailures(failed)
-            setSubmitError('Не удалось добавить растения. Проверьте подключение и попробуйте ещё раз.')
+            setSubmitError(t('Не удалось добавить растения. Проверьте подключение и попробуйте ещё раз.', 'Could not add the plants. Check your connection and try again.'))
             return
         }
 
@@ -234,7 +240,10 @@ function MultiAddDialog({ onClose, wantedPlants = [] }) {
 
     const total = selected.length
     const progressLabel = isSubmitting
-        ? `Добавляем ${Math.min(progress.done + 1, progress.total)} из ${progress.total}…`
+        ? t(
+            `Добавляем ${Math.min(progress.done + 1, progress.total)} из ${progress.total}…`,
+            `Adding ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…`
+        )
         : ''
 
     return (
@@ -255,10 +264,9 @@ function MultiAddDialog({ onClose, wantedPlants = [] }) {
             >
                 <header className='multiAddHeader'>
                     <div>
-                        <h2 id='multiAddTitle'>Добавить сразу несколько</h2>
+                        <h2 id='multiAddTitle'>{t('Добавить сразу несколько', 'Add several at once')}</h2>
                         <p id='multiAddDescription'>
-                            Отметьте растения из справочника — интервал полива подставим готовый,
-                            потом его можно поправить в карточке.
+                            {t('Отметьте растения из справочника — интервал полива подставим готовый, потом его можно поправить в карточке.', 'Select plants from the guide — we will fill in a ready watering interval, and you can adjust it later in the plant card.')}
                         </p>
                     </div>
                     <button
@@ -267,7 +275,7 @@ function MultiAddDialog({ onClose, wantedPlants = [] }) {
                         className='multiAddClose'
                         onClick={handleClose}
                         disabled={isSubmitting}
-                        aria-label='Закрыть добавление нескольких растений'
+                        aria-label={t('Закрыть добавление нескольких растений', 'Close multi-add')}
                     >
                         ×
                     </button>
@@ -275,13 +283,13 @@ function MultiAddDialog({ onClose, wantedPlants = [] }) {
 
                 {handoff.matched.length > 0 && (
                     <p className='multiAddProgress' role='status'>
-                        Из общего сада уже отмечено:{' '}
-                        {handoff.matched.map(entry => entry.plant.name).join(', ')}.
-                        Проверьте выбор и нажмите «Добавить».
+                        {t('Из общего сада уже отмечено:', 'Already selected from the shared garden:')}{' '}
+                        {handoff.matched.map(entry => entry.plant.name).join(', ')}.{' '}
+                        {t('Проверьте выбор и нажмите «Добавить».', 'Check your selection and press “Add”.')}
                     </p>
                 )}
 
-                <ul className='multiAddList' aria-label='Растения из справочника'>
+                <ul className='multiAddList' aria-label={t('Растения из справочника', 'Plants from the guide')}>
                     {plants.map(plant => {
                         const isSelected = selected.includes(plant.slug)
                         return (
@@ -297,7 +305,7 @@ function MultiAddDialog({ onClose, wantedPlants = [] }) {
                                         <span className='multiAddItemName'>{plant.name}</span>
                                         <span className='multiAddItemLatin'>{plant.latin}</span>
                                         <span className='multiAddItemInterval'>
-                                            {plant.intervalLabel || `полив каждые ${plant.intervalDays} дн.`}
+                                            {plant.intervalLabel || t(`полив каждые ${plant.intervalDays} дн.`, `watering every ${plant.intervalDays} ${daysWordEn(plant.intervalDays)}`)}
                                         </span>
                                     </span>
                                     <span className='multiAddItemCheck' aria-hidden='true'>
@@ -310,10 +318,10 @@ function MultiAddDialog({ onClose, wantedPlants = [] }) {
                 </ul>
 
                 {unmatched.length > 0 && (
-                    <section className='multiAddHandoff' aria-label='Растения из общего сада'>
+                    <section className='multiAddHandoff' aria-label={t('Растения из общего сада', 'Plants from the shared garden')}>
                         <p className='multiAddProgress'>
-                            <strong>Из общего сада.</strong> Этих растений нет в справочнике —
-                            добавим с названием и интервалом из общего сада.
+                            <strong>{t('Из общего сада.', 'From the shared garden.')}</strong>{' '}
+                            {t('Этих растений нет в справочнике — добавим с названием и интервалом из общего сада.', 'These plants are not in the guide — we will add them with the name and interval from the shared garden.')}
                         </p>
                         <ul className='multiAddList'>
                             {unmatched.map((plant, index) => (
@@ -326,8 +334,8 @@ function MultiAddDialog({ onClose, wantedPlants = [] }) {
                                             )}
                                             <span className='multiAddItemInterval'>
                                                 {plant.intervalDays
-                                                    ? `полив каждые ${plant.intervalDays} ${daysLabel(plant.intervalDays)}`
-                                                    : 'интервал по умолчанию — раз в 7 дней'}
+                                                    ? t(`полив каждые ${plant.intervalDays} ${daysLabel(plant.intervalDays)}`, `watering every ${plant.intervalDays} ${daysWordEn(plant.intervalDays)}`)
+                                                    : t('интервал по умолчанию — раз в 7 дней', 'default interval — once every 7 days')}
                                             </span>
                                         </span>
                                         <button
@@ -336,7 +344,7 @@ function MultiAddDialog({ onClose, wantedPlants = [] }) {
                                             onClick={() => handleAddUnmatched(plant)}
                                             disabled={isSubmitting || Boolean(unmatchedBusyName)}
                                         >
-                                            {unmatchedBusyName === plant.name ? 'Добавляем…' : 'Добавить'}
+                                            {unmatchedBusyName === plant.name ? t('Добавляем…', 'Adding…') : t('Добавить', 'Add')}
                                         </button>
                                     </div>
                                 </li>
@@ -359,15 +367,15 @@ function MultiAddDialog({ onClose, wantedPlants = [] }) {
                 {submitError && <p className='multiAddError' role='alert'>{submitError}</p>}
                 {failures.length > 0 && (
                     <p className='multiAddError'>
-                        Не добавлены: {failures.join(', ')}. Попробуйте добавить их отдельно.
+                        {t('Не добавлены:', 'Not added:')} {failures.join(', ')}. {t('Попробуйте добавить их отдельно.', 'Try adding them separately.')}
                     </p>
                 )}
 
                 <footer className='multiAddActions'>
                     <p className='multiAddCount'>
                         {total > 0
-                            ? `Выбрано: ${total} ${plantsWord(total)}`
-                            : 'Пока ничего не выбрано'}
+                            ? t(`Выбрано: ${total} ${plantsWord(total)}`, `Selected: ${total} ${plantsWord(total)}`)
+                            : t('Пока ничего не выбрано', 'Nothing selected yet')}
                     </p>
                     <div>
                         <button
@@ -376,7 +384,7 @@ function MultiAddDialog({ onClose, wantedPlants = [] }) {
                             onClick={handleClose}
                             disabled={isSubmitting}
                         >
-                            Отмена
+                            {t('Отмена', 'Cancel')}
                         </button>
                         <button
                             type='button'
@@ -385,10 +393,10 @@ function MultiAddDialog({ onClose, wantedPlants = [] }) {
                             disabled={isSubmitting || total === 0}
                         >
                             {isSubmitting
-                                ? 'Добавляем…'
+                                ? t('Добавляем…', 'Adding…')
                                 : total > 0
-                                    ? `Добавить ${total} ${plantsWord(total)}`
-                                    : 'Добавить'}
+                                    ? t(`Добавить ${total} ${plantsWord(total)}`, `Add ${total} ${plantsWord(total)}`)
+                                    : t('Добавить', 'Add')}
                         </button>
                     </div>
                 </footer>

@@ -11,6 +11,7 @@ import { buildChatTitle } from '../utils/chatSession.js'
 import carePlanService from '../services/carePlanService.js'
 import { summarizeCarePlan } from '../utils/careKnowledge.js'
 import { detectPlantGroup, getSeasonInfo } from '../utils/wateringKnowledge.js'
+import { CHAT_LANG_EN, chatLangFromRequest } from '../utils/chatLang.js'
 
 function getUserId(req) {
     return req.user?.id ?? null
@@ -182,16 +183,25 @@ async function loadPlantsContext(userId, { limit = MAX_PLANTS_IN_CONTEXT } = {})
     return { plants: rows, plantsCount: total }
 }
 
-function visionFailureMessage(error) {
+function visionFailureMessage(error, lang = 'ru') {
+    const isEnglish = lang === CHAT_LANG_EN
     switch (error?.code) {
         case 'AI_BUDGET_EXCEEDED':
-            return 'На сегодня лимит обращений к ИИ исчерпан. Попробуйте завтра 🌱'
+            return isEnglish
+                ? 'The AI request limit for today has been reached. Please try again tomorrow 🌱'
+                : 'На сегодня лимит обращений к ИИ исчерпан. Попробуйте завтра 🌱'
         case 'AI_VISION_NOT_CONFIGURED':
-            return 'Анализ фото пока недоступен.'
+            return isEnglish
+                ? 'Photo analysis is not available yet.'
+                : 'Анализ фото пока недоступен.'
         case 'AI_VISION_UNSUPPORTED_IMAGE':
-            return 'Не удалось прочитать фото. Попробуйте JPEG или PNG.'
+            return isEnglish
+                ? 'We could not read the photo. Try a JPEG or PNG.'
+                : 'Не удалось прочитать фото. Попробуйте JPEG или PNG.'
         default:
-            return 'Не получилось разобрать фото. Попробуйте другое фото или повторите позже.'
+            return isEnglish
+                ? 'We could not analyze the photo. Try another photo or try again later.'
+                : 'Не получилось разобрать фото. Попробуйте другое фото или повторите позже.'
     }
 }
 
@@ -202,15 +212,23 @@ class ChatController {
             const userId = getUserId(req)
             const guestToken = req.guestToken
             const { message, sessionId } = req.body || {}
+            const lang = chatLangFromRequest(req)
+            const isEnglish = lang === CHAT_LANG_EN
 
             if (!message || typeof message !== 'string') {
-                return res.status(400).json({ message: 'Сообщение обязательно' })
+                return res.status(400).json({
+                    message: isEnglish ? 'A message is required.' : 'Сообщение обязательно'
+                })
             }
             if (message.length > 1000) {
-                return res.status(400).json({ message: 'Сообщение слишком длинное' })
+                return res.status(400).json({
+                    message: isEnglish ? 'The message is too long.' : 'Сообщение слишком длинное'
+                })
             }
             if (sessionId && !isSessionId(sessionId)) {
-                return res.status(400).json({ message: 'Некорректный sessionId' })
+                return res.status(400).json({
+                    message: isEnglish ? 'Invalid sessionId.' : 'Некорректный sessionId'
+                })
             }
 
             const now = new Date()
@@ -218,7 +236,9 @@ class ChatController {
 
             const resolvedSession = await resolveSession({ userId, guestToken, sessionId, now })
             if (resolvedSession.notFound) {
-                return res.status(404).json({ message: 'Сессия не найдена' })
+                return res.status(404).json({
+                    message: isEnglish ? 'Session not found.' : 'Сессия не найдена'
+                })
             }
             let session = resolvedSession.session
 
@@ -273,7 +293,8 @@ class ChatController {
                 plants: plantContext,
                 isAuthorized: !!userId,
                 now,
-                timeZone
+                timeZone,
+                lang
             })
 
             if (localAnswer) {
@@ -299,6 +320,7 @@ class ChatController {
                     message,
                     history,
                     timeZone,
+                    lang,
                     context: {
                         isAuthorized: !!userId,
                         plantsCount,
@@ -313,7 +335,8 @@ class ChatController {
                     plants: plantContext,
                     isAuthorized: !!userId,
                     now,
-                    timeZone
+                    timeZone,
+                    lang
                 })
 
                 await ChatLog.create({
@@ -333,16 +356,23 @@ class ChatController {
 
                 if (!userId && budgetExceeded) {
                     return res.status(503).json({
-                        message: 'Алиса сегодня ответила на максимум вопросов — продолжим завтра 🌱'
+                        message: isEnglish
+                            ? "Alice has answered as many questions as she can today — let's continue tomorrow 🌱"
+                            : 'Алиса сегодня ответила на максимум вопросов — продолжим завтра 🌱'
                     })
                 }
 
+                const degradedSuffix = isEnglish
+                    ? '(The model is temporarily unavailable, so I am answering from your app data.)'
+                    : '(Модель сейчас недоступна, поэтому отвечаю по данным приложения.)'
+                const degradedFallbackText = isEnglish
+                    ? 'The model is temporarily unavailable. Please try again a little later.'
+                    : 'Модель сейчас недоступна. Попробуйте, пожалуйста, чуть позже.'
+
                 return res.json({
                     text: userId
-                        ? `${degradedText}
-
-(Модель сейчас недоступна, поэтому отвечаю по данным приложения.)`
-                        : 'Модель сейчас недоступна. Попробуйте, пожалуйста, чуть позже.',
+                        ? `${degradedText}\n\n${degradedSuffix}`
+                        : degradedFallbackText,
                     sessionId: session,
                     usage: null,
                     degraded: true
@@ -366,7 +396,11 @@ class ChatController {
             })
         } catch (error) {
             console.error('❌ Ошибка чата:', error)
-            return res.status(500).json({ message: 'Алиса задумалась, попробуй позже' })
+            return res.status(500).json({
+                message: chatLangFromRequest(req) === CHAT_LANG_EN
+                    ? 'Alice got lost in thought — please try again later.'
+                    : 'Алиса задумалась, попробуй позже'
+            })
         }
     }
 
@@ -374,22 +408,30 @@ class ChatController {
         try {
             const userId = getUserId(req)
             const guestToken = req.guestToken
+            const lang = chatLangFromRequest(req)
+            const isEnglish = lang === CHAT_LANG_EN
             const files = Array.isArray(req.files)
                 ? req.files.filter(file => file?.buffer?.length)
                 : (req.file?.buffer?.length ? [req.file] : [])
 
             if (!files.length) {
-                return res.status(400).json({ message: 'Фото не загружено' })
+                return res.status(400).json({
+                    message: isEnglish ? 'No photo was uploaded.' : 'Фото не загружено'
+                })
             }
             if (files.length > MAX_CHAT_PHOTOS) {
                 return res.status(400).json({
-                    message: `Можно прикрепить не больше ${MAX_CHAT_PHOTOS} фото в одном сообщении`
+                    message: isEnglish
+                        ? `You can attach no more than ${MAX_CHAT_PHOTOS} photos in one message.`
+                        : `Можно прикрепить не больше ${MAX_CHAT_PHOTOS} фото в одном сообщении`
                 })
             }
 
             const { sessionId } = req.body || {}
             if (sessionId && !isSessionId(sessionId)) {
-                return res.status(400).json({ message: 'Некорректный sessionId' })
+                return res.status(400).json({
+                    message: isEnglish ? 'Invalid sessionId.' : 'Некорректный sessionId'
+                })
             }
 
             const rawMessage = req.body?.message
@@ -401,7 +443,9 @@ class ChatController {
 
             const resolvedSession = await resolveSession({ userId, guestToken, sessionId, now })
             if (resolvedSession.notFound) {
-                return res.status(404).json({ message: 'Сессия не найдена' })
+                return res.status(404).json({
+                    message: isEnglish ? 'Session not found.' : 'Сессия не найдена'
+                })
             }
             let session = resolvedSession.session
 
@@ -413,7 +457,7 @@ class ChatController {
                 user_id: userId,
                 session_id: session || undefined,
                 role: 'user',
-                text: message || 'Фото растения для диагностики',
+                text: message || (isEnglish ? 'Plant photo for diagnosis' : 'Фото растения для диагностики'),
                 metadata: {
                     ip: req.ip,
                     userAgent: req.headers['user-agent'],
@@ -440,11 +484,12 @@ class ChatController {
                     question: message,
                     timeZone,
                     history,
-                    previousPhotos: previousPhoto ? [previousPhoto] : []
+                    previousPhotos: previousPhoto ? [previousPhoto] : [],
+                    lang
                 })
             } catch (visionError) {
                 const budgetExceeded = visionError?.code === 'AI_BUDGET_EXCEEDED'
-                const failureText = visionFailureMessage(visionError)
+                const failureText = visionFailureMessage(visionError, lang)
 
                 await ChatLog.create({
                     user_id: userId,
@@ -465,7 +510,9 @@ class ChatController {
 
                 if (!userId && budgetExceeded) {
                     return res.status(503).json({
-                        message: 'На сегодня лимит анализа фото исчерпан — продолжим завтра 🌱'
+                        message: isEnglish
+                            ? "The photo analysis limit for today has been reached — let's continue tomorrow 🌱"
+                            : 'На сегодня лимит анализа фото исчерпан — продолжим завтра 🌱'
                     })
                 }
 
@@ -518,7 +565,11 @@ class ChatController {
                 'AI_VISION_UNSUPPORTED_IMAGE'
             ]
             if (unsupportedCodes.includes(error?.code)) {
-                return res.status(400).json({ message: 'Не удалось прочитать фото. Попробуйте JPEG или PNG.' })
+                return res.status(400).json({
+                    message: chatLangFromRequest(req) === CHAT_LANG_EN
+                        ? 'We could not read the photo. Try a JPEG or PNG.'
+                        : 'Не удалось прочитать фото. Попробуйте JPEG или PNG.'
+                })
             }
 
             const unavailableCodes = [
@@ -527,10 +578,18 @@ class ChatController {
                 'AI_VISION_NOT_CONFIGURED'
             ]
             if (unavailableCodes.includes(error?.code)) {
-                return res.status(503).json({ message: 'Обработка фото временно недоступна' })
+                return res.status(503).json({
+                    message: chatLangFromRequest(req) === CHAT_LANG_EN
+                        ? 'Photo processing is temporarily unavailable.'
+                        : 'Обработка фото временно недоступна'
+                })
             }
 
-            return res.status(500).json({ message: 'Не удалось проанализировать фото. Попробуйте позже.' })
+            return res.status(500).json({
+                message: chatLangFromRequest(req) === CHAT_LANG_EN
+                    ? 'We could not analyze the photo. Please try again later.'
+                    : 'Не удалось проанализировать фото. Попробуйте позже.'
+            })
         }
     }
 

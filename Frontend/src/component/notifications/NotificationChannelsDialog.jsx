@@ -11,6 +11,7 @@ import {
   updateMessengerPreferences
 } from '../../utils/api.js'
 import { fetchWithTimeout } from '../../utils/fetchWithTimeout.js'
+import { t } from '../../i18n/ui.js'
 
 const CHANNEL_ICONS = {
   telegram: telegramIcon,
@@ -25,17 +26,23 @@ const CHANNEL_TITLES = {
 const USER_TIMEOUT_MS = 12000
 
 function channelTitle(channel) {
-  return channel?.title || CHANNEL_TITLES[channel?.channel] || 'Мессенджер'
+  return channel?.title || CHANNEL_TITLES[channel?.channel] || t('Мессенджер', 'Messenger')
 }
 
 function describeLoadError(error) {
   if (error?.status === 401) {
-    return 'Нужно снова войти в аккаунт, чтобы настроить каналы.'
+    return t(
+      'Нужно снова войти в аккаунт, чтобы настроить каналы.',
+      'Please sign in to your account again to set up channels.'
+    )
   }
   if (isApiUnavailable(error)) {
-    return 'Настройка каналов пока недоступна: сервер ещё не обновился. Напоминания продолжат приходить в приложение.'
+    return t(
+      'Настройка каналов пока недоступна: сервер ещё не обновился. Напоминания продолжат приходить в приложение.',
+      'Channel setup is not available yet: the server has not been updated. Reminders will continue to arrive in the app.'
+    )
   }
-  return error?.message || 'Не удалось загрузить каналы. Попробуйте ещё раз.'
+  return error?.message || t('Не удалось загрузить каналы. Попробуйте ещё раз.', 'Could not load channels. Please try again.')
 }
 
 function NotificationChannelsDialog({ onClose }) {
@@ -161,11 +168,14 @@ function NotificationChannelsDialog({ onClose }) {
       const code = await createMessengerLinkCode(channel.channel)
       setLinkCodes(current => ({ ...current, [channel.channel]: code }))
       setChannelMessage(channel.channel, {
-        status: 'Код готов. Откройте бота по ссылке или отправьте ему код из сообщения.'
+        status: t(
+          'Код готов. Откройте бота по ссылке или отправьте ему код из сообщения.',
+          'Code ready. Open the bot via the link or send it the code from the message.'
+        )
       })
     } catch (error) {
       setChannelMessage(channel.channel, {
-        error: error?.message || 'Не удалось получить код подключения. Попробуйте ещё раз.'
+        error: error?.message || t('Не удалось получить код подключения. Попробуйте ещё раз.', 'Could not get a connection code. Please try again.')
       })
     } finally {
       setBusy('')
@@ -186,16 +196,22 @@ function NotificationChannelsDialog({ onClose }) {
           return next
         })
         setChannelMessage(channel.channel, {
-          status: `${channelTitle(target)} подключён. Напоминания будут приходить сюда.`
+          status: t(
+            `${channelTitle(target)} подключён. Напоминания будут приходить сюда.`,
+            `${channelTitle(target)} connected. Reminders will arrive here.`
+          )
         })
       } else {
         setChannelMessage(channel.channel, {
-          error: 'Пока не видим подключения. Отправьте боту код и нажмите «Проверить подключение» ещё раз.'
+          error: t(
+            'Пока не видим подключения. Отправьте боту код и нажмите «Проверить подключение» ещё раз.',
+            'We don\'t see a connection yet. Send the code to the bot and tap "Check connection" again.'
+          )
         })
       }
     } catch (error) {
       setChannelMessage(channel.channel, {
-        error: error?.message || 'Не удалось проверить подключение. Попробуйте ещё раз.'
+        error: error?.message || t('Не удалось проверить подключение. Попробуйте ещё раз.', 'Could not check the connection. Please try again.')
       })
     } finally {
       setBusy('')
@@ -219,11 +235,14 @@ function NotificationChannelsDialog({ onClose }) {
         return next
       })
       setChannelMessage(channel.channel, {
-        status: `${channelTitle(channel)} отвязан. Подключить снова можно в любой момент.`
+        status: t(
+          `${channelTitle(channel)} отвязан. Подключить снова можно в любой момент.`,
+          `${channelTitle(channel)} disconnected. You can reconnect at any time.`
+        )
       })
     } catch (error) {
       setChannelMessage(channel.channel, {
-        error: error?.message || 'Не удалось отвязать канал. Попробуйте ещё раз.'
+        error: error?.message || t('Не удалось отвязать канал. Попробуйте ещё раз.', 'Could not disconnect the channel. Please try again.')
       })
     } finally {
       setBusy('')
@@ -243,12 +262,12 @@ function NotificationChannelsDialog({ onClose }) {
       )))
       setChannelMessage(channel.channel, {
         status: result.notificationsEnabled
-          ? 'Напоминания снова будут приходить сюда.'
-          : 'Напоминания в этот канал приостановлены. Подключение сохранится.'
+          ? t('Напоминания снова будут приходить сюда.', 'Reminders will arrive here again.')
+          : t('Напоминания в этот канал приостановлены. Подключение сохранится.', 'Reminders to this channel are paused. The connection will be kept.')
       })
     } catch (error) {
       setChannelMessage(channel.channel, {
-        error: error?.message || 'Не удалось сохранить настройку. Попробуйте ещё раз.'
+        error: error?.message || t('Не удалось сохранить настройку. Попробуйте ещё раз.', 'Could not save the setting. Please try again.')
       })
     } finally {
       setBusy('')
@@ -275,18 +294,27 @@ function NotificationChannelsDialog({ onClose }) {
         if ([400, 404, 405, 501, 503].includes(response.status)) {
           setEmailMessage({
             tone: 'warning',
-            text: 'Сервер пока не поддерживает переключение писем. Отписаться можно из любого письма.'
+            text: t(
+              'Сервер пока не поддерживает переключение писем. Отписаться можно из любого письма.',
+              "The server doesn't support toggling emails yet. You can unsubscribe from any email."
+            )
           })
           return
         }
-        throw new Error(data.message || `Не удалось сохранить настройку (HTTP ${response.status})`)
+        throw new Error(data.message || t(
+          `Не удалось сохранить настройку (HTTP ${response.status})`,
+          `Could not save the setting (HTTP ${response.status})`
+        ))
       }
       const nextValue = data?.user?.marketing_email_opt_in ?? data?.marketing_email_opt_in
       if (typeof nextValue !== 'boolean' || nextValue !== enabled) {
         setUser(current => (current ? { ...current, marketing_email_opt_in: enabled } : current))
         setEmailMessage({
           tone: 'warning',
-          text: 'Сервер пока не поддерживает переключение писем. Напишите в поддержку или отпишитесь из любого письма.'
+          text: t(
+            'Сервер пока не поддерживает переключение писем. Напишите в поддержку или отпишитесь из любого письма.',
+            "The server doesn't support toggling emails yet. Contact support or unsubscribe from any email."
+          )
         })
         return
       }
@@ -294,13 +322,13 @@ function NotificationChannelsDialog({ onClose }) {
       setEmailMessage({
         tone: 'success',
         text: nextValue
-          ? 'Письма о растениях включены. Отписаться можно в любом письме.'
-          : 'Письма о растениях отключены.'
+          ? t('Письма о растениях включены. Отписаться можно в любом письме.', 'Plant emails are on. You can unsubscribe from any email.')
+          : t('Письма о растениях отключены.', 'Plant emails are off.')
       })
     } catch (error) {
       setEmailMessage({
         tone: 'error',
-        text: error?.message || 'Не удалось сохранить почтовую настройку. Попробуйте ещё раз.'
+        text: error?.message || t('Не удалось сохранить почтовую настройку. Попробуйте ещё раз.', 'Could not save the email setting. Please try again.')
       })
     } finally {
       setEmailBusy(false)
@@ -325,24 +353,26 @@ function NotificationChannelsDialog({ onClose }) {
         aria-labelledby='notificationChannelsTitle'
       >
         <header className='notificationsSheetHeader'>
-          <h2 id='notificationChannelsTitle'>Каналы уведомлений</h2>
+          <h2 id='notificationChannelsTitle'>{t('Каналы уведомлений', 'Notification channels')}</h2>
           <button
             type='button'
             className='notificationsSheetClose'
             onClick={onClose}
-            aria-label='Закрыть настройки каналов'
+            aria-label={t('Закрыть настройки каналов', 'Close channel settings')}
           >
             ×
           </button>
         </header>
 
         <p className='notificationsSheetText'>
-          Напоминания приходят в приложение. Дополнительно можно получать их в
-          мессенджере или на почту — выберите удобные каналы.
+          {t(
+            'Напоминания приходят в приложение. Дополнительно можно получать их в мессенджере или на почту — выберите удобные каналы.',
+            'Reminders arrive in the app. You can also get them in a messenger or by email — choose the channels you prefer.'
+          )}
         </p>
 
         {loading ? (
-          <p className='notificationsSheetStatus' role='status'>Загружаем каналы…</p>
+          <p className='notificationsSheetStatus' role='status'>{t('Загружаем каналы…', 'Loading channels…')}</p>
         ) : loadError ? (
           <div className='notificationsSheetError' role='alert'>
             <p>{loadError}</p>
@@ -351,7 +381,7 @@ function NotificationChannelsDialog({ onClose }) {
               className='notificationsSheetRetry'
               onClick={handleReload}
             >
-              Проверить снова
+              {t('Проверить снова', 'Check again')}
             </button>
           </div>
         ) : (
@@ -377,30 +407,36 @@ function NotificationChannelsDialog({ onClose }) {
                       <h3>{title}</h3>
                       <p className='notificationsChannelState'>
                         {!channel.configured
-                          ? 'Канал пока не настроен на сервере'
+                          ? t('Канал пока не настроен на сервере', "This channel isn't set up on the server yet")
                           : channel.linked
-                            ? `Подключён${channel.externalUsername ? ` · @${String(channel.externalUsername).replace(/^@/, '')}` : ''}`
-                            : 'Не подключён'}
+                            ? t(
+                                `Подключён${channel.externalUsername ? ` · @${String(channel.externalUsername).replace(/^@/, '')}` : ''}`,
+                                `Connected${channel.externalUsername ? ` · @${String(channel.externalUsername).replace(/^@/, '')}` : ''}`
+                              )
+                            : t('Не подключён', 'Not connected')}
                       </p>
                     </div>
                   </div>
 
                   {!channel.configured ? (
                     <p className='notificationsChannelText'>
-                      Как только канал включат на сервере, здесь появится кнопка подключения.
+                      {t(
+                        'Как только канал включат на сервере, здесь появится кнопка подключения.',
+                        'Once the channel is enabled on the server, a connect button will appear here.'
+                      )}
                     </p>
                   ) : channel.linked ? (
                     <>
                       <div className='notificationsChannelToggleRow'>
                         <span className='notificationsChannelToggleText'>
-                          Присылать напоминания сюда
+                          {t('Присылать напоминания сюда', 'Send reminders here')}
                         </span>
                         <label className='notificationsSwitch'>
                           <input
                             type='checkbox'
                             checked={channel.notificationsEnabled}
                             disabled={Boolean(busy)}
-                            aria-label={`Присылать напоминания в ${title}`}
+                            aria-label={t(`Присылать напоминания в ${title}`, `Send reminders to ${title}`)}
                             onChange={event => handleToggleChannel(channel, event.target.checked)}
                           />
                           <span className='notificationsSwitchTrack' aria-hidden='true' />
@@ -413,17 +449,19 @@ function NotificationChannelsDialog({ onClose }) {
                           onClick={() => handleUnlink(channel)}
                           disabled={Boolean(busy)}
                         >
-                          {isBusy && busy.startsWith('unlink:') ? 'Отвязываем…' : 'Отвязать'}
+                          {isBusy && busy.startsWith('unlink:') ? t('Отвязываем…', 'Disconnecting…') : t('Отвязать', 'Disconnect')}
                         </button>
                       </div>
                     </>
                   ) : linkCode ? (
                     <>
                       <p className='notificationsChannelText'>
-                        Откройте бота по ссылке — подключение произойдёт автоматически.
-                        Если бот не открылся, отправьте ему код.
+                        {t(
+                          'Откройте бота по ссылке — подключение произойдёт автоматически. Если бот не открылся, отправьте ему код.',
+                          'Open the bot via the link — the connection will happen automatically. If the bot did not open, send it the code.'
+                        )}
                       </p>
-                      <p className='notificationsChannelCode' aria-label={`Код подключения ${linkCode.code}`}>
+                      <p className='notificationsChannelCode' aria-label={t(`Код подключения ${linkCode.code}`, `Connection code ${linkCode.code}`)}>
                         {linkCode.code}
                       </p>
                       <div className='notificationsChannelActions'>
@@ -433,7 +471,7 @@ function NotificationChannelsDialog({ onClose }) {
                           target='_blank'
                           rel='noopener noreferrer'
                         >
-                          Открыть {title}
+                          {t('Открыть ', 'Open ')}{title}
                         </a>
                         <button
                           type='button'
@@ -441,7 +479,7 @@ function NotificationChannelsDialog({ onClose }) {
                           onClick={() => handleCheck(channel)}
                           disabled={Boolean(busy)}
                         >
-                          {isBusy && busy.startsWith('check:') ? 'Проверяем…' : 'Проверить подключение'}
+                          {isBusy && busy.startsWith('check:') ? t('Проверяем…', 'Checking…') : t('Проверить подключение', 'Check connection')}
                         </button>
                       </div>
                     </>
@@ -453,7 +491,7 @@ function NotificationChannelsDialog({ onClose }) {
                         onClick={() => handleConnect(channel)}
                         disabled={Boolean(busy)}
                       >
-                        {isBusy && busy.startsWith('link:') ? 'Получаем код…' : 'Подключить'}
+                        {isBusy && busy.startsWith('link:') ? t('Получаем код…', 'Getting code…') : t('Подключить', 'Connect')}
                       </button>
                     </div>
                   )}
@@ -476,27 +514,33 @@ function NotificationChannelsDialog({ onClose }) {
                   <img src={mailIcon} alt='' />
                 </span>
                 <div className='notificationsChannelHeading'>
-                  <h3>Почта</h3>
+                  <h3>{t('Почта', 'Email')}</h3>
                   <p className='notificationsChannelState'>
                     {emailKnown
                       ? emailEnabled
-                        ? `Письма включены${user.email ? ` · ${user.email}` : ''}`
-                        : 'Письма о растениях отключены'
-                      : 'Проверяем настройки почты…'}
+                        ? t(
+                            `Письма включены${user.email ? ` · ${user.email}` : ''}`,
+                            `Emails on${user.email ? ` · ${user.email}` : ''}`
+                          )
+                        : t('Письма о растениях отключены', 'Plant emails are off')
+                      : t('Проверяем настройки почты…', 'Checking email settings…')}
                   </p>
                 </div>
               </div>
               <p className='notificationsChannelText'>
-                Редкие письма о растениях и новостях «Лейки». Отписаться можно в один клик в любом письме.
+                {t(
+                  'Редкие письма о растениях и новостях «Лейки». Отписаться можно в один клик в любом письме.',
+                  'Occasional emails about plants and Watered news. You can unsubscribe in one click from any email.'
+                )}
               </p>
               <div className='notificationsChannelToggleRow'>
-                <span className='notificationsChannelToggleText'>Получать письма</span>
+                <span className='notificationsChannelToggleText'>{t('Получать письма', 'Receive emails')}</span>
                 <label className='notificationsSwitch'>
                   <input
                     type='checkbox'
                     checked={emailEnabled}
                     disabled={!emailKnown || emailBusy}
-                    aria-label='Получать письма о растениях'
+                    aria-label={t('Получать письма о растениях', 'Receive plant emails')}
                     onChange={event => handleEmailToggle(event.target.checked)}
                   />
                   <span className='notificationsSwitchTrack' aria-hidden='true' />
@@ -520,7 +564,7 @@ function NotificationChannelsDialog({ onClose }) {
             className='notificationsSheetDone'
             onClick={onClose}
           >
-            Готово
+            {t('Готово', 'Done')}
           </button>
         </div>
       </section>

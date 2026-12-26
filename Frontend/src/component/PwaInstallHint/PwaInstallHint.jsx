@@ -14,6 +14,7 @@ import {
 } from '../../utils/overlayQueue.js'
 import './PwaInstallHint.css'
 import './dark-theme.css'
+import { t } from '../../i18n/ui.js'
 
 const DISMISSED_UNTIL_KEY = 'pwa_install_hint_dismissed_until'
 const DISMISS_DURATION = 30 * 24 * 60 * 60 * 1000
@@ -171,25 +172,33 @@ function PwaInstallHint() {
     return (
         <aside
             className='pwaInstallHint'
-            aria-label='Установка приложения'
+            aria-label={t('Установка приложения', 'Install app')}
             data-overlay='pwa'
         >
             <span className='pwaInstallHintIcon' aria-hidden='true'>↗</span>
             <div className='pwaInstallHintContent'>
                 <p className='pwaInstallHintTitle'>
                     {needsIOSInstructions
-                        ? 'Добавьте «Лейку» на экран «Домой»'
-                        : 'Установите «Лейку» на устройство'}
+                        ? t('Добавьте «Лейку» на экран «Домой»', 'Add Watered to your Home Screen')
+                        : t('Установите «Лейку» на устройство', 'Install Watered on your device')}
                 </p>
                 <p className='pwaInstallHintDescription'>
                     {needsIOSInstructions
-                        ? 'Открывайте приложение одним касанием и держите уход под рукой.'
-                        : 'Быстрый доступ к растениям и напоминаниям прямо с экрана устройства.'}
+                        ? t(
+                            'Открывайте приложение одним касанием и держите уход под рукой.',
+                            'Open the app with a single tap and keep plant care close at hand.'
+                        )
+                        : t(
+                            'Быстрый доступ к растениям и напоминаниям прямо с экрана устройства.',
+                            'Quick access to your plants and reminders right from your device screen.'
+                        )}
                 </p>
                 {showInstructions && needsIOSInstructions && (
                     <p className='pwaInstallHintInstructions'>
-                        В Safari нажмите «Поделиться», затем «На экран Домой».
-                        После установки откройте «Лейку» с нового значка.
+                        {t(
+                            'В Safari нажмите «Поделиться», затем «На экран Домой». После установки откройте «Лейку» с нового значка.',
+                            'In Safari, tap Share, then Add to Home Screen. After installing, open Watered from its new icon.'
+                        )}
                     </p>
                 )}
                 {needsIOSInstructions && (
@@ -198,7 +207,9 @@ function PwaInstallHint() {
                         type='button'
                         onClick={() => setShowInstructions(value => !value)}
                     >
-                        {showInstructions ? 'Скрыть инструкцию' : 'Как добавить'}
+                        {showInstructions
+                            ? t('Скрыть инструкцию', 'Hide instructions')
+                            : t('Как добавить', 'How to add')}
                     </button>
                 )}
                 {!needsIOSInstructions && (
@@ -208,14 +219,14 @@ function PwaInstallHint() {
                         onClick={install}
                         disabled={installing}
                     >
-                        {installing ? 'Открываем…' : 'Установить'}
+                        {installing ? t('Открываем…', 'Opening…') : t('Установить', 'Install')}
                     </button>
                 )}
             </div>
             <button
                 className='pwaInstallHintDismiss'
                 type='button'
-                aria-label='Скрыть подсказку установки'
+                aria-label={t('Скрыть подсказку установки', 'Hide install hint')}
                 onClick={dismiss}
             >
                 ×

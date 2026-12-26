@@ -619,7 +619,69 @@ function orchid() {
   return parts
 }
 
+function jade() {
+  const parts = [stroke('M400 448 V174 M400 360 L292 248 M400 312 L511 206', 17)]
+  for (const [x, y] of [[400, 150], [400, 227], [292, 245], [511, 203], [332, 310], [469, 282]]) {
+    for (const sign of [-1, 1]) {
+      parts.push(el('ellipse', { rx: 30, ry: 51, fill: SAGE, stroke: INK, 'stroke-width': 4,
+        transform: tf(x + sign * 36, y - 18, sign * 51) }))
+    }
+  }
+  return parts
+}
+
+function cactus() {
+  const parts = []
+  for (const [x, y, w, h] of [[400, 296, 122, 176], [297, 389, 54, 74], [514, 366, 60, 94]]) {
+    for (const factor of [1, 0.68, 0.3]) {
+      parts.push(el('ellipse', { cx: x, cy: y, rx: w * factor, ry: h, fill: SAGE, stroke: INK, 'stroke-width': 4 }))
+    }
+    for (const dx of [-0.6, 0, 0.6]) {
+      for (const dy of [-0.55, -0.22, 0.11, 0.44]) {
+        parts.push(el('circle', { cx: x + dx * w, cy: y + dy * h, r: 5, fill: CREAM }))
+      }
+    }
+  }
+  return parts
+}
+
+function uprightLeaves(type) {
+  const parts = []
+  const aloe = type === 'aloe'
+  for (const angle of [0, -25, 29, -52, 55, -12, 14]) {
+    const length = 335 - Math.abs(angle) * 1.65
+    const base = aloe ? 0 : length * 0.36
+    const tip = length - base
+    const leaf = [
+      stroke('M0 0 V-' + base, 7),
+      el('path', { d: absoluteBlade(0, -base, aloe ? 65 : 123, tip, 0),
+        fill: angle < 0 ? SAGE : '#94aa91', stroke: INK, 'stroke-width': 4 }),
+      stroke('M0 -' + base + ' V-' + (length - 13), 3)
+    ]
+    if (type === 'calathea') {
+      for (let k = 1; k < 5; k++) {
+        const y = -base - tip * k / 6
+        leaf.push(stroke('M-34 ' + (y - 19) + ' L0 ' + y + ' L34 ' + (y - 19), 5, CREAM))
+      }
+    }
+    parts.push(g(leaf, { transform: tf(400, 440, angle) }))
+  }
+  if (type === 'anthurium') {
+    for (const angle of [-18, 19]) {
+      parts.push(g([stroke('M0 0 V-278', 6),
+        el('path', { d: 'M0 -250 Q-91 -284 0 -363 Q91 -284 0 -250Z', fill: '#cf706d', stroke: INK, 'stroke-width': 4 }),
+        stroke('M0 -265 L-13 -323', 10, CREAM)], { transform: tf(400, 440, angle) }))
+    }
+  }
+  return parts
+}
+
 const ILLUSTRATIONS = [
+  { slug: 'jade-plant', label: 'толстянка с парными листьями', draw: jade },
+  { slug: 'aloe-vera', label: 'розетка алоэ', draw: () => uprightLeaves('aloe') },
+  { slug: 'mammillaria', label: 'кактус с боковыми побегами', draw: cactus },
+  { slug: 'anthurium', label: 'антуриум с красными покрывалами', draw: () => uprightLeaves('anthurium') },
+  { slug: 'calathea', label: 'калатея с полосатыми листьями', draw: () => uprightLeaves('calathea') },
   { slug: 'monstera', label: 'крупные рассечённые листья на длинных черешках', draw: monstera },
   { slug: 'ficus-benjamina', label: 'древесный ствол с ветвями и множество мелких овальных листьев', draw: ficus },
   { slug: 'sansevieria', label: 'пучок вертикальных мечевидных листьев с поперечными полосами', draw: sansevieria },

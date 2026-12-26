@@ -2,12 +2,12 @@
     "scripts": {
         "start": "node index.js",
         "dev": "node --watch index.js",
-        "test": "node --test",
-        "test:integration": "node --test --test-concurrency=1 \"integration/**/*.test.js\"",
+        "test": "node --test --test-force-exit",
+        "test:integration": "node --test --test-force-exit --test-concurrency=1 \"integration/**/*.test.js\"",
         "lint": "eslint ."
     },
     "name": "backend",
-    "version": "1.4.1",
+    "version": "1.7.0",
     "description": "",
     "main": "server.js",
     "keywords": [],

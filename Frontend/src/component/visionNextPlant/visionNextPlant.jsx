@@ -14,6 +14,7 @@ import {
   careGroupFor,
   careTitleFor
 } from '../../utils/careEvents.js'
+import { t } from '../../i18n/ui.js'
 
 const CARE_GROUP_ICONS = {
   feed: '🌱',
@@ -30,12 +31,14 @@ function careGroupClass (actionCode) {
 }
 
 function pluralizeCare (n) {
-  const abs = Math.abs(n) % 100
+  const value = Math.abs(Number(n))
+  const abs = value % 100
   const last = abs % 10
-  if (abs > 10 && abs < 20) return 'уходов'
-  if (last === 1) return 'уход'
-  if (last >= 2 && last <= 4) return 'ухода'
-  return 'уходов'
+  const en = value === 1 ? 'care action' : 'care actions'
+  if (abs > 10 && abs < 20) return t('уходов', en)
+  if (last === 1) return t('уход', en)
+  if (last >= 2 && last <= 4) return t('ухода', en)
+  return t('уходов', en)
 }
 
 function getCareTimeLabel (event) {
@@ -47,21 +50,25 @@ function getCareTimeLabel (event) {
 }
 
 function pluralizePlants (n) {
-  const abs = Math.abs(n) % 100
+  const value = Math.abs(Number(n))
+  const abs = value % 100
   const last = abs % 10
-  if (abs > 10 && abs < 20) return 'растений'
-  if (last === 1) return 'растение'
-  if (last >= 2 && last <= 4) return 'растения'
-  return 'растений'
+  const en = value === 1 ? 'plant' : 'plants'
+  if (abs > 10 && abs < 20) return t('растений', en)
+  if (last === 1) return t('растение', en)
+  if (last >= 2 && last <= 4) return t('растения', en)
+  return t('растений', en)
 }
 
 function pluralizeDays (n) {
-  const abs = Math.abs(n) % 100
+  const value = Math.abs(Number(n))
+  const abs = value % 100
   const last = abs % 10
-  if (abs > 10 && abs < 20) return 'дней'
-  if (last === 1) return 'день'
-  if (last >= 2 && last <= 4) return 'дня'
-  return 'дней'
+  const en = value === 1 ? 'day' : 'days'
+  if (abs > 10 && abs < 20) return t('дней', en)
+  if (last === 1) return t('день', en)
+  if (last >= 2 && last <= 4) return t('дня', en)
+  return t('дней', en)
 }
 
 function getWateringTime (timeOfDay) {
@@ -95,8 +102,8 @@ function getPlantPhoto (plant) {
 
 function formatWateringCycle (days) {
   if (!days || days <= 0) return null
-  if (days === 1) return 'Ежедневно'
-  return `каждые ${days} ${pluralizeDays(days)}`
+  if (days === 1) return t('Ежедневно', 'Daily')
+  return t(`каждые ${days} ${pluralizeDays(days)}`, `every ${days} ${pluralizeDays(days)}`)
 }
 
 function getMissedTimeLabel (event) {
@@ -104,7 +111,7 @@ function getMissedTimeLabel (event) {
     return `${event.days_late} ${pluralizeDays(event.days_late)}`
   }
   if (Number.isFinite(event?.hours_late) && event.hours_late > 0) {
-    return `${event.hours_late} ч`
+    return t(`${event.hours_late} ч`, `${event.hours_late} h`)
   }
   if (event?.scheduled_for) {
     return getPastTime(event.scheduled_for)
@@ -167,7 +174,7 @@ function VisionNextPlant ({
       console.error('Ошибка отметки просроченного полива:', error)
       setWaterError({
         iso: dayIso,
-        message: 'Не удалось отметить полив. Попробуйте ещё раз.'
+        message: t('Не удалось отметить полив. Попробуйте ещё раз.', 'Could not mark the watering. Please try again.')
       })
     }
   }
@@ -187,14 +194,14 @@ function VisionNextPlant ({
         setCareError({
           iso: dayIso,
           message:
-            result.message || 'Не удалось отменить действие ухода. Попробуйте ещё раз.'
+            result.message || t('Не удалось отменить действие ухода. Попробуйте ещё раз.', 'Could not cancel the care action. Please try again.')
         })
       }
     } catch (error) {
       console.error('Ошибка отмены действия ухода:', error)
       setCareError({
         iso: dayIso,
-        message: 'Не удалось отменить действие ухода. Попробуйте ещё раз.'
+        message: t('Не удалось отменить действие ухода. Попробуйте ещё раз.', 'Could not cancel the care action. Please try again.')
       })
     } finally {
       setCareBusyId(null)
@@ -205,22 +212,22 @@ function VisionNextPlant ({
   if (wateredEvents.length) {
     counterParts.push(
       wateredEvents.length === 1
-        ? '1 полито'
-        : `${wateredEvents.length} полито`
+        ? t('1 полито', '1 watered')
+        : t(`${wateredEvents.length} полито`, `${wateredEvents.length} watered`)
     )
   }
   if (overdueEvents.length) {
     counterParts.push(
       overdueEvents.length === 1
-        ? '1 просрочено'
-        : `${overdueEvents.length} просрочено`
+        ? t('1 просрочено', '1 overdue')
+        : t(`${overdueEvents.length} просрочено`, `${overdueEvents.length} overdue`)
     )
   }
   if (skippedEvents.length) {
     counterParts.push(
       skippedEvents.length === 1
-        ? '1 пропущено'
-        : `${skippedEvents.length} пропущено`
+        ? t('1 пропущено', '1 skipped')
+        : t(`${skippedEvents.length} пропущено`, `${skippedEvents.length} skipped`)
     )
   }
   if (careEvents.length) {
@@ -232,14 +239,16 @@ function VisionNextPlant ({
     counterParts.push(
       `${plannedCareEvents.length} ${pluralizeCare(
         plannedCareEvents.length
-      )} ${plannedCareEvents.length === 1 ? 'запланирован' : 'запланировано'}`
+      )} ${plannedCareEvents.length === 1
+        ? t('запланирован', 'planned')
+        : t('запланировано', 'planned')}`
     )
   }
   if (pendingCount) {
     counterParts.push(
       pendingCount === 1
-        ? '1 растение ждёт полива'
-        : `${pendingCount} ${pluralizePlants(pendingCount)} ждут полива`
+        ? t('1 растение ждёт полива', '1 plant needs watering')
+        : t(`${pendingCount} ${pluralizePlants(pendingCount)} ждут полива`, `${pendingCount} ${pluralizePlants(pendingCount)} need watering`)
     )
   }
 
@@ -310,20 +319,20 @@ function VisionNextPlant ({
             <div className='descriptionOfplantsPreview__name'>
               {isWatered && (
                 <>
-                  <p>Полито</p>
+                  <p>{t('Полито', 'Watered')}</p>
                 </>
               )}
               {isMissed && (
                 <>
                   <p className='descriptionOfplantsPreview__name--overdue'>
-                    {isSkipped ? 'Пропущено' : 'Просрочено'}
+                    {isSkipped ? t('Пропущено', 'Skipped') : t('Просрочено', 'Overdue')}
                   </p>
                   {plant.species && <p>{plant.species}</p>}
                 </>
               )}
               {isFutureRow && (
                 <>
-                  <p>Цикл:</p>
+                  <p>{t('Цикл:', 'Cycle:')}</p>
                   <p>{formatWateringCycle(plant.watering_interval_days)}</p>
                 </>
               )}
@@ -348,20 +357,20 @@ function VisionNextPlant ({
               className='plantsPreview__water'
               disabled={Boolean(wateringPlantId)}
               aria-busy={isWatering}
-              aria-label={`Отметить полив растения «${plant.name}»`}
+              aria-label={t(`Отметить полив растения «${plant.name}»`, `Mark watering for plant “${plant.name}”`)}
               onClick={() => handleWaterPlant(plant.id, scheduledFor)}
             >
               {isWatering && (
                 <span className='plantsPreview__waterSpinner' aria-hidden='true' />
               )}
-              {isWatering ? 'Поливаем…' : 'Полить'}
+              {isWatering ? t('Поливаем…', 'Watering…') : t('Полить', 'Water')}
             </button>
           )}
           {isWatered && Number.isInteger(wateringLogId) && (
             <button
               type='button'
               className='plantsPreview__delete'
-              aria-label={`Удалить запись о поливе растения «${plant.name}»`}
+              aria-label={t(`Удалить запись о поливе растения «${plant.name}»`, `Delete the watering record for plant “${plant.name}”`)}
               onClick={() =>
                 setDeleteTarget({
                   plantId: plant.id,
@@ -370,7 +379,7 @@ function VisionNextPlant ({
                 })
               }
             >
-              Удалить
+              {t('Удалить', 'Delete')}
             </button>
           )}
         </div>
@@ -382,11 +391,11 @@ function VisionNextPlant ({
     const plant = event?.plant ?? null
     const actionCode = event?.action_code ?? event?.actionCode
     const group = careGroupClass(actionCode)
-    const title = event?.title || careTitleFor(actionCode) || 'Уход'
+    const title = event?.title || careTitleFor(actionCode) || t('Уход', 'Care')
     const summary = careEventSummary(event)
     const timeLabel = getCareTimeLabel(event)
     const logId = event?.log_id ?? event?.id ?? null
-    const plantName = plant?.name ?? 'Растение'
+    const plantName = plant?.name ?? t('Растение', 'Plant')
     const isBusy = careBusyId !== null && careBusyId === logId
 
     return (
@@ -421,10 +430,10 @@ function VisionNextPlant ({
               className='plantsPreview__delete'
               disabled={careBusyId !== null}
               aria-busy={isBusy}
-              aria-label={`Отменить ${title.toLowerCase()} растения «${plantName}»`}
+              aria-label={t(`Отменить ${title.toLowerCase()} растения «${plantName}»`, `Cancel ${title.toLowerCase()} for plant “${plantName}”`)}
               onClick={() => handleCancelCare(event)}
             >
-              {isBusy ? 'Отменяем…' : 'Отменить'}
+              {isBusy ? t('Отменяем…', 'Cancelling…') : t('Отменить', 'Cancel')}
             </button>
           )}
         </div>
@@ -436,8 +445,8 @@ function VisionNextPlant ({
     const plant = event?.plant ?? null
     const actionCode = event?.action_code ?? event?.actionCode
     const group = careGroupClass(actionCode)
-    const title = event?.title || careTitleFor(actionCode) || 'Уход'
-    const plantName = plant?.name || 'Растение'
+    const title = event?.title || careTitleFor(actionCode) || t('Уход', 'Care')
+    const plantName = plant?.name || t('Растение', 'Plant')
 
     return (
       <li
@@ -459,7 +468,7 @@ function VisionNextPlant ({
           </div>
         </div>
         <div className='plantsPreview__actions'>
-          <span className='carePlannedBadge'>Запланировано</span>
+          <span className='carePlannedBadge'>{t('Запланировано', 'Planned')}</span>
         </div>
       </li>
     )
@@ -488,7 +497,7 @@ function VisionNextPlant ({
                     <span />
                     {isEmpty ? (
                       <p className='selectDayPlants selectDayPlants--empty'>
-                        Событий нет
+                        {t('Событий нет', 'No events')}
                       </p>
                     ) : isPast ? (
                       <p className='selectDayPlants selectDayPlants--past'>
@@ -500,7 +509,7 @@ function VisionNextPlant ({
                   </div>
                 </>
               ) : (
-                <p className='selectDayCheck'>Выберите день</p>
+                <p className='selectDayCheck'>{t('Выберите день', 'Select a day')}</p>
               )}
             </div>
             {waterErrorMessage && (
@@ -521,11 +530,10 @@ function VisionNextPlant ({
                   className='headerImgOfselectDayEmpty'
                 />
                 <p className='headerselectDayEmpty'>
-                  В этот день ничего не произошло
+                  {t('В этот день ничего не произошло', 'Nothing happened on this day')}
                 </p>
                 <p>
-                  Здесь появятся поливы и добавленные растения. Можно добавить
-                  запись вручную или посмотреть другую дату.
+                  {t('Здесь появятся поливы и добавленные растения. Можно добавить запись вручную или посмотреть другую дату.', 'Waterings and added plants will appear here. You can add an entry manually or view another date.')}
                 </p>
                 {nextWatering && (
                   <button
@@ -535,7 +543,7 @@ function VisionNextPlant ({
                   >
                     <div>
                       <p className='selectDayEmptyNext__label'>
-                        Ближайший полив:
+                        {t('Ближайший полив:', 'Next watering:')}
                       </p>
                       <p className='selectDayEmptyNext__date'>
                         {nextWatering.label}
@@ -603,10 +611,9 @@ function VisionNextPlant ({
               alt=''
               className='wateringDeleteDialog__icon'
             />
-            <h2 id='watering-delete-title'>Удалить запись о поливе?</h2>
+            <h2 id='watering-delete-title'>{t('Удалить запись о поливе?', 'Delete watering record?')}</h2>
             <p id='watering-delete-description'>
-              Полив растения «{deleteTarget.plantName}» будет удалён. Это
-              действие нельзя отменить. Полив будет удален.
+              {t(`Полив растения «${deleteTarget.plantName}» будет удалён. Это действие нельзя отменить. Полив будет удален.`, `Watering for “${deleteTarget.plantName}” will be deleted. This action cannot be undone. The watering will be removed.`)}
             </p>
             <div className='wateringDeleteDialog__actions'>
               <button
@@ -615,7 +622,7 @@ function VisionNextPlant ({
                 disabled={Boolean(deletingWateringId)}
                 onClick={() => setDeleteTarget(null)}
               >
-                Отмена
+                {t('Отмена', 'Cancel')}
               </button>
               <button
                 type='button'
@@ -623,7 +630,7 @@ function VisionNextPlant ({
                 disabled={Boolean(deletingWateringId)}
                 onClick={handleConfirmDelete}
               >
-                {deletingWateringId ? 'Удаляем…' : 'Удалить'}
+                {deletingWateringId ? t('Удаляем…', 'Deleting…') : t('Удалить', 'Delete')}
               </button>
             </div>
           </section>

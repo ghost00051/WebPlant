@@ -3,6 +3,7 @@ import {
   CARE_METHOD_LABELS,
   careTitleFor
 } from './careEvents.js'
+import { t } from '../i18n/ui.js'
 
 export const PRODUCT_SUGGESTIONS = Object.freeze([
   'Покон',
@@ -11,18 +12,47 @@ export const PRODUCT_SUGGESTIONS = Object.freeze([
   'Bona Forte'
 ])
 
-export const OTHER_CARE_ACTIONS = Object.freeze([
-  { code: 'leaf_clean', label: careTitleFor('leaf_clean') },
-  { code: 'rotate', label: careTitleFor('rotate') },
-  { code: 'pest_check', label: careTitleFor('pest_check') },
-  { code: 'humidity_support', label: careTitleFor('humidity_support') }
-])
+function defineLabel(entry, readLabel) {
+  Object.defineProperty(entry, 'label', {
+    enumerable: true,
+    get: readLabel
+  })
+  return Object.freeze(entry)
+}
+
+export const OTHER_CARE_ACTIONS = Object.freeze(
+  ['leaf_clean', 'rotate', 'pest_check', 'humidity_support'].map(code =>
+    defineLabel({ code }, () => careTitleFor(code))
+  )
+)
+
+export const ALL_PLANTS_VALUE = 'all'
 
 export const careActionTabs = Object.freeze([
-  { id: 'fertilize', label: careTitleFor('fertilize') },
-  { id: 'spray', label: careTitleFor('spray') },
-  { id: 'other', label: 'Другой уход' }
+  defineLabel({ id: 'fertilize' }, () => careTitleFor('fertilize')),
+  defineLabel({ id: 'spray' }, () => careTitleFor('spray')),
+  defineLabel({ id: 'other' }, () => t('Другой уход', 'Other care'))
 ])
+
+export function careActionTargetPlantIds(selection, plants) {
+  const result = []
+  const seen = new Set()
+  const push = value => {
+    const id = toPositiveInt(value)
+    if (id && !seen.has(id)) {
+      seen.add(id)
+      result.push(id)
+    }
+  }
+
+  if (selection === ALL_PLANTS_VALUE) {
+    for (const plant of Array.isArray(plants) ? plants : []) push(plant?.id)
+    return result
+  }
+
+  push(selection)
+  return result
+}
 
 const PRODUCT_MAX_LENGTH = 160
 const DOSE_MAX_LENGTH = 120
@@ -42,6 +72,11 @@ const MONTHS_GENITIVE = [
   'октября',
   'ноября',
   'декабря'
+]
+
+const EN_MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
 ]
 
 function trimmedText(value) {
@@ -121,7 +156,10 @@ export function formatCareDate(value) {
     parsed = parseDate(value)
   }
   if (!parsed) return ''
-  return `${parsed.getDate()} ${MONTHS_GENITIVE[parsed.getMonth()]}`
+  return t(
+    `${parsed.getDate()} ${MONTHS_GENITIVE[parsed.getMonth()]}`,
+    `${EN_MONTHS[parsed.getMonth()]} ${parsed.getDate()}`
+  )
 }
 
 export function formatCareSummary(item) {
@@ -158,22 +196,28 @@ function resolvePerformedAt(value, now = new Date()) {
 export function buildCareActionPayload(input = {}, options = {}) {
   const plantId = toPositiveInt(input.plantId)
   if (!plantId) {
-    return { ok: false, error: 'Выберите растение.' }
+    return { ok: false, error: t('Выберите растение.', 'Select a plant.') }
   }
 
   const actionCode = trimmedText(input.actionCode)
   if (!CARE_ACTION_CODES.includes(actionCode)) {
-    return { ok: false, error: 'Выберите тип ухода.' }
+    return { ok: false, error: t('Выберите тип ухода.', 'Select a care type.') }
   }
 
   const rawProduct = trimmedText(input.product)
   if (actionCode === 'fertilize' && !rawProduct) {
-    return { ok: false, error: 'Укажите, чем подкармливали.' }
+    return {
+      ok: false,
+      error: t('Укажите, чем подкармливали.', 'Enter what you fed the plant with.')
+    }
   }
   if (rawProduct.length > PRODUCT_MAX_LENGTH) {
     return {
       ok: false,
-      error: `Название средства должно быть короче ${PRODUCT_MAX_LENGTH} символов.`
+      error: t(
+        `Название средства должно быть короче ${PRODUCT_MAX_LENGTH} символов.`,
+        `The product name must be shorter than ${PRODUCT_MAX_LENGTH} characters.`
+      )
     }
   }
 
@@ -181,7 +225,10 @@ export function buildCareActionPayload(input = {}, options = {}) {
   if (dose.length > DOSE_MAX_LENGTH) {
     return {
       ok: false,
-      error: `Дозировка должна быть короче ${DOSE_MAX_LENGTH} символов.`
+      error: t(
+        `Дозировка должна быть короче ${DOSE_MAX_LENGTH} символов.`,
+        `The dosage must be shorter than ${DOSE_MAX_LENGTH} characters.`
+      )
     }
   }
 
@@ -189,13 +236,19 @@ export function buildCareActionPayload(input = {}, options = {}) {
   if (note.length > NOTE_MAX_LENGTH) {
     return {
       ok: false,
-      error: `Заметка должна быть короче ${NOTE_MAX_LENGTH} символов.`
+      error: t(
+        `Заметка должна быть короче ${NOTE_MAX_LENGTH} символов.`,
+        `The note must be shorter than ${NOTE_MAX_LENGTH} characters.`
+      )
     }
   }
 
   const method = trimmedText(input.method)
   if (method && !Object.hasOwn(CARE_METHOD_LABELS, method)) {
-    return { ok: false, error: 'Неизвестный способ опрыскивания.' }
+    return {
+      ok: false,
+      error: t('Неизвестный способ опрыскивания.', 'Unknown spraying method.')
+    }
   }
 
   const performedAtSource = input.performedAt ?? input.performed_at
@@ -204,7 +257,10 @@ export function buildCareActionPayload(input = {}, options = {}) {
     ? resolvePerformedAt(performedAtSource, fallbackNow)
     : fallbackNow
   if (!performedAt) {
-    return { ok: false, error: 'Укажите корректную дату ухода.' }
+    return {
+      ok: false,
+      error: t('Укажите корректную дату ухода.', 'Enter a valid care date.')
+    }
   }
 
   let notificationId = null
@@ -212,7 +268,13 @@ export function buildCareActionPayload(input = {}, options = {}) {
   if (rawNotificationId !== null && rawNotificationId !== undefined && rawNotificationId !== '') {
     notificationId = toPositiveInt(rawNotificationId)
     if (!notificationId) {
-      return { ok: false, error: 'Некорректная ссылка на уведомление.' }
+      return {
+        ok: false,
+        error: t(
+          'Некорректная ссылка на уведомление.',
+          'Invalid notification link.'
+        )
+      }
     }
   }
 

@@ -50,7 +50,6 @@ function ownerOf (pod) {
   const kind = asString(owner.kind).toLowerCase()
   const name = asString(owner.name)
   if (!kind || !name) return null
-  // ReplicaSet — это Deployment с хешем в имени: в панели полезнее исходное имя.
   if (kind === 'replicaset') {
     const deployment = name.replace(/-[a-z0-9]{6,10}$/i, '')
     return deployment && deployment !== name ? `deployment/${deployment}` : `replicaset/${name}`
@@ -87,7 +86,8 @@ function waitingReason (statuses) {
 function lastTermination (statuses) {
   let worst = null
   for (const container of statuses) {
-    const terminated = container?.state?.terminated || container?.lastState?.terminated
+    const current = container?.state?.terminated
+    const terminated = current || container?.lastState?.terminated
     if (!terminated) continue
     const exitCode = Number(terminated.exitCode)
     if (!Number.isFinite(exitCode)) continue
@@ -96,7 +96,8 @@ function lastTermination (statuses) {
       exitCode,
       reason: asString(terminated.reason),
       message: asString(terminated.message),
-      oomKilled: terminated.reason === 'OOMKilled'
+      oomKilled: terminated.reason === 'OOMKilled',
+      current: Boolean(current)
     }
     if (!worst || candidate.exitCode > worst.exitCode) worst = candidate
   }
@@ -129,6 +130,20 @@ function describeProblem ({ phase, statuses, failing, terminated, scheduled }) {
 
   if (terminated && terminated.exitCode !== 0) {
     const reason = terminated.reason ? ` (${terminated.reason})` : ''
+
+    if (!terminated.current && phase === 'Running') {
+      if (terminated.oomKilled) {
+        return {
+          problem: `Перезапускался после нехватки памяти (код ${terminated.exitCode})`,
+          problemLevel: 'warn'
+        }
+      }
+      return {
+        problem: `Перезапускался: код ${terminated.exitCode}${reason}`,
+        problemLevel: 'ok'
+      }
+    }
+
     return {
       problem: `Контейнер ${terminated.container} завершился: код ${terminated.exitCode}${reason}`,
       problemLevel: 'error'
@@ -173,10 +188,6 @@ function describeProblem ({ phase, statuses, failing, terminated, scheduled }) {
   return { problem: 'Состояние пода неизвестно', problemLevel: 'warn' }
 }
 
-/**
- * Приводит под Kubernetes к той же строке, что отдаёт Docker-статистика:
- * админка рисует поды и контейнеры одной таблицей.
- */
 export function describePod (pod, { now = Date.now() } = {}) {
   const metadata = pod?.metadata || {}
   const status = pod?.status || {}

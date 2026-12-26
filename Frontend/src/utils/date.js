@@ -1,3 +1,5 @@
+import { getUiLang, t } from '../i18n/ui.js'
+
 const RU_MONTHS_NOMINATIVE = [
   'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
   'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь',
@@ -13,16 +15,29 @@ const RU_WEEKDAYS_FULL = [
   'четверг', 'пятница', 'суббота',
 ]
 
+const EN_MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+]
+
+const EN_WEEKDAYS = [
+  'Sunday', 'Monday', 'Tuesday', 'Wednesday',
+  'Thursday', 'Friday', 'Saturday',
+]
+
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})/
 
 const MS_PER_DAY = 86_400_000
 
 let relativeFormatter = null
+let relativeFormatterLang = ''
 
 function getRelativeFormatter() {
-  if (relativeFormatter) return relativeFormatter
+  const lang = getUiLang() === 'en' ? 'en' : 'ru'
+  if (relativeFormatter && relativeFormatterLang === lang) return relativeFormatter
   try {
-    relativeFormatter = new Intl.RelativeTimeFormat('ru', { numeric: 'auto' })
+    relativeFormatter = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' })
+    relativeFormatterLang = lang
   } catch {
     relativeFormatter = null
   }
@@ -242,6 +257,31 @@ export function buildDayView({ date, now = new Date(), plannedPlants = [], event
   }
 }
 
+export function buildMissedDayEvents(missedEntries, { excludePlantIds = [] } = {}) {
+  const excluded = new Set(
+    (Array.isArray(excludePlantIds) ? excludePlantIds : [])
+      .map(id => Number(id))
+      .filter(id => Number.isInteger(id))
+  )
+  const events = []
+
+  for (const entry of Array.isArray(missedEntries) ? missedEntries : []) {
+    const plant = entry?.plant
+    const id = Number(plant?.id)
+    if (!Number.isInteger(id) || excluded.has(id)) continue
+    excluded.add(id)
+    events.push({
+      kind: 'overdue',
+      plant,
+      scheduled_for: plant.next_watering_at ?? entry.dueDay ?? null,
+      hours_late: null,
+      days_late: Number.isFinite(entry.daysLate) ? entry.daysLate : null
+    })
+  }
+
+  return events
+}
+
 export function partitionScheduleDates(schedule, now = new Date()) {
   const planned = new Set()
   const missed = new Set()
@@ -310,27 +350,38 @@ export function dayOfMonth(value) {
 }
 
 export function weekdayName(value) {
-  return RU_WEEKDAYS_FULL[toDate(value).getDay()]
+  const day = toDate(value).getDay()
+  return t(RU_WEEKDAYS_FULL[day], EN_WEEKDAYS[day])
 }
 
 export function monthNominative(value) {
-  return RU_MONTHS_NOMINATIVE[toDate(value).getMonth()]
+  const month = toDate(value).getMonth()
+  return t(RU_MONTHS_NOMINATIVE[month], EN_MONTHS[month])
 }
 
 export function monthGenitive(value) {
-  return RU_MONTHS_GENITIVE[toDate(value).getMonth()]
+  const month = toDate(value).getMonth()
+  return t(RU_MONTHS_GENITIVE[month], EN_MONTHS[month])
 }
 
 export function relativeDayLabel(value, from = new Date()) {
   const difference = diffInDays(value, from)
 
-  if (difference === 0) return 'Сегодня'
-  if (difference === -1) return 'Вчера'
-  if (difference === 1) return 'Завтра'
+  if (difference === 0) return t('Сегодня', 'Today')
+  if (difference === -1) return t('Вчера', 'Yesterday')
+  if (difference === 1) return t('Завтра', 'Tomorrow')
 
   const formatter = getRelativeFormatter()
   if (formatter) {
     return capitalize(formatter.format(difference, 'day'))
+  }
+
+  if (getUiLang() === 'en') {
+    const englishAmount = Math.abs(difference)
+    const englishUnit = englishAmount === 1 ? 'day' : 'days'
+    return difference > 1
+      ? `In ${englishAmount} ${englishUnit}`
+      : `${englishAmount} ${englishUnit} ago`
   }
 
   const amount = Math.abs(difference)

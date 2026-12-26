@@ -23,6 +23,7 @@ import { syncUserTimeZone } from '../../utils/timeZone.js'
 import LogoMark from '../../assets/LogoMark.svg'
 import NotificationsBell from './NotificationsBell.jsx'
 import { TAB_ELEMENT_ID, TAB_PANEL_ID } from '../tools/tabs.js'
+import { t } from '../../i18n/ui.js'
 import './home.css'
 import './home.desktop.css'
 import './dark-theme.css'
@@ -34,7 +35,7 @@ function AppHeader ({ user, onProfileClick }) {
         <header className='desktopAppHeader'>
             <div className='desktopBrand'>
                 <img src={LogoMark} alt='' />
-                <span>Лейка</span>
+                <span>{t('Лейка', 'Watered')}</span>
             </div>
             <div className='desktopAccount'>
                 <NotificationsBell className='desktopNotifications' />
@@ -42,14 +43,14 @@ function AppHeader ({ user, onProfileClick }) {
                     type='button'
                     className='desktopProfileButton'
                     onClick={onProfileClick}
-                    aria-label={`Профиль: ${accountName}`}
+                    aria-label={t(`Профиль: ${accountName}`, `Profile: ${accountName}`)}
                 >
                     <span className='desktopAvatar'>
                         {(accountName || '?').charAt(0).toUpperCase()}
                     </span>
                     <span className='desktopProfileText'>
                         <strong>{accountName}</strong>
-                        <small>Садовод-любитель</small>
+                        <small>{t('Садовод-любитель', 'Hobby gardener')}</small>
                     </span>
                 </button>
             </div>
@@ -95,7 +96,10 @@ function Home() {
                     return
                 }
                 if (!res.ok) {
-                    throw new Error(`Ошибка проверки авторизации: HTTP ${res.status}`)
+                    throw new Error(t(
+                        `Ошибка проверки авторизации: HTTP ${res.status}`,
+                        `Authorization check failed: HTTP ${res.status}`
+                    ))
                 }
 
                 userData = await res.json()
@@ -104,7 +108,10 @@ function Home() {
                 if (cancelled) return
                 setUser(null)
                 setAuthError(
-                    'Сервер не ответил. Проверьте подключение и попробуйте ещё раз.'
+                    t(
+                        'Сервер не ответил. Проверьте подключение и попробуйте ещё раз.',
+                        'The server didn’t respond. Check your connection and try again.'
+                    )
                 )
                 setLoading(false)
                 return
@@ -226,7 +233,7 @@ function Home() {
     if (loading) {
         return (
             <main className='homeLoading' aria-busy='true'>
-                <p role='status'>Загружаем раздел…</p>
+                <p role='status'>{t('Загружаем раздел…', 'Loading this section…')}</p>
             </main>
         )
     }
@@ -235,14 +242,14 @@ function Home() {
             <main className='homeAuthError'>
                 <div className='homeAuthErrorContent' role='alert'>
                     <img className='homeAuthErrorLogo' src={LogoMark} alt='' />
-                    <h1 className='homeAuthErrorTitle'>Не удалось загрузить раздел</h1>
+                    <h1 className='homeAuthErrorTitle'>{t('Не удалось загрузить раздел', 'Couldn’t load this section')}</h1>
                     <p className='homeAuthErrorText'>{authError}</p>
                     <button
                         type='button'
                         className='homeAuthErrorRetry'
                         onClick={retryAuth}
                     >
-                        Повторить
+                        {t('Повторить', 'Try again')}
                     </button>
                 </div>
             </main>

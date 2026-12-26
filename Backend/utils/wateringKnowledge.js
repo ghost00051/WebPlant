@@ -2,9 +2,20 @@ export const APP_TIME_ZONE = process.env.APP_TIME_ZONE || 'Europe/Moscow'
 
 export const PLANT_GROUPS = [
     {
+        id: 'crassula_money_tree',
+        title: 'толстянка (денежное дерево)',
+        pattern: /толстянк|crassula|крассул|денежн[а-яё]*\s+дерев|money\s*tree|jade\s*plant/i,
+        intervalRange: [10, 18],
+        winterFactor: 1.6,
+        summerFactor: 0.9,
+        clue: 'толстые мясистые листья запасают воду; поливайте, когда грунт полностью просох',
+        question: 'Как быстро просыхает грунт: за неделю, за две или дольше? Проверяли палочкой или на вес горшка?',
+        timeOfDay: { winter: 'day', spring: 'morning', summer: 'morning', autumn: 'morning' }
+    },
+    {
         id: 'cactus_succulent',
         title: 'кактусы и суккуленты',
-        pattern: /кактус|cactus|суккулент|succulent|эхевери|echeveria|хаворти|haworthia|литопс|lithops|алоэ|aloe|толстянк|crassula|крассул|молоча|euphorbia|сансевиер|sansevieria|замиокулькас|zamioculcas|опунци|opuntia|маммилляри|mammillaria|астрофитум|astrophytum|седум|sedum|каланхоэ тереса/i,
+        pattern: /кактус|cactus|суккулент|succulent|эхевери|echeveria|хаворти|haworthia|литопс|lithops|алоэ|aloe|молоча|euphorbia|сансевиер|sansevieria|замиокулькас|zamioculcas|опунци|opuntia|маммилляри|mammillaria|астрофитум|astrophytum|седум|sedum|каланхоэ тереса/i,
         intervalRange: [14, 30],
         winterFactor: 1.8,
         summerFactor: 0.9,
