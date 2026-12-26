@@ -1,3 +1,4 @@
+import { EN_PLANT_NAV as EN_PLANTS } from '../../../data/plantsEn.js'
 
 export const EN_HOME_PATH = '/en'
 export const EN_PLANTS_PATH = '/en/plants'
@@ -11,22 +12,7 @@ export function enArticlePath(slug) {
     return `${EN_CARE_PATH}/${slug}`
 }
 
-export const EN_PLANTS = [
-    { slug: 'monstera', name: 'Monstera', intervalLabel: 'every 7–10 days' },
-    { slug: 'ficus-benjamina', name: 'Ficus benjamina', intervalLabel: 'every 5–7 days' },
-    { slug: 'sansevieria', name: 'Snake plant', intervalLabel: 'every 2–3 weeks' },
-    { slug: 'spathiphyllum', name: 'Peace lily', intervalLabel: 'every 4–7 days' },
-    { slug: 'zamioculcas', name: 'ZZ plant', intervalLabel: 'every 2–3 weeks' },
-    { slug: 'chlorophytum', name: 'Spider plant', intervalLabel: 'every 3–7 days' },
-    { slug: 'dracaena', name: 'Dracaena', intervalLabel: 'every 7–10 days' },
-    { slug: 'begonia', name: 'Begonia', intervalLabel: 'every 3–5 days' },
-    { slug: 'kalanchoe', name: 'Kalanchoe', intervalLabel: 'every 7–14 days' },
-    {
-        slug: 'orchid-phalaenopsis',
-        name: 'Moth orchid',
-        intervalLabel: 'every 5–7 days (by soaking)'
-    }
-]
+export { EN_PLANTS }
 
 export const EN_ARTICLES = [
     { slug: 'kak-ponyat-pora-polivat', title: "How to tell when it's time to water" },
