@@ -861,3 +861,7 @@
   outline: 3px solid var(--theme-focus-ring);
   outline-offset: 2px;
 }
+
+.profileAppVersion .ruStoreBadgeWrap {
+  margin: 36px 0 14px;
+}

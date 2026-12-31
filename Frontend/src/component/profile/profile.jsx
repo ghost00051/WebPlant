@@ -26,6 +26,7 @@ import { fetchWithTimeout } from '../../utils/fetchWithTimeout.js'
 import { FEEDBACK_EMAIL, getFeedbackMailto } from '../../utils/feedback.js'
 import { useTheme } from '../../context/useTheme.js'
 import GardenShareCard from '../gardenShare/GardenShareCard.jsx'
+import RuStoreBadge from '../RuStoreBadge/RuStoreBadge.jsx'
 import MessengerBots from '../messengerBots/MessengerBots.jsx'
 import { clearOfflineApiCache } from '../../utils/offlineQueue.js'
 import {
@@ -37,7 +38,7 @@ import CalendarIcon from '../../assets/CalendarIcon.svg'
 import dropletIcon from '../../assets/droplet.svg'
 import leafIcon from '../../assets/leaf.svg'
 import './dark-theme.css'
-import { t } from '../../i18n/ui.js'
+import { getUiLang, t } from '../../i18n/ui.js'
 
 const ACHIEVEMENT_ICONS = {
   calendar: CalendarIcon,
@@ -1155,6 +1156,7 @@ function Profile () {
         </div>
       )}
       <footer className='profileAppVersion'>
+        <RuStoreBadge lang={getUiLang()} />
         <p>{t('Версия приложения', 'App version')} {import.meta.env.VITE_APP_VERSION}</p>
         <p className='profileFeedback'>
           {t('Нашли баг или хотите предложить что-то своё? Напишите на', 'Found a bug or have an idea? Write to')}{' '}
