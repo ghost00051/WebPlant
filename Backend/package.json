@@ -7,7 +7,7 @@
         "lint": "eslint ."
     },
     "name": "backend",
-    "version": "1.7.0",
+        "version": "1.7.1",
     "description": "",
     "main": "server.js",
     "keywords": [],

@@ -2,6 +2,24 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версионирование — SemVer.
 
+## [1.8.2] — 2026-12-31
+
+Авторизация Android-приложения «Лейка».
+
+### Added
+
+- Мобильная авторизация: `POST /api/users/login` и `POST /api/users/registration` с заголовком `X-Client-Platform: android` (или `client: "android"` в теле) возвращают Bearer-пару `accessToken`/`refreshToken` и не ставят cookie. Новые `POST /api/mobile/auth/refresh` (одноразовая ротация refresh-токена) и `POST /api/mobile/auth/logout`.
+- Middleware принимает `Authorization: Bearer` для остальных эндпоинтов; refresh-токен в заголовке не принимается, изменяющие запросы с Bearer не требуют `Origin`.
+- Вход по ключу доступа из Android: `POST /api/users/passkey/login/finish` с `X-Client-Platform: android` выпускает Bearer-токены; проверка подписи принимает Android-origin `android:apk-key-hash:…` для сертификатов из новой переменной `ANDROID_PASSKEY_CERT_SHA256`.
+- Сброс пароля из приложения: `POST /api/users/password-reset/request` с `platform: "android"` отправляет в письме deep link `leika://reset-password?token=…`.
+- `/.well-known/assetlinks.json` для `checktheplants.ru` (Android App Links и passkey) с отпечатком debug-подписи приложения.
+- Тесты мобильных токенов, Android-origin passkey и Android-ссылки сброса; обновлена спецификация OpenAPI.
+
+### Notes
+
+- Версия Frontend — 1.8.2, Backend — 1.7.1. Веб-интерфейс не менялся, кроме добавления `assetlinks.json`.
+- Отпечаток подписи в `assetlinks.json` и `ANDROID_PASSKEY_CERT_SHA256` — от debug-сборки; перед релизом в RuStore заменить на release-сертификат.
+
 ## [1.8.1] — 2026-12-26
 
 - Счётчик видов и ссылки в подвале английской главной берутся из справочника. Вместо устаревших 10 растений отображаются все 15.

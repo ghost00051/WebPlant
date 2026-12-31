@@ -12,11 +12,12 @@ import Passkey from '../models/Passkey.js'
 import PasskeyChallenge from '../models/PasskeyChallenge.js'
 import User from '../models/userModels.js'
 import {
+    issueMobileTokens,
     revokeAuthTokens,
     setRememberedAuth,
     setSessionAuth
 } from '../utils/authTokens.js'
-import { getPasskeyConfig } from '../utils/passkeyConfig.js'
+import { androidPasskeyOrigins, getPasskeyConfig } from '../utils/passkeyConfig.js'
 import {
     buildGuestLinkSummary,
     describeGuestLinkSummary,
@@ -307,7 +308,14 @@ class PasskeyController {
 
     async finishAuthentication(req, res) {
         try {
+            const androidClient = String(req.get('x-client-platform') || '').toLowerCase() === 'android'
             const { _key, rememberMe, ...assertion } = req.body || {}
+            const androidOrigins = androidClient ? androidPasskeyOrigins() : []
+            if (androidClient && !androidOrigins.length) {
+                return res.status(503).json({
+                    message: 'Вход по ключу доступа в приложении пока не настроен. Войдите по паролю.'
+                })
+            }
             if (typeof _key !== 'string' || !_key || _key.length > 120) {
                 return res.status(400).json({ message: 'Некорректный ключ челленджа' })
             }
@@ -344,7 +352,9 @@ class PasskeyController {
                 verification = await verifyAuthenticationResponse({
                     response: assertion,
                     expectedChallenge: challengeRow.challenge,
-                    expectedOrigin: FRONTEND_ORIGINS,
+                    expectedOrigin: androidClient
+                        ? [...FRONTEND_ORIGINS, ...androidOrigins]
+                        : FRONTEND_ORIGINS,
                     expectedRPID: RP_ID,
                     credential: {
                         id: passkey.credential_id,
@@ -396,7 +406,10 @@ class PasskeyController {
             }
 
             await revokeAuthTokens(req.cookies)
-            if (rememberMe === true) {
+            let mobileTokens = null
+            if (androidClient) {
+                mobileTokens = await issueMobileTokens(user)
+            } else if (rememberMe === true) {
                 await setRememberedAuth(res, user)
             } else {
                 await setSessionAuth(res, user)
@@ -406,7 +419,8 @@ class PasskeyController {
             return res.json({
                 ok: true,
                 user: buildUserPayload(user),
-                guestLink
+                guestLink,
+                ...(mobileTokens || {})
             })
         } catch (error) {
             console.error('❌ finishAuthentication:', error)

@@ -18,6 +18,8 @@ import {
 } from "../utils/validation.js"
 import {
     clearAuthCookies,
+    issueMobileTokens,
+    readBearerToken,
     revokeAuthTokens,
     setRememberedAuth,
     setSessionAuth
@@ -64,7 +66,7 @@ const UNSUBSCRIBE_USER_ATTRIBUTES = [
 
 const LOGIN_DUMMY_PASSWORD_HASH = '$2b$10$hj9Vrl0XU3ali.GAVVyL5uiuoN661iTBVK4g3.NamL6w7jEuvodi.'
 
-function buildUserPayload(user) {
+export function buildUserPayload(user) {
     return {
         id: user.id,
         email: user.email,
@@ -78,6 +80,11 @@ function buildUserPayload(user) {
         marketing_email_opt_in: user.marketing_email_opt_in === true,
         createdAt: user.created_at ?? null
     }
+}
+
+function isAndroidClient(req) {
+    return String(req.get('x-client-platform') || '').toLowerCase() === 'android' ||
+        req.body?.client === 'android'
 }
 
 export async function linkGuestDataAfterAuth(userId, guestToken, source, deps = {}) {
@@ -218,6 +225,7 @@ class UserController {
     async registration(req, res) {
         let transaction
         try {
+            const androidClient = isAndroidClient(req)
             const {
                 email,
                 password,
@@ -387,7 +395,10 @@ class UserController {
             transaction = null
 
             await revokeAuthTokens(req.cookies)
-            if (rememberMe === true) {
+            let mobileTokens = null
+            if (androidClient) {
+                mobileTokens = await issueMobileTokens(user)
+            } else if (rememberMe === true) {
                 await setRememberedAuth(res, user)
             } else {
                 await setSessionAuth(res, user)
@@ -403,7 +414,8 @@ class UserController {
             return res.status(201).json({
                 message: 'Регистрация успешна',
                 user: buildUserPayload(user),
-                guestLink
+                guestLink,
+                ...(mobileTokens || {})
             })
         } catch (e) {
             if (transaction && !transaction.finished) {
@@ -423,6 +435,7 @@ class UserController {
 
     async login(req, res) {
         try {
+            const androidClient = isAndroidClient(req)
             const { email, password, rememberMe } = req.body || {}
             const normalizedEmail = typeof email === 'string' ? normalizeEmail(email) : ''
 
@@ -457,7 +470,10 @@ class UserController {
             const guestLink = await linkGuestDataAfterAuth(user.id, guestToken, 'login_linked')
 
             await revokeAuthTokens(req.cookies)
-            if (rememberMe === true) {
+            let mobileTokens = null
+            if (androidClient) {
+                mobileTokens = await issueMobileTokens(user)
+            } else if (rememberMe === true) {
                 await setRememberedAuth(res, user)
             } else {
                 await setSessionAuth(res, user)
@@ -467,7 +483,8 @@ class UserController {
             return res.json({
                 message: 'Вход выполнен успешно',
                 user: buildUserPayload(user),
-                guestLink
+                guestLink,
+                ...(mobileTokens || {})
             })
         } catch (e) {
             console.error("❌ Ошибка входа:", e)
@@ -504,13 +521,15 @@ class UserController {
 
     async updateProfile(req, res) {
         try {
-            const token = req.cookies.token
-            if (!token) {
-                return res.status(401).json({ message: "Не авторизован" })
+            let user = req.user
+            if (!user) {
+                const token = req.cookies?.token
+                if (!token) {
+                    return res.status(401).json({ message: "Не авторизован" })
+                }
+                const decoded = jwt.verify(token, process.env.SECRET_KEY)
+                user = await User.findByPk(decoded.id)
             }
-
-            const decoded = jwt.verify(token, process.env.SECRET_KEY)
-            const user = await User.findByPk(decoded.id)
             if (!user) {
                 return res.status(404).json({ message: "Пользователь не найден" })
             }
@@ -659,7 +678,7 @@ class UserController {
             const normalized = normalizeUsername(raw)
 
             let ownId = null
-            const token = req.cookies.token
+            const token = readBearerToken(req) || req.cookies?.token
             if (token) {
                 try {
                     const decoded = jwt.verify(token, process.env.SECRET_KEY)

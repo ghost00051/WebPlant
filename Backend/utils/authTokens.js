@@ -2,12 +2,24 @@ import { createHash, randomUUID } from 'node:crypto'
 import jwt from 'jsonwebtoken'
 import { Op } from 'sequelize'
 import AuthSession from '../models/AuthSession.js'
+import User from '../models/userModels.js'
 
 export const ACCESS_TOKEN_LIFETIME = '15m'
 export const SESSION_TOKEN_LIFETIME = '24h'
 export const REFRESH_TOKEN_LIFETIME = '30d'
 export const REFRESH_TOKEN_COOKIE_LIFETIME = 30 * 24 * 60 * 60 * 1000
+export const MOBILE_ACCESS_TOKEN_LIFETIME = '15m'
+export const MOBILE_REFRESH_TOKEN_LIFETIME = '30d'
+const MOBILE_ACCESS_TOKEN_LIFETIME_MS = 15 * 60 * 1000
+const MOBILE_REFRESH_TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000
 const SESSION_TOKEN_LIFETIME_MS = 24 * 60 * 60 * 1000
+
+export function readBearerToken(req) {
+    const header = req?.headers?.authorization
+    if (typeof header !== 'string') return null
+    const match = /^Bearer\s+(\S+)\s*$/i.exec(header)
+    return match ? match[1] : null
+}
 
 function hashTokenId(tokenId) {
     return createHash('sha256').update(tokenId).digest('hex')
@@ -191,4 +203,100 @@ export function clearRefreshTokenCookie(res) {
 export function clearAuthCookies(res) {
     res.clearCookie('token', baseCookieOptions())
     clearRefreshTokenCookie(res)
+}
+
+export async function issueMobileTokens(user) {
+    const sessionId = randomUUID()
+    await createAuthSession(
+        user,
+        sessionId,
+        'refresh',
+        MOBILE_REFRESH_TOKEN_LIFETIME_MS
+    )
+    const now = Date.now()
+
+    return {
+        tokenType: 'Bearer',
+        accessToken: signToken(
+            user,
+            'access',
+            MOBILE_ACCESS_TOKEN_LIFETIME,
+            { sid: sessionId }
+        ),
+        refreshToken: signToken(
+            user,
+            'refresh',
+            MOBILE_REFRESH_TOKEN_LIFETIME,
+            { jti: sessionId }
+        ),
+        accessTokenExpiresAt: new Date(
+            now + MOBILE_ACCESS_TOKEN_LIFETIME_MS
+        ).toISOString(),
+        refreshTokenExpiresAt: new Date(
+            now + MOBILE_REFRESH_TOKEN_LIFETIME_MS
+        ).toISOString()
+    }
+}
+
+function readMobileRefreshPayload(refreshToken) {
+    if (typeof refreshToken !== 'string' || !refreshToken) return null
+    let payload
+    try {
+        payload = jwt.verify(refreshToken, process.env.SECRET_KEY)
+    } catch {
+        return null
+    }
+    if (
+        payload.tokenType !== 'refresh' ||
+        !Number.isInteger(payload.id) ||
+        typeof payload.jti !== 'string' ||
+        !payload.jti
+    ) {
+        return null
+    }
+    return payload
+}
+
+export async function rotateMobileRefreshToken(refreshToken) {
+    const payload = readMobileRefreshPayload(refreshToken)
+    if (!payload) return null
+
+    const now = new Date()
+    const [revokedCount] = await AuthSession.update(
+        { revoked_at: now },
+        {
+            where: {
+                user_id: payload.id,
+                token_hash: hashTokenId(payload.jti),
+                token_type: 'refresh',
+                revoked_at: null,
+                expires_at: { [Op.gt]: now }
+            }
+        }
+    )
+    if (revokedCount !== 1) return null
+
+    const user = await User.findByPk(payload.id)
+    if (!user) return null
+
+    const tokens = await issueMobileTokens(user)
+    return { tokens, user }
+}
+
+export async function revokeMobileRefreshToken(refreshToken) {
+    const payload = readMobileRefreshPayload(refreshToken)
+    if (!payload) return false
+
+    const [revokedCount] = await AuthSession.update(
+        { revoked_at: new Date() },
+        {
+            where: {
+                user_id: payload.id,
+                token_hash: hashTokenId(payload.jti),
+                token_type: 'refresh',
+                revoked_at: null
+            }
+        }
+    )
+    return revokedCount === 1
 }

@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ru.checktheplants.leika",
+      "sha256_cert_fingerprints": [
+        "70:C0:6B:3C:9A:70:F6:8A:9E:51:F6:2B:D2:F8:2D:15:64:E7:2D:BD:50:C0:D1:B7:25:04:B9:11:50:09:63:D0"
+      ]
+    }
+  }
+]
