@@ -9,6 +9,7 @@ import { PLANTS_EN } from '../../data/plantsEn.js'
 import { EN_ARTICLE_NAV } from '../../data/careArticlesEn.js'
 import { FEEDBACK_EMAIL, getFeedbackMailto } from '../../utils/feedback.js'
 import LanguageSwitcher from '../LanguageSwitcher/LanguageSwitcher.jsx'
+import RuStoreBadge from '../RuStoreBadge/RuStoreBadge.jsx'
 import '../ContentPage/ContentPage.css'
 import './enPlants.css'
 
@@ -69,6 +70,7 @@ function EnPlantsLayout({ children, active = '' }) {
                             <li><Link to='/register'>Create an account</Link></li>
                             <li><Link to='/login'>Log in</Link></li>
                         </ul>
+                        <RuStoreBadge lang='en' />
                     </div>
                 </nav>
                 <div className='enFooterBottom'>

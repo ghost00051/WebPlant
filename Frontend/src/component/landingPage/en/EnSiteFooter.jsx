@@ -10,6 +10,7 @@ import {
     enPlantPath
 } from './enLandingData.js'
 import '../../SiteFooter/SiteFooter.css'
+import RuStoreBadge from '../../RuStoreBadge/RuStoreBadge.jsx'
 
 const FOOTER_ARTICLES_MAIN = EN_ARTICLES.slice(0, 6)
 const FOOTER_ARTICLES_MORE = EN_ARTICLES.slice(6)
@@ -74,6 +75,7 @@ function EnSiteFooter() {
                             <Link to='/login'>Log in</Link>
                         </li>
                     </ul>
+                    <RuStoreBadge lang='en' />
                 </div>
             </nav>
             <div className='siteFooterBottom'>

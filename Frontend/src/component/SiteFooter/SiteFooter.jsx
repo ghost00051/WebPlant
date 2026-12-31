@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ARTICLE_NAV, PLANT_NAV } from '../../data/seoMeta.js'
 import { articlePath, plantPath } from '../../data/siteMap.js'
 import { FEEDBACK_EMAIL, FEEDBACK_MAILTO } from '../../utils/feedback.js'
+import RuStoreBadge from '../RuStoreBadge/RuStoreBadge.jsx'
 import './SiteFooter.css'
 
 const FOOTER_ARTICLES_MAIN = ARTICLE_NAV.slice(0, 6)
@@ -50,6 +51,7 @@ function SiteFooter() {
                         <li><Link to='/register'>Создать аккаунт</Link></li>
                         <li><Link to='/login'>Войти</Link></li>
                     </ul>
+                    <RuStoreBadge />
                 </div>
             </nav>
             <div className='siteFooterBottom'>
