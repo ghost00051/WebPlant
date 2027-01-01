@@ -5,6 +5,7 @@ import ThemedIcon from '../ThemedIcon/ThemedIcon'
 import './editProfile.css'
 import './dark-theme.css'
 import { API_URL } from '../../utils/api.js'
+import { t } from '../../i18n/ui.js'
 
 function EditProfile() {
     const navigate = useNavigate()
@@ -59,7 +60,7 @@ function EditProfile() {
 
         const email = rendEmail.trim().toLowerCase()
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            setError('Укажите корректный email')
+            setError(t('Укажите корректный email', 'Enter a valid email'))
             setErrorField('email')
             focusEmailField()
             return
@@ -87,7 +88,7 @@ function EditProfile() {
             const responseData = await parseJsonSafely(response)
 
             if (response.ok) {
-                setSuccessMessage('Профиль успешно сохранён')
+                setSuccessMessage(t('Профиль успешно сохранён', 'Profile saved successfully'))
                 setTimeout(() => {
                     navigate('/home', {
                         replace: true,
@@ -98,10 +99,10 @@ function EditProfile() {
             }
 
             console.error(responseData)
-            setError(responseData?.message || 'Ошибка сохранения')
+            setError(responseData?.message || t('Ошибка сохранения', 'Save error'))
         } catch (err) {
             console.error('Edit profile error:', err)
-            setError('Ошибка при сохранении. Попробуйте ещё раз.')
+            setError(t('Ошибка при сохранении. Попробуйте ещё раз.', 'Error while saving. Please try again.'))
         } finally {
             setSubmitting(false)
         }
@@ -157,7 +158,7 @@ function EditProfile() {
                 setPhone(data.phone ?? '')
             } catch (loadError) {
                 console.error('Ошибка получения профиля:', loadError)
-                if (isMounted) setError('Не удалось загрузить профиль')
+                if (isMounted) setError(t('Не удалось загрузить профиль', 'Could not load the profile'))
             } finally {
                 if (isMounted) setLoading(false)
             }
@@ -176,16 +177,16 @@ function EditProfile() {
                 <button
                     type='button'
                     className='editProfileBackBtn'
-                    aria-label='Назад'
-                    title='Назад'
+                    aria-label={t('Назад', 'Back')}
+                    title={t('Назад', 'Back')}
                     onClick={() => navigate(-1)}
                 >
                     <ThemedIcon src={BackBtn} alt='' />
                 </button>
-                <h1 className='editProfileTitle'>Редактировать профиль</h1>
+                <h1 className='editProfileTitle'>{t('Редактировать профиль', 'Edit profile')}</h1>
             </div>
 
-            {loading && <p>Загрузка...</p>}
+            {loading && <p>{t('Загрузка...', 'Loading...')}</p>}
             {error && (
                 <p id='editProfileError' className='editProfileError' role='alert'>
                     {error}
@@ -208,7 +209,7 @@ function EditProfile() {
                 <form onSubmit={handleEditProfile} noValidate>
                     <div className='editProfile'>
                         <label>
-                            <p>Имя</p>
+                            <p>{t('Имя', 'Name')}</p>
                             <input
                                 type="text"
                                 value={rendName}
@@ -216,7 +217,7 @@ function EditProfile() {
                             />
                         </label>
                         <label>
-                            <p>Имя пользователя</p>
+                            <p>{t('Имя пользователя', 'Username')}</p>
                             <input
                                 type="text"
                                 value={rendNamePtofile}
@@ -224,7 +225,7 @@ function EditProfile() {
                             />
                         </label>
                         <label>
-                            <p>О себе</p>
+                            <p>{t('О себе', 'About me')}</p>
                             <input
                                 type="text"
                                 value={bio}
@@ -256,7 +257,7 @@ function EditProfile() {
                             />
                         </label>
                         <label>
-                            <p>Телефон (необязательно)</p>
+                            <p>{t('Телефон (необязательно)', 'Phone (optional)')}</p>
                             <input
                                 type="tel"
                                 value={phone}
@@ -266,7 +267,7 @@ function EditProfile() {
                         </label>
                     </div>
                     <button className='saveOfEditProfile' disabled={submitting}>
-                        {submitting ? 'Сохранение...' : 'Сохранить'}
+                        {submitting ? t('Сохранение...', 'Saving...') : t('Сохранить', 'Save')}
                     </button>
                 </form>
             </div>

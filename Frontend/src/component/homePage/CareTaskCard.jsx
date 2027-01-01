@@ -1,5 +1,15 @@
 import { useState } from 'react'
 import { PRODUCT_SUGGESTIONS } from '../../utils/careActionForm.js'
+import { t } from '../../i18n/ui.js'
+
+const EN_CARE_TITLES = {
+  fertilize: 'Feeding',
+  spray: 'Spraying',
+  leaf_clean: 'Leaf wiping',
+  rotate: 'Rotate toward light',
+  pest_check: 'Pest check',
+  humidity_support: 'Air humidity'
+}
 
 function CareTaskCard ({ item, busy, onMark, onOpenSheet }) {
   const [product, setProduct] = useState('')
@@ -7,8 +17,11 @@ function CareTaskCard ({ item, busy, onMark, onOpenSheet }) {
   const [formOpen, setFormOpen] = useState(false)
 
   const needsProduct = item.action_code === 'fertilize'
-  const plantName = item.plant_name || 'Растение'
-  const title = item.title || 'Уход'
+  const plantName = item.plant_name || t('Растение', 'Plant')
+  const title = t(
+    item.title || 'Уход',
+    EN_CARE_TITLES[item.action_code] ?? item.title ?? 'Care'
+  )
 
   const submit = event => {
     if (event) event.preventDefault()
@@ -21,7 +34,7 @@ function CareTaskCard ({ item, busy, onMark, onOpenSheet }) {
     <li className='careTaskCard'>
       <div className='careTaskMain'>
         <p className='careTaskTitle'>{title}</p>
-        <p className='careTaskMeta'>{plantName} · сегодня</p>
+        <p className='careTaskMeta'>{plantName} · {t('сегодня', 'today')}</p>
       </div>
 
       <div className='careTaskActions'>
@@ -29,25 +42,28 @@ function CareTaskCard ({ item, busy, onMark, onOpenSheet }) {
           type='button'
           className='careTaskSheetButton'
           onClick={() => onOpenSheet(item)}
-          aria-label={`Все задачи на сегодня: «${plantName}»`}
+          aria-label={t(
+            `Все задачи на сегодня: «${plantName}»`,
+            `All tasks for today: “${plantName}”`
+          )}
         >
-          Уход
+          {t('Уход', 'Care')}
         </button>
 
         {needsProduct && formOpen ? (
           <form className='careTaskForm' onSubmit={submit}>
             <label className='careTaskField'>
-              Чем подкармливали
+              {t('Чем подкармливали', 'What did you feed it with')}
               <input
                 type='text'
                 value={product}
                 maxLength={160}
                 onChange={event => setProduct(event.target.value)}
-                placeholder='Например, Покон'
+                placeholder={t('Например, Покон', 'For example, Pokon')}
                 disabled={busy}
               />
             </label>
-            <div className='careTaskChips' role='group' aria-label='Популярные средства'>
+            <div className='careTaskChips' role='group' aria-label={t('Популярные средства', 'Popular products')}>
               {PRODUCT_SUGGESTIONS.map(name => (
                 <button
                   key={name}
@@ -61,13 +77,13 @@ function CareTaskCard ({ item, busy, onMark, onOpenSheet }) {
               ))}
             </div>
             <label className='careTaskField'>
-              Дозировка
+              {t('Дозировка', 'Dosage')}
               <input
                 type='text'
                 value={dose}
                 maxLength={120}
                 onChange={event => setDose(event.target.value)}
-                placeholder='Например, 1 колпачок на 1 л'
+                placeholder={t('Например, 1 колпачок на 1 л', 'For example, 1 cap per 1 L')}
                 disabled={busy}
               />
             </label>
@@ -78,7 +94,7 @@ function CareTaskCard ({ item, busy, onMark, onOpenSheet }) {
                 onClick={() => setFormOpen(false)}
                 disabled={busy}
               >
-                Отмена
+                {t('Отмена', 'Cancel')}
               </button>
               <button
                 type='submit'
@@ -86,7 +102,7 @@ function CareTaskCard ({ item, busy, onMark, onOpenSheet }) {
                 disabled={busy || !product.trim()}
                 aria-busy={busy || undefined}
               >
-                {busy ? 'Сохраняем…' : 'Отметить'}
+                {busy ? t('Сохраняем…', 'Saving…') : t('Отметить', 'Mark as done')}
               </button>
             </div>
           </form>
@@ -99,11 +115,17 @@ function CareTaskCard ({ item, busy, onMark, onOpenSheet }) {
             aria-busy={busy || undefined}
             aria-label={
               needsProduct
-                ? `Записать подкормку: «${plantName}»`
-                : `Отметить «${title}»: «${plantName}»`
+                ? t(
+                    `Записать подкормку: «${plantName}»`,
+                    `Log feeding: “${plantName}”`
+                  )
+                : t(
+                    `Отметить «${title}»: «${plantName}»`,
+                    `Mark “${title}” done: “${plantName}”`
+                  )
             }
           >
-            {busy ? 'Отмечаем…' : 'Отметить'}
+            {busy ? t('Отмечаем…', 'Marking…') : t('Отметить', 'Mark as done')}
           </button>
         )}
       </div>

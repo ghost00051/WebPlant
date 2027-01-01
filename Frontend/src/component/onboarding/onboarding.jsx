@@ -2,12 +2,21 @@ import { Link } from 'react-router-dom'
 import checkIcon from '../../assets/check.svg'
 import './onboarding.css'
 import './dark-theme.css'
+import { t } from '../../i18n/ui.js'
 
 function stepStatusLabel(step) {
-  if (step.status === 'done') return 'Готово'
-  if (step.status === 'current') return 'Сейчас'
-  if (step.status === 'unavailable') return 'Недоступно'
-  return 'Дальше'
+  if (step.status === 'done') return t('Готово', 'Done')
+  if (step.status === 'current') return t('Сейчас', 'Now')
+  if (step.status === 'unavailable') return t('Недоступно', 'Unavailable')
+  return t('Дальше', 'Next')
+}
+
+function intervalDaysLabel(days) {
+  const value = Number(days)
+  return t(
+    `Полив раз в ${days} дней`,
+    value === 1 ? 'Water every 1 day' : `Water every ${days} days`
+  )
 }
 
 function QuickAddPlantCard({ plant, busy, disabled, onCreate }) {
@@ -19,7 +28,10 @@ function QuickAddPlantCard({ plant, busy, disabled, onCreate }) {
         onClick={() => onCreate(plant)}
         disabled={disabled}
         aria-busy={busy || undefined}
-        aria-label={`Добавить «${plant.name}» — полив раз в ${plant.intervalDays} дней`}
+        aria-label={t(
+          `Добавить «${plant.name}» — полив раз в ${plant.intervalDays} дней`,
+          `Add ${plant.name} — ${intervalDaysLabel(plant.intervalDays).toLowerCase()}`
+        )}
       >
         <span className='onboardingPlantPhoto' aria-hidden='true'>
           {plant.image ? (
@@ -30,10 +42,10 @@ function QuickAddPlantCard({ plant, busy, disabled, onCreate }) {
         </span>
         <span className='onboardingPlantName'>{plant.name}</span>
         <span className='onboardingPlantMeta'>
-          {plant.intervalLabel || `Полив раз в ${plant.intervalDays} дней`}
+          {plant.intervalLabel || intervalDaysLabel(plant.intervalDays)}
         </span>
         <span className='onboardingPlantCta'>
-          {busy ? 'Добавляем…' : '+ Добавить'}
+          {busy ? t('Добавляем…', 'Adding…') : t('+ Добавить', '+ Add')}
         </span>
       </button>
     </li>
@@ -47,11 +59,13 @@ export function FirstPlantQuickAdd({ plants, creatingSlug, error, onCreate }) {
   return (
     <section className='onboardingQuickAdd' aria-labelledby='onboardingQuickAddTitle'>
       <div className='onboardingQuickAddHeader'>
-        <p className='onboardingEyebrow'>Первый шаг</p>
-        <h2 id='onboardingQuickAddTitle'>Добавьте первое растение за 2 тапа</h2>
+        <p className='onboardingEyebrow'>{t('Первый шаг', 'First step')}</p>
+        <h2 id='onboardingQuickAddTitle'>{t('Добавьте первое растение за 2 тапа', 'Add your first plant in 2 taps')}</h2>
         <p className='onboardingLead'>
-          Выберите популярное растение — интервал полива и расписание настроятся
-          сами. Один тап на карточку сразу создаёт растение.
+          {t(
+            'Выберите популярное растение — интервал полива и расписание настроятся сами. Один тап на карточку сразу создаёт растение.',
+            'Pick a popular plant — the watering interval and schedule will be set automatically. One tap on a card creates the plant instantly.'
+          )}
         </p>
       </div>
 
@@ -62,7 +76,7 @@ export function FirstPlantQuickAdd({ plants, creatingSlug, error, onCreate }) {
       )}
 
       {items.length > 0 ? (
-        <ul className='onboardingPlantGrid' aria-label='Популярные растения'>
+        <ul className='onboardingPlantGrid' aria-label={t('Популярные растения', 'Popular plants')}>
           {items.map(plant => (
             <QuickAddPlantCard
               key={plant.slug}
@@ -75,14 +89,17 @@ export function FirstPlantQuickAdd({ plants, creatingSlug, error, onCreate }) {
         </ul>
       ) : (
         <p className='onboardingLead' role='status'>
-          Подборка популярных растений недоступна. Добавьте растение вручную.
+          {t(
+            'Подборка популярных растений недоступна. Добавьте растение вручную.',
+            'Popular plant suggestions are unavailable. Add a plant manually.'
+          )}
         </p>
       )}
 
       <div className='onboardingQuickAddFooter'>
-        <span>Нужно другое растение или есть фото?</span>
+        <span>{t('Нужно другое растение или есть фото?', 'Need another plant or have a photo?')}</span>
         <Link to='/add-plant' className='onboardingManualLink'>
-          Добавить вручную
+          {t('Добавить вручную', 'Add manually')}
         </Link>
       </div>
     </section>
@@ -96,10 +113,13 @@ export function OnboardingChecklist({ checklist, onAction, onDismiss, notice = '
     <section className='onboardingChecklist' aria-labelledby='onboardingChecklistTitle'>
       <div className='onboardingChecklistHeader'>
         <div className='onboardingChecklistHeading'>
-          <p className='onboardingEyebrow'>Первый цикл ухода</p>
-          <h2 id='onboardingChecklistTitle'>Растение, напоминание, первый полив</h2>
+          <p className='onboardingEyebrow'>{t('Первый цикл ухода', 'Your first care cycle')}</p>
+          <h2 id='onboardingChecklistTitle'>{t('Растение, напоминание, первый полив', 'Plant, reminder, first watering')}</h2>
           <p className='onboardingChecklistProgress'>
-            Готово {checklist.completedCount} из {checklist.totalCount} шагов
+            {t(
+              `Готово ${checklist.completedCount} из ${checklist.totalCount} шагов`,
+              `Completed ${checklist.completedCount} of ${checklist.totalCount} steps`
+            )}
           </p>
         </div>
         {typeof onDismiss === 'function' && (
@@ -107,7 +127,7 @@ export function OnboardingChecklist({ checklist, onAction, onDismiss, notice = '
             type='button'
             className='onboardingChecklistDismiss'
             onClick={onDismiss}
-            aria-label='Скрыть чек-лист первого цикла'
+            aria-label={t('Скрыть чек-лист первого цикла', 'Hide first-cycle checklist')}
           >
             <span aria-hidden='true'>×</span>
           </button>

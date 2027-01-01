@@ -1,23 +1,48 @@
 import { PLANTS } from '../data/plants.js'
+import { PLANTS_EN } from '../data/plantsEn.js'
+import { getUiLang, t } from '../i18n/ui.js'
 import { normalizeSpecies, speciesKey } from './popularSpecies.js'
 
 export const LIGHT_OPTIONS = Object.freeze([
-    { id: 'sun', label: 'Солнце', hint: 'Прямые лучи большую часть дня' },
-    { id: 'partial', label: 'Полутень', hint: 'Рассеянный свет или солнце утром' },
-    { id: 'shade', label: 'Тень', hint: 'Света мало, окно в глубине комнаты' }
+    {
+        id: 'sun',
+        get label() { return t('Солнце', 'Sun') },
+        get hint() { return t('Прямые лучи большую часть дня', 'Direct rays for most of the day') }
+    },
+    {
+        id: 'partial',
+        get label() { return t('Полутень', 'Partial shade') },
+        get hint() { return t('Рассеянный свет или солнце утром', 'Indirect light or morning sun') }
+    },
+    {
+        id: 'shade',
+        get label() { return t('Тень', 'Shade') },
+        get hint() { return t('Света мало, окно в глубине комнаты', 'Little light, a window deep in the room') }
+    }
 ])
 
 export const LIGHT_IDS = Object.freeze(LIGHT_OPTIONS.map(option => option.id))
 
-export const ROOM_SUGGESTIONS = Object.freeze([
-    'Гостиная',
-    'Спальня',
-    'Кухня',
-    'Кабинет',
-    'Ванная',
-    'Балкон',
-    'Коридор'
+const ROOM_SUGGESTION_PAIRS = Object.freeze([
+    ['Гостиная', 'Living room'],
+    ['Спальня', 'Bedroom'],
+    ['Кухня', 'Kitchen'],
+    ['Кабинет', 'Study'],
+    ['Ванная', 'Bathroom'],
+    ['Балкон', 'Balcony'],
+    ['Коридор', 'Hallway']
 ])
+
+const ROOM_LABEL_EN = new Map(ROOM_SUGGESTION_PAIRS.map(([ru, en]) => [ru, en]))
+
+const roomSuggestions = []
+ROOM_SUGGESTION_PAIRS.forEach(([ru, en], index) => {
+    Object.defineProperty(roomSuggestions, index, {
+        enumerable: true,
+        get() { return t(ru, en) }
+    })
+})
+export const ROOM_SUGGESTIONS = Object.freeze(roomSuggestions)
 
 const MAX_ROOM_LENGTH = 255
 const MIN_INTERVAL_DAYS = 1
@@ -69,8 +94,15 @@ export function roomFromPlant(plant) {
     return normalizeRoom(value)
 }
 
+function roomDisplayLabel(value) {
+    const room = normalizeRoom(value)
+    if (!room) return ''
+    if (getUiLang() === 'en') return ROOM_LABEL_EN.get(room) ?? room
+    return room
+}
+
 export function conditionsSummary(room, light) {
-    const roomLabel = normalizeRoom(room)
+    const roomLabel = roomDisplayLabel(room)
     const lightName = lightLabel(light)
     if (roomLabel && lightName) return `${roomLabel} · ${String(lightName).toLowerCase()}`
     return roomLabel || (lightName ? String(lightName).toLowerCase() : '')
@@ -119,19 +151,56 @@ function guideSpecies(plant) {
     return normalizeSpecies(plant?.latin) || normalizeSpecies(plant?.name)
 }
 
-export function guidePlants(limit) {
+const PLANTS_EN_BY_SLUG = new Map(PLANTS_EN.map(plant => [plant.slug, plant]))
+
+function guideEntries() {
     const list = Array.isArray(PLANTS) ? PLANTS : []
-    const mapped = list
+    return list
         .filter(plant => plant && typeof plant.slug === 'string')
-        .map(plant => ({
-            slug: plant.slug,
-            name: normalizeSpecies(plant.name),
-            latin: normalizeSpecies(plant.latin),
-            species: guideSpecies(plant),
-            intervalDays: guideIntervalDays(plant),
-            intervalLabel: typeof plant.intervalLabel === 'string' ? plant.intervalLabel : '',
-            lightLabel: typeof plant.light === 'string' ? plant.light : ''
-        }))
+        .map(plant => {
+            const en = PLANTS_EN_BY_SLUG.get(plant.slug) ?? null
+            return {
+                slug: plant.slug,
+                name: normalizeSpecies(plant.name),
+                latin: normalizeSpecies(plant.latin),
+                species: guideSpecies(plant),
+                intervalDays: guideIntervalDays(plant),
+                intervalLabel: typeof plant.intervalLabel === 'string' ? plant.intervalLabel : '',
+                lightLabel: typeof plant.light === 'string' ? plant.light : '',
+                enName: normalizeSpecies(en?.name),
+                enLatin: normalizeSpecies(en?.latin),
+                enSpecies: normalizeSpecies(en?.latin) || normalizeSpecies(en?.name),
+                enIntervalLabel: typeof en?.intervalLabel === 'string' ? en.intervalLabel : '',
+                enLightLabel: typeof en?.light === 'string' ? en.light : ''
+            }
+        })
+}
+
+function localizeGuideEntry(entry) {
+    if (getUiLang() !== 'en') {
+        return {
+            slug: entry.slug,
+            name: entry.name,
+            latin: entry.latin,
+            species: entry.species,
+            intervalDays: entry.intervalDays,
+            intervalLabel: entry.intervalLabel,
+            lightLabel: entry.lightLabel
+        }
+    }
+    return {
+        slug: entry.slug,
+        name: entry.enName || entry.name,
+        latin: entry.enLatin || entry.latin,
+        species: entry.enSpecies || entry.species,
+        intervalDays: entry.intervalDays,
+        intervalLabel: entry.enIntervalLabel || entry.intervalLabel,
+        lightLabel: entry.enLightLabel || entry.lightLabel
+    }
+}
+
+export function guidePlants(limit) {
+    const mapped = guideEntries().map(localizeGuideEntry)
     if (!Number.isInteger(limit) || limit <= 0) return mapped
     return mapped.slice(0, limit)
 }
@@ -187,28 +256,44 @@ function tokenStems(value) {
         .map(token => token.slice(0, Math.max(4, token.length - 2)))
 }
 
+const EN_GENERIC_WORDS = new Set(['plant', 'plants', 'flower', 'tree', 'green', 'indoor'])
+
+function englishTokenStems(value) {
+    return normalizeMatchText(value)
+        .split(' ')
+        .filter(token => token.length >= 4 && !EN_GENERIC_WORDS.has(token))
+        .map(token => token.slice(0, Math.max(4, token.length - 2)))
+}
+
 export function matchGuidePlants(text, limit = 3) {
     const haystack = normalizeMatchText(text)
     if (!haystack) return []
     const max = Number.isInteger(limit) && limit > 0 ? limit : 3
     const matches = []
     const seen = new Set()
+    const english = getUiLang() === 'en'
 
-    for (const plant of guidePlants()) {
-        const nameKey = normalizeMatchText(plant.name)
-        const latinKey = normalizeMatchText(plant.latin)
+    for (const entry of guideEntries()) {
+        const names = [entry.name]
+        if (english && entry.enName && entry.enName !== entry.name) names.push(entry.enName)
+        const nameKeys = names.map(normalizeMatchText).filter(Boolean)
+        const latinKey = normalizeMatchText(entry.latin)
         const latinGenus = latinKey.split(' ')[0]
-        const stemHit = tokenStems(plant.name).some(stem => haystack.includes(stem))
+        const stemHit =
+            tokenStems(entry.name).some(stem => haystack.includes(stem)) ||
+            (english && entry.enName
+                ? englishTokenStems(entry.enName).some(stem => haystack.includes(stem))
+                : false)
         const hit =
-            (nameKey && haystack.includes(nameKey)) ||
+            nameKeys.some(nameKey => haystack.includes(nameKey)) ||
             stemHit ||
             (latinKey && haystack.includes(latinKey)) ||
             (latinGenus.length > 3 && haystack.includes(latinGenus))
         if (!hit) continue
-        const key = plant.slug
+        const key = entry.slug
         if (seen.has(key)) continue
         seen.add(key)
-        matches.push(plant)
+        matches.push(localizeGuideEntry(entry))
         if (matches.length >= max) break
     }
 
@@ -218,10 +303,28 @@ export function matchGuidePlants(text, limit = 3) {
 export function findGuidePlantBySpecies(species, plants) {
     const key = normalizeMatchText(species)
     if (!key) return null
-    const list = Array.isArray(plants) && plants.length ? plants : guidePlants()
-    return list.find(plant =>
-        normalizeMatchText(plant.latin) === key ||
-        normalizeMatchText(plant.name) === key ||
-        normalizeMatchText(plant.species) === key
-    ) ?? null
+    if (Array.isArray(plants) && plants.length) {
+        return plants.find(plant =>
+            normalizeMatchText(plant.latin) === key ||
+            normalizeMatchText(plant.name) === key ||
+            normalizeMatchText(plant.species) === key
+        ) ?? null
+    }
+    const english = getUiLang() === 'en'
+    const match = guideEntries().find(entry => {
+        const keys = [
+            normalizeMatchText(entry.latin),
+            normalizeMatchText(entry.name),
+            normalizeMatchText(entry.species)
+        ]
+        if (english) {
+            keys.push(
+                normalizeMatchText(entry.enName),
+                normalizeMatchText(entry.enLatin),
+                normalizeMatchText(entry.enSpecies)
+            )
+        }
+        return keys.some(value => value && value === key)
+    })
+    return match ? localizeGuideEntry(match) : null
 }

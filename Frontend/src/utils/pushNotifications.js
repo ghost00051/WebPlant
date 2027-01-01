@@ -1,6 +1,7 @@
 import { API_URL } from './api.js'
 import { fetchWithTimeout } from './fetchWithTimeout.js'
 import { trackEventOnce } from './productEvents.js'
+import { t } from '../i18n/ui.js'
 
 const PUSH_REQUEST_TIMEOUT_MS = 10000
 const SERVICE_WORKER_READY_TIMEOUT_MS = 8000
@@ -143,11 +144,14 @@ function showSwUpdateBanner(waitingWorker) {
 
     const title = document.createElement('p')
     title.dataset.swUpdateTitle = ''
-    title.textContent = 'Доступна новая версия'
+    title.textContent = t('Доступна новая версия', 'A new version is available')
 
     const note = document.createElement('p')
     note.dataset.swUpdateNote = ''
-    note.textContent = 'Обновите страницу, чтобы получить исправления.'
+    note.textContent = t(
+        'Обновите страницу, чтобы получить исправления.',
+        'Refresh the page to get the fixes.'
+    )
 
     text.append(title, note)
 
@@ -157,13 +161,16 @@ function showSwUpdateBanner(waitingWorker) {
     const confirm = document.createElement('button')
     confirm.type = 'button'
     confirm.dataset.swUpdateConfirm = ''
-    confirm.textContent = 'Обновить'
+    confirm.textContent = t('Обновить', 'Update')
 
     const later = document.createElement('button')
     later.type = 'button'
     later.dataset.swUpdateLater = ''
-    later.textContent = 'Позже'
-    later.setAttribute('aria-label', 'Скрыть уведомление об обновлении')
+    later.textContent = t('Позже', 'Later')
+    later.setAttribute(
+        'aria-label',
+        t('Скрыть уведомление об обновлении', 'Dismiss the update notification')
+    )
 
     actions.append(confirm, later)
     banner.append(text, actions)
@@ -183,7 +190,7 @@ function showSwUpdateBanner(waitingWorker) {
         swUpdateReloadRequested = true
         confirm.disabled = true
         later.disabled = true
-        confirm.textContent = 'Обновляем…'
+        confirm.textContent = t('Обновляем…', 'Updating…')
 
         try {
             waitingWorker.postMessage({ type: 'SKIP_WAITING' })
@@ -196,8 +203,11 @@ function showSwUpdateBanner(waitingWorker) {
             swUpdateReloadRequested = false
             confirm.disabled = false
             later.disabled = false
-            confirm.textContent = 'Обновить'
-            note.textContent = 'Не удалось обновить автоматически — обновите страницу вручную.'
+            confirm.textContent = t('Обновить', 'Update')
+            note.textContent = t(
+                'Не удалось обновить автоматически — обновите страницу вручную.',
+                'Could not update automatically — refresh the page manually.'
+            )
         }, SW_UPDATE_RELOAD_FALLBACK_MS)
     })
 
@@ -280,7 +290,7 @@ export function setupServiceWorkerUpdates(registration) {
 
 export async function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) {
-        throw new Error('Service Worker не поддерживается')
+        throw new Error(t('Service Worker не поддерживается', 'Service Worker is not supported'))
     }
 
     const registration = await navigator.serviceWorker.register(buildServiceWorkerUrl(), {
@@ -335,10 +345,15 @@ function subscriptionMatchesKey(subscription, keyBytes) {
 
 export async function requestPermission() {
     if (!isPushSupported()) {
-        throw new Error('Push не поддерживается в этом браузере')
+        throw new Error(
+            t('Push не поддерживается в этом браузере', 'Push is not supported in this browser')
+        )
     }
     if (isIOS() && !isStandalone()) {
-        throw new Error('На iPhone сначала добавьте приложение на экран «Домой»')
+        throw new Error(t(
+            'На iPhone сначала добавьте приложение на экран «Домой»',
+            'On iPhone, first add the app to the Home Screen'
+        ))
     }
 
     if (Notification.permission === 'granted') return true
@@ -371,12 +386,18 @@ async function fetchVapidPublicKey({ force = false } = {}) {
     )
     if (!response.ok) {
         throw new Error(
-            await readServerMessage(response, 'Не удалось получить ключ push-подписки')
+            await readServerMessage(
+                response,
+                t('Не удалось получить ключ push-подписки', 'Could not get the push subscription key')
+            )
         )
     }
     const data = await response.json().catch(() => ({}))
     if (typeof data.publicKey !== 'string' || !data.publicKey) {
-        throw new Error('Сервер не вернул ключ push-подписки')
+        throw new Error(t(
+            'Сервер не вернул ключ push-подписки',
+            'The server did not return a push subscription key'
+        ))
     }
 
     vapidPublicKeyCache = data.publicKey
@@ -396,21 +417,27 @@ async function postSubscription(subscription) {
     )
 }
 
-export async function subscribeToPush() {
+export async function subscribeToPush({ background = false } = {}) {
     if (!isPushSupported()) {
-        throw new Error('Push не поддерживается')
+        throw new Error(t('Push не поддерживается', 'Push is not supported'))
     }
 
     if (isIOS() && !isStandalone()) {
-        throw new Error('На iPhone сначала добавьте приложение на экран «Домой»')
+        throw new Error(t(
+            'На iPhone сначала добавьте приложение на экран «Домой»',
+            'On iPhone, first add the app to the Home Screen'
+        ))
     }
     if (Notification.permission !== 'granted') {
-        throw new Error('Сначала разрешите отправку уведомлений')
+        throw new Error(t('Сначала разрешите отправку уведомлений', 'First allow notifications'))
     }
 
     const registration = await waitForRegistration(SERVICE_WORKER_READY_TIMEOUT_MS)
     if (!registration) {
-        throw new Error('Сервис-воркер не готов. Обновите страницу и попробуйте ещё раз.')
+        throw new Error(t(
+            'Сервис-воркер не готов. Обновите страницу и попробуйте ещё раз.',
+            'The service worker is not ready. Refresh the page and try again.'
+        ))
     }
 
     const publicKey = await fetchVapidPublicKey()
@@ -418,6 +445,7 @@ export async function subscribeToPush() {
 
     let subscription = await registration.pushManager.getSubscription()
 
+    const existing = Boolean(subscription)
     if (subscription && !subscriptionMatchesKey(subscription, keyBytes)) {
         await subscription.unsubscribe().catch(error => {
             console.warn('Не удалось отписать несовместимую push-подписку:', error)
@@ -448,11 +476,14 @@ export async function subscribeToPush() {
 
     if (!response.ok) {
         throw new Error(
-            await readServerMessage(response, 'Ошибка сохранения подписки на сервере')
+            await readServerMessage(
+                response,
+                t('Ошибка сохранения подписки на сервере', 'Failed to save the push subscription on the server')
+            )
         )
     }
 
-    trackEventOnce('push_subscribed')
+    if (!background && !existing) trackEventOnce('push_subscribed')
 
     writeLocalStorage(PUSH_SYNC_KEY, String(Date.now()))
     return subscription
@@ -481,7 +512,10 @@ export async function unsubscribeFromPush() {
 
         if (!response.ok && response.status !== 401) {
             serverFailure = new Error(
-                await readServerMessage(response, 'Не удалось удалить push-подписку')
+                await readServerMessage(
+                    response,
+                    t('Не удалось удалить push-подписку', 'Could not delete the push subscription')
+                )
             )
         }
     } catch (error) {
@@ -615,7 +649,7 @@ export async function restorePushSubscription(options = {}) {
     if (isPushDisabledOnThisDevice()) return null
 
     try {
-        const subscription = await subscribeToPush()
+        const subscription = await subscribeToPush({ background: true })
         writeLocalStorage(PUSH_SYNC_KEY, String(Date.now()))
         return subscription
     } catch (error) {
@@ -633,7 +667,7 @@ export async function syncPushSubscription(options = {}) {
     if (lastSyncAt > 0 && now - lastSyncAt < PUSH_SYNC_INTERVAL_MS) return null
 
     try {
-        const subscription = await subscribeToPush()
+        const subscription = await subscribeToPush({ background: true })
         writeLocalStorage(PUSH_SYNC_KEY, String(now))
         return subscription
     } catch (error) {

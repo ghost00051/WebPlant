@@ -48,30 +48,32 @@ import {
 import { markWateredWithQueue } from '../../utils/offlineQueue.js'
 import { trackEvent } from '../../utils/productEvents.js'
 import {
-    GARDEN_SHARE_TITLE,
+    gardenShareTitle,
     buildShareUrl,
     createGardenShare,
     fetchShareStatus,
     shareGardenLink
 } from '../../utils/gardenShare.js'
+import { t } from '../../i18n/ui.js'
 
 const WEEKDAYS = [
-    { id: 1, label: 'Пн' },
-    { id: 2, label: 'Вт' },
-    { id: 3, label: 'Ср' },
-    { id: 4, label: 'Чт' },
-    { id: 5, label: 'Пт' },
-    { id: 6, label: 'Сб' },
-    { id: 0, label: 'Вс' }
+    { id: 1, label: 'Пн', labelEn: 'Mon' },
+    { id: 2, label: 'Вт', labelEn: 'Tue' },
+    { id: 3, label: 'Ср', labelEn: 'Wed' },
+    { id: 4, label: 'Чт', labelEn: 'Thu' },
+    { id: 5, label: 'Пт', labelEn: 'Fri' },
+    { id: 6, label: 'Сб', labelEn: 'Sat' },
+    { id: 0, label: 'Вс', labelEn: 'Sun' }
 ]
 
 const WATERING_TIMES = [
-    { id: 'morning', label: 'Утро' },
-    { id: 'day', label: 'День' },
-    { id: 'evening', label: 'Вечер' }
+    { id: 'morning', label: 'Утро', labelEn: 'Morning' },
+    { id: 'day', label: 'День', labelEn: 'Day' },
+    { id: 'evening', label: 'Вечер', labelEn: 'Evening' }
 ]
 
 const DAY_WORD_FORMS = ['день', 'дня', 'дней']
+const PLANT_WORD_FORMS = ['растение', 'растения', 'растений']
 const DAY_MS = 86_400_000
 const ROOM_SUGGESTIONS_ID = 'editPlantRoomSuggestions'
 const MAX_HEALTH_PHOTO_SIZE = 5 * 1024 * 1024
@@ -88,7 +90,15 @@ function plural(count, forms) {
 }
 
 function daysWord(count) {
-    return plural(count, DAY_WORD_FORMS)
+    return t(plural(count, DAY_WORD_FORMS), Math.abs(Number(count)) === 1 ? 'day' : 'days')
+}
+
+function plantsWord(count) {
+    return t(plural(count, PLANT_WORD_FORMS), Math.abs(Number(count)) === 1 ? 'plant' : 'plants')
+}
+
+function quotedName(name) {
+    return t(`«${name}»`, `“${name}”`)
 }
 
 function mainPhotoUrl(item) {
@@ -121,19 +131,21 @@ function wateringStatus(item) {
         const late = Math.abs(diff)
         return {
             tone: 'overdue',
-            label: late === 1 ? 'Полив просрочен на 1 день' : `Полив просрочен на ${late} ${daysWord(late)}`,
+            label: late === 1
+                ? t('Полив просрочен на 1 день', 'Watering is 1 day overdue')
+                : t(`Полив просрочен на ${late} ${daysWord(late)}`, `Watering is ${late} ${daysWord(late)} overdue`),
             date: formatDayMonth(next)
         }
     }
     if (diff === 0) {
-        return { tone: 'today', label: 'Полить сегодня', date: formatDayMonth(next) }
+        return { tone: 'today', label: t('Полить сегодня', 'Water today'), date: formatDayMonth(next) }
     }
     if (diff === 1) {
-        return { tone: 'soon', label: 'Полить завтра', date: formatDayMonth(next) }
+        return { tone: 'soon', label: t('Полить завтра', 'Water tomorrow'), date: formatDayMonth(next) }
     }
     return {
         tone: 'soon',
-        label: `Полить через ${diff} ${daysWord(diff)}`,
+        label: t(`Полить через ${diff} ${daysWord(diff)}`, `Water in ${diff} ${daysWord(diff)}`),
         date: formatDayMonth(next)
     }
 }
@@ -243,13 +255,13 @@ function MyPlant() {
             }
             const data = await response.json()
             if (!Array.isArray(data)) {
-                throw new Error('Сервер вернул некорректный список растений')
+                throw new Error(t('Сервер вернул некорректный список растений', 'The server returned an invalid plant list'))
             }
             setPlant(data)
         } catch (error) {
             console.error('Ошибка получения растений:', error)
             if (!silent) {
-                setListError('Не удалось загрузить растения. Проверьте подключение и попробуйте ещё раз.')
+                setListError(t('Не удалось загрузить растения. Проверьте подключение и попробуйте ещё раз.', 'Could not load the plants. Check your connection and try again.'))
             }
         } finally {
             if (!silent) setIsLoading(false)
@@ -422,7 +434,7 @@ function MyPlant() {
             watering_interval_days: String(intervalDays)
         }))
         setAiIntervalHint(
-            `ИИ предложил раз в ${intervalDays} ${daysWord(intervalDays)} — сохраните изменения`
+            t(`ИИ предложил раз в ${intervalDays} ${daysWord(intervalDays)} — сохраните изменения`, `AI suggested every ${intervalDays} ${daysWord(intervalDays)} — save your changes`)
         )
     }
 
@@ -432,11 +444,11 @@ function MyPlant() {
 
         const intervalDays = Number(editForm.watering_interval_days)
         if (!Number.isInteger(intervalDays) || intervalDays < 1 || intervalDays > 365) {
-            setEditError('Укажите интервал от 1 до 365 дней.')
+            setEditError(t('Укажите интервал от 1 до 365 дней.', 'Enter an interval from 1 to 365 days.'))
             return
         }
         if (!editForm.name.trim()) {
-            setEditError('Введите название растения.')
+            setEditError(t('Введите название растения.', 'Enter a plant name.'))
             return
         }
 
@@ -469,7 +481,7 @@ function MyPlant() {
             })
             const data = await readResponse(response)
             if (!response.ok) {
-                throw new Error(data.message || `Не удалось сохранить изменения: HTTP ${response.status}`)
+                throw new Error(data.message || t(`Не удалось сохранить изменения: HTTP ${response.status}`, `Could not save changes: HTTP ${response.status}`))
             }
 
             setPlant(current =>
@@ -495,7 +507,7 @@ function MyPlant() {
             void getAllPlant({ silent: true })
         } catch (error) {
             console.error('Ошибка сохранения растения:', error)
-            setEditError(error.message || 'Не удалось сохранить изменения.')
+            setEditError(error.message || t('Не удалось сохранить изменения.', 'Could not save changes.'))
         } finally {
             setIsSaving(false)
         }
@@ -513,14 +525,14 @@ function MyPlant() {
             })
             const data = await readResponse(response)
             if (!response.ok) {
-                throw new Error(data.message || `Не удалось удалить растение: HTTP ${response.status}`)
+                throw new Error(data.message || t(`Не удалось удалить растение: HTTP ${response.status}`, `Could not delete the plant: HTTP ${response.status}`))
             }
 
             setPlant(current => current.filter(item => item.id !== deleteTarget.id))
             setDeleteTarget(null)
         } catch (error) {
             console.error('Ошибка удаления растения:', error)
-            setDeleteError(error.message || 'Не удалось удалить растение.')
+            setDeleteError(error.message || t('Не удалось удалить растение.', 'Could not delete the plant.'))
         } finally {
             setIsDeleting(false)
         }
@@ -546,17 +558,17 @@ function MyPlant() {
             if (!result || !result.ok) {
                 throw new Error(
                     result?.data?.message ||
-                    'Не удалось отметить полив. Проверьте подключение и попробуйте ещё раз.'
+                    t('Не удалось отметить полив. Проверьте подключение и попробуйте ещё раз.', 'Could not mark the watering. Check your connection and try again.')
                 )
             }
 
             if (result.queued) {
                 setWaterNotice({
                     tone: 'ok',
-                    text: 'Нет сети — отметка сохранена и отправится, когда связь вернётся.'
+                    text: t('Нет сети — отметка сохранена и отправится, когда связь вернётся.', 'No network — the mark is saved and will be sent when the connection returns.')
                 })
             } else {
-                setWaterNotice({ tone: 'ok', text: `Полив «${item.name}» отмечен` })
+                setWaterNotice({ tone: 'ok', text: t(`Полив «${item.name}» отмечен`, `Watering for “${item.name}” marked`) })
             }
 
             setPlant(current => current.map(row => row.id === item.id
@@ -571,7 +583,7 @@ function MyPlant() {
             console.error('Ошибка отметки полива:', error)
             setWaterNotice({
                 tone: 'error',
-                text: error.message || 'Не удалось отметить полив. Попробуйте ещё раз.'
+                text: error.message || t('Не удалось отметить полив. Попробуйте ещё раз.', 'Could not mark the watering. Please try again.')
             })
         } finally {
             setWateringId(null)
@@ -602,15 +614,15 @@ function MyPlant() {
                 signal: token.controller.signal
             })
             if (healthRequestRef.current !== token) return
-            if (!check) throw new Error('Сервер не вернул результат проверки')
+            if (!check) throw new Error(t('Сервер не вернул результат проверки', 'The server did not return a check result'))
             setHealthChecks(saveHealthCheck(item.id, check))
             setHealthDialog({ plant: item, status: 'ready', check, message: '' })
         } catch (error) {
             if (healthRequestRef.current !== token) return
             console.error('Ошибка проверки здоровья:', error)
             const message = isFeatureUnavailable(error)
-                ? 'Проверка здоровья по фото пока недоступна: сервер ещё не обновлён. Можно спросить в чате — пришлите фото там.'
-                : error.message || 'Не удалось проверить здоровье. Попробуйте ещё раз.'
+                ? t('Проверка здоровья по фото пока недоступна: сервер ещё не обновлён. Можно спросить в чате — пришлите фото там.', 'Health checks from photos are not available yet: the server has not been updated. You can ask in the chat — send the photo there.')
+                : error.message || t('Не удалось проверить здоровье. Попробуйте ещё раз.', 'Could not check the plant health. Please try again.')
             setHealthDialog({ plant: item, status: 'error', check: null, message })
         } finally {
             if (healthRequestRef.current === token) {
@@ -639,7 +651,7 @@ function MyPlant() {
         if (!ALLOWED_PHOTO_TYPES.has(file.type) || file.size > MAX_HEALTH_PHOTO_SIZE) {
             setWaterNotice({
                 tone: 'error',
-                text: 'Выберите JPEG, PNG, WebP или HEIC размером до 5 МБ'
+                text: t('Выберите JPEG, PNG, WebP или HEIC размером до 5 МБ', 'Choose a JPEG, PNG, WebP or HEIC file up to 5 MB')
             })
             return
         }
@@ -683,32 +695,32 @@ function MyPlant() {
                     : ''
                 setWaterNotice({
                     tone: 'error',
-                    text: message || 'Не удалось создать публичную ссылку на сад. Проверьте подключение и попробуйте ещё раз.'
+                    text: message || t('Не удалось создать публичную ссылку на сад. Проверьте подключение и попробуйте ещё раз.', 'Could not create a public link to the garden. Check your connection and try again.')
                 })
                 return
             }
             if (!url) {
                 setWaterNotice({
                     tone: 'error',
-                    text: 'Не удалось получить публичную ссылку на сад. Попробуйте ещё раз.'
+                    text: t('Не удалось получить публичную ссылку на сад. Попробуйте ещё раз.', 'Could not get a public link to the garden. Please try again.')
                 })
                 return
             }
 
-            const title = GARDEN_SHARE_TITLE
-            const text = 'Мой сад в «Лейке» — коллекция комнатных растений и напоминания об уходе. Посмотрите, что у меня растёт.'
+            const title = gardenShareTitle()
+            const text = t('Мой сад в «Лейке» — коллекция комнатных растений и напоминания об уходе. Посмотрите, что у меня растёт.', 'My garden in Watered — a collection of houseplants and care reminders. Take a look at what I am growing.')
             trackEvent('share_clicked', { scope: 'garden' })
             const result = await shareGardenLink({ url, title, text })
             if (result === 'shared') {
-                setWaterNotice({ tone: 'ok', text: 'Спасибо! Публичная ссылка на сад отправлена.' })
+                setWaterNotice({ tone: 'ok', text: t('Спасибо! Публичная ссылка на сад отправлена.', 'Thank you! The public garden link has been sent.') })
             } else if (result === 'copied') {
-                setWaterNotice({ tone: 'ok', text: 'Ссылка на сад скопирована — можно отправить другу' })
+                setWaterNotice({ tone: 'ok', text: t('Ссылка на сад скопирована — можно отправить другу', 'The garden link has been copied — you can send it to a friend') })
             } else {
-                setWaterNotice({ tone: 'info', text: 'Шаринг отменён — ссылка не отправлена.' })
+                setWaterNotice({ tone: 'info', text: t('Шаринг отменён — ссылка не отправлена.', 'Sharing cancelled — the link was not sent.') })
             }
         } catch (error) {
             console.error('Ошибка шаринга сада:', error)
-            setWaterNotice({ tone: 'error', text: 'Не удалось поделиться садом. Попробуйте ещё раз.' })
+            setWaterNotice({ tone: 'error', text: t('Не удалось поделиться садом. Попробуйте ещё раз.', 'Could not share the garden. Please try again.') })
         } finally {
             setShareBusyId(null)
         }
@@ -751,19 +763,19 @@ function MyPlant() {
                     type='button'
                     className='myPlantsBackButton'
                     onClick={goBack}
-                    aria-label='Назад'
+                    aria-label={t('Назад', 'Back')}
                 >
                     <ThemedIcon src={BackBtn} alt='' />
                 </button>
-                <h1>Мои растения</h1>
+                <h1>{t('Мои растения', 'My plants')}</h1>
                 <button
                     type='button'
                     className='addPlantHeaderButton'
                     onClick={goAddPlant}
-                    aria-label='Добавить растение'
+                    aria-label={t('Добавить растение', 'Add a plant')}
                 >
                     <img src={plus} alt='' aria-hidden='true' />
-                    <span>Добавить</span>
+                    <span>{t('Добавить', 'Add')}</span>
                 </button>
             </header>
 
@@ -772,11 +784,11 @@ function MyPlant() {
                     <img src={search} alt='' aria-hidden='true' />
                     <input
                         type='search'
-                        placeholder='Поиск по названию'
+                        placeholder={t('Поиск по названию', 'Search by name')}
                         className='searchPlaceholder'
                         value={searchQuery}
                         onChange={event => setSearchQuery(event.target.value)}
-                        aria-label='Поиск растений по названию'
+                        aria-label={t('Поиск растений по названию', 'Search plants by name')}
                     />
                 </div>
 
@@ -785,7 +797,7 @@ function MyPlant() {
                         type='button'
                         className='clearPlantSearch'
                         onClick={() => setSearchQuery('')}
-                        aria-label='Очистить поиск'
+                        aria-label={t('Очистить поиск', 'Clear search')}
                     >
                         <img src={xcircle} alt='' />
                     </button>
@@ -795,13 +807,13 @@ function MyPlant() {
             {multiAddResult.failed.length > 0 && (
                 <div className='plantListMessage' role='alert'>
                     <p>
-                        <b>Добавлено {multiAddResult.created} из {multiAddResult.total}.</b>{' '}
-                        Не добавлены: {multiAddResult.failed.map(name => `«${name}»`).join(', ')}.
+                        <b>{t('Добавлено', 'Added')} {multiAddResult.created} {t('из', 'of')} {multiAddResult.total}.</b>{' '}
+                        {t('Не добавлены:', 'Not added:')} {multiAddResult.failed.map(name => quotedName(name)).join(', ')}.
                     </p>
-                    <p>Можно попробовать ещё раз или добавить их вручную.</p>
+                    <p>{t('Можно попробовать ещё раз или добавить их вручную.', 'You can try again or add them manually.')}</p>
                     <div className='plantListMessageActions'>
                         <button type='button' onClick={() => navigate('/add-plant?multi=1')}>
-                            Повторить добавление
+                            {t('Повторить добавление', 'Retry adding')}
                         </button>
                         {multiAddResult.failed.map(name => (
                             <button
@@ -809,7 +821,7 @@ function MyPlant() {
                                 type='button'
                                 onClick={() => navigate(`/add-plant?name=${encodeURIComponent(name)}`)}
                             >
-                                Добавить «{name}»
+                                {t(`Добавить «${name}»`, `Add “${name}”`)}
                             </button>
                         ))}
                     </div>
@@ -819,13 +831,13 @@ function MyPlant() {
             {multiAdded > 0 && multiAddResult.failed.length === 0 && !multiAddedDismissed && (
                 <div className='plantListNotice plantListNotice--success' role='status'>
                     <p>
-                        Добавлено {multiAdded} {plural(multiAdded, ['растение', 'растения', 'растений'])}.
-                        Интервалы полива взяли из справочника — их можно поправить в карточке.
+                        {t('Добавлено', 'Added')} {multiAdded} {plantsWord(multiAdded)}.{' '}
+                        {t('Интервалы полива взяли из справочника — их можно поправить в карточке.', 'Watering intervals were taken from the guide — you can adjust them in the plant card.')}
                     </p>
                     <button
                         type='button'
                         onClick={() => setMultiAddedDismissed(true)}
-                        aria-label='Скрыть уведомление о добавленных растениях'
+                        aria-label={t('Скрыть уведомление о добавленных растениях', 'Hide added plants notice')}
                     >
                         ×
                     </button>
@@ -845,7 +857,7 @@ function MyPlant() {
                     <button
                         type='button'
                         onClick={() => setWaterNotice(null)}
-                        aria-label='Скрыть уведомление'
+                        aria-label={t('Скрыть уведомление', 'Hide notification')}
                     >
                         ×
                     </button>
@@ -855,16 +867,15 @@ function MyPlant() {
             {listError && (
                 <div className='plantListMessage' role='alert'>
                     <p>{listError}</p>
-                    <button type='button' onClick={getAllPlant}>Попробовать ещё раз</button>
+                    <button type='button' onClick={getAllPlant}>{t('Попробовать ещё раз', 'Try again')}</button>
                 </div>
             )}
-            {isLoading && <p className='plantListMessage' role='status'>Загружаем растения…</p>}
+            {isLoading && <p className='plantListMessage' role='status'>{t('Загружаем растения…', 'Loading plants…')}</p>}
             {!isLoading && !listError && plant.length === 0 && (
                 <section className='plantEmptyState' aria-labelledby='plantEmptyTitle'>
-                    <h2 id='plantEmptyTitle'>Здесь появятся ваши растения</h2>
+                    <h2 id='plantEmptyTitle'>{t('Здесь появятся ваши растения', 'Your plants will appear here')}</h2>
                     <p className='plantEmptyLead'>
-                        Начните с популярного — вид и интервал полива подставим автоматически.
-                        Напоминания настроятся сами.
+                        {t('Начните с популярного — вид и интервал полива подставим автоматически. Напоминания настроятся сами.', 'Start with a popular one — we will fill in the species and watering interval automatically. Reminders will be set up for you.')}
                     </p>
                     <div className='plantEmptyGrid'>
                         {emptyStatePlants.map(guide => (
@@ -877,7 +888,7 @@ function MyPlant() {
                                 <span className='plantEmptyCardName'>{guide.name}</span>
                                 <span className='plantEmptyCardLatin'>{guide.latin}</span>
                                 <span className='plantEmptyCardInterval'>
-                                    {guide.intervalLabel || `полив каждые ${guide.intervalDays} дн.`}
+                                    {guide.intervalLabel || t(`полив каждые ${guide.intervalDays} дн.`, `watering every ${guide.intervalDays} ${daysWord(guide.intervalDays)}`)}
                                 </span>
                             </button>
                         ))}
@@ -889,14 +900,14 @@ function MyPlant() {
                             onClick={goAddPlant}
                         >
                             <img src={plus} alt='' aria-hidden='true' />
-                            Добавить растение
+                            {t('Добавить растение', 'Add a plant')}
                         </button>
                         <button
                             type='button'
                             className='plantEmptySecondary'
                             onClick={() => navigate('/add-plant?multi=1')}
                         >
-                            Добавить сразу несколько
+                            {t('Добавить сразу несколько', 'Add several at once')}
                         </button>
                     </div>
                 </section>
@@ -932,19 +943,19 @@ function MyPlant() {
                                     <PlantPhoto
                                         className='plantCardPhoto'
                                         src={photo || undefined}
-                                        alt={photo ? `Фото растения «${item.name}»` : ''}
+                                        alt={photo ? t(`Фото растения «${item.name}»`, `Photo of plant “${item.name}”`) : ''}
                                     />
                                     <div className='plantCardTitles'>
                                         <h2>{item.name}</h2>
                                         <p className='plantCardSpecies'>
-                                            {item.species || 'Вид не указан'}
+                                            {item.species || t('Вид не указан', 'Species not specified')}
                                         </p>
                                         <p className='plantCardRoom'>
-                                            {room ? `Комната: ${room}` : 'Комната не указана'}
+                                            {room ? t(`Комната: ${room}`, `Room: ${room}`) : t('Комната не указана', 'Room not specified')}
                                         </p>
                                         {lightName && (
                                             <p className='plantCardRoom'>
-                                                Свет: {lightName.toLowerCase()}
+                                                {t('Свет:', 'Light:')} {lightName.toLowerCase()}
                                             </p>
                                         )}
                                     </div>
@@ -954,8 +965,8 @@ function MyPlant() {
                                         onClick={() => startHealthCheck(item)}
                                         disabled={isHealthBusy}
                                         aria-busy={isHealthBusy || undefined}
-                                        aria-label={`Проверить здоровье растения «${item.name}»`}
-                                        title='Проверить здоровье по фото'
+                                        aria-label={t(`Проверить здоровье растения «${item.name}»`, `Check the health of plant “${item.name}”`)}
+                                        title={t('Проверить здоровье по фото', 'Check health from a photo')}
                                     >
                                         <img src={shieldCheck} alt='' aria-hidden='true' />
                                     </button>
@@ -963,37 +974,37 @@ function MyPlant() {
                                 {healthInfo && (
                                     <p className={`plantCardHealth plantCardHealth--${healthInfo.tone}`}>
                                         <img src={shieldCheck} alt='' aria-hidden='true' />
-                                        Последняя проверка: {healthInfo.label}
+                                        {t('Последняя проверка:', 'Last check:')} {healthInfo.label}
                                         {lastCheck.createdAt ? ` · ${formatCheckDate(lastCheck.createdAt)}` : ''}
                                     </p>
                                 )}
                                 <dl className='plantCardMeta'>
                                     <div>
-                                        <dt>Последний полив</dt>
-                                        <dd>{lastWatered || 'нет данных'}</dd>
+                                        <dt>{t('Последний полив', 'Last watering')}</dt>
+                                        <dd>{lastWatered || t('нет данных', 'no data')}</dd>
                                     </div>
                                     <div>
-                                        <dt>Следующий полив</dt>
+                                        <dt>{t('Следующий полив', 'Next watering')}</dt>
                                         <dd>
                                             {status
                                                 ? `${status.date}${
                                                     Number.isInteger(interval) && interval > 0
-                                                        ? ` · раз в ${interval} ${daysWord(interval)}`
+                                                        ? t(` · раз в ${interval} ${daysWord(interval)}`, ` · every ${interval} ${daysWord(interval)}`)
                                                         : ''
                                                 }`
-                                                : 'не запланирован'}
+                                                : t('не запланирован', 'not scheduled')}
                                         </dd>
                                     </div>
                                 </dl>
                                 <p className='plantCardLastCare'>
-                                    Последний уход: {lastCare ? formatCareSummary(lastCare) : 'нет данных'}
+                                    {t('Последний уход:', 'Last care:')} {lastCare ? formatCareSummary(lastCare) : t('нет данных', 'no data')}
                                 </p>
                                 {growthPhotos.length >= 2 && (
                                     <button
                                         type='button'
                                         className='plantGrowthButton'
                                         onClick={() => openGrowthGallery(item, growthPhotos)}
-                                        aria-label={`Открыть галерею снимков роста растения «${item.name}»`}
+                                        aria-label={t(`Открыть галерею снимков роста растения «${item.name}»`, `Open the growth photo gallery for plant “${item.name}”`)}
                                     >
                                         <span className='plantGrowthThumbs' aria-hidden='true'>
                                             <PlantPhoto
@@ -1009,7 +1020,7 @@ function MyPlant() {
                                             />
                                         </span>
                                         <span className='plantGrowthText'>
-                                            <span>Снимки роста: {growthPhotos.length}</span>
+                                            <span>{t('Снимки роста:', 'Growth photos:')} {growthPhotos.length}</span>
                                             <span>
                                                 {formatDayMonth(growthPhotos[0].createdAt)} — {formatDayMonth(growthPhotos[growthPhotos.length - 1].createdAt)}
                                             </span>
@@ -1023,7 +1034,7 @@ function MyPlant() {
                                     </p>
                                 ) : (
                                     <p className='plantCardStatus plantCardStatus--unknown'>
-                                        Полив не запланирован
+                                        {t('Полив не запланирован', 'Watering not scheduled')}
                                     </p>
                                 )}
                                 <div className='plantCardPrimaryActions'>
@@ -1034,7 +1045,7 @@ function MyPlant() {
                                         disabled={isWatering}
                                         aria-busy={isWatering || undefined}
                                     >
-                                        {isWatering ? 'Поливаем…' : 'Полить'}
+                                        {isWatering ? t('Поливаем…', 'Watering…') : t('Полить', 'Water')}
                                     </button>
                                     <button
                                         type='button'
@@ -1042,9 +1053,9 @@ function MyPlant() {
                                         onClick={() => setShareConfirmPlant(item)}
                                         disabled={shareBusyId === item.id}
                                         aria-busy={shareBusyId === item.id || undefined}
-                                        title='Поделиться публичной ссылкой на весь сад'
+                                        title={t('Поделиться публичной ссылкой на весь сад', 'Share a public link to the whole garden')}
                                     >
-                                        {shareBusyId === item.id ? 'Готовим ссылку…' : 'Поделиться'}
+                                        {shareBusyId === item.id ? t('Готовим ссылку…', 'Preparing link…') : t('Поделиться', 'Share')}
                                     </button>
                                 </div>
                                 <div className='buttonEditPlants'>
@@ -1053,14 +1064,14 @@ function MyPlant() {
                                         className='careActionButton'
                                         onClick={() => setCareSheetPlant(item)}
                                     >
-                                        Уход
+                                        {t('Уход', 'Care')}
                                     </button>
                                     <button
                                         type='button'
                                         className='editPlantButton'
                                         onClick={() => openEditor(item)}
                                     >
-                                        Изменить
+                                        {t('Изменить', 'Edit')}
                                     </button>
                                     <button
                                         type='button'
@@ -1070,7 +1081,7 @@ function MyPlant() {
                                             setDeleteError('')
                                         }}
                                     >
-                                        Удалить
+                                        {t('Удалить', 'Delete')}
                                     </button>
                                 </div>
                             </article>
@@ -1078,7 +1089,7 @@ function MyPlant() {
                     })}
                     {filteredPlants.length === 0 && (
                         <p className='plantListMessage' role='status'>
-                            По запросу «{searchQuery}» ничего не найдено.
+                            {t(`По запросу «${searchQuery}» ничего не найдено.`, `Nothing found for “${searchQuery}”.`)}
                         </p>
                     )}
                 </div>
@@ -1092,7 +1103,7 @@ function MyPlant() {
                         onClick={goAddPlant}
                     >
                         <img src={plus} alt='' aria-hidden='true' />
-                        Добавить ещё растение
+                        {t('Добавить ещё растение', 'Add another plant')}
                     </button>
                 </div>
             )}
@@ -1103,7 +1114,7 @@ function MyPlant() {
                 className='healthPhotoInput'
                 ref={healthFileInputRef}
                 onChange={handleHealthFileChange}
-                aria-label='Фото растения для проверки здоровья'
+                aria-label={t('Фото растения для проверки здоровья', 'Plant photo for a health check')}
                 tabIndex={-1}
             />
 
@@ -1123,19 +1134,19 @@ function MyPlant() {
                         aria-labelledby='editPlantTitle'
                     >
                         <header className='plantDialogHeader'>
-                            <h2 id='editPlantTitle'>Изменить растение</h2>
+                            <h2 id='editPlantTitle'>{t('Изменить растение', 'Edit plant')}</h2>
                             <button
                                 type='button'
                                 onClick={closeEditor}
                                 disabled={isSaving}
-                                aria-label='Закрыть'
+                                aria-label={t('Закрыть', 'Close')}
                             >
                                 ×
                             </button>
                         </header>
                         <form onSubmit={handleEditSubmit}>
                             <label>
-                                Название
+                                {t('Название', 'Name')}
                                 <input
                                     type='text'
                                     maxLength={255}
@@ -1148,7 +1159,7 @@ function MyPlant() {
                                 />
                             </label>
                             <label>
-                                Вид растения
+                                {t('Вид растения', 'Plant species')}
                                 <input
                                     type='text'
                                     maxLength={255}
@@ -1161,12 +1172,12 @@ function MyPlant() {
                             </label>
                             <div className='plantEditorConditions'>
                                 <label>
-                                    Комната
+                                    {t('Комната', 'Room')}
                                     <input
                                         type='text'
                                         maxLength={255}
                                         list={ROOM_SUGGESTIONS_ID}
-                                        placeholder='Гостиная'
+                                        placeholder={t('Гостиная', 'Living room')}
                                         value={editForm.location}
                                         onChange={event => setEditForm(current => ({
                                             ...current,
@@ -1180,7 +1191,7 @@ function MyPlant() {
                                     ))}
                                 </datalist>
                                 <fieldset className='plantEditorLight'>
-                                    <legend>Свет</legend>
+                                    <legend>{t('Свет', 'Light')}</legend>
                                     <div>
                                         {LIGHT_OPTIONS.map(option => (
                                             <label
@@ -1206,7 +1217,7 @@ function MyPlant() {
                             </div>
                             <div className='plantEditorFields'>
                                 <label>
-                                    Интервал, дней
+                                    {t('Интервал, дней', 'Interval, days')}
                                     <input
                                         type='number'
                                         min='1'
@@ -1224,7 +1235,7 @@ function MyPlant() {
                                     />
                                 </label>
                                 <label>
-                                    Время полива
+                                    {t('Время полива', 'Watering time')}
                                     <select
                                         value={editForm.watering_time_of_day}
                                         onChange={event => setEditForm(current => ({
@@ -1233,7 +1244,7 @@ function MyPlant() {
                                         }))}
                                     >
                                         {WATERING_TIMES.map(time => (
-                                            <option key={time.id} value={time.id}>{time.label}</option>
+                                            <option key={time.id} value={time.id}>{t(time.label, time.labelEn)}</option>
                                         ))}
                                     </select>
                                 </label>
@@ -1246,7 +1257,7 @@ function MyPlant() {
                                     disabled={isSaving}
                                 >
                                     <img src={sparkles} alt='' aria-hidden='true' />
-                                    Пересмотреть частоту с ИИ
+                                    {t('Пересмотреть частоту с ИИ', 'Review frequency with AI')}
                                 </button>
                                 {aiIntervalHint && (
                                     <p className='plantEditorAiHint' role='status'>{aiIntervalHint}</p>
@@ -1262,7 +1273,7 @@ function MyPlant() {
                                             notify_morning: event.target.checked
                                         }))}
                                     />
-                                    Напоминать в день полива
+                                    {t('Напоминать в день полива', 'Remind on watering day')}
                                 </label>
                                 <label>
                                     <input
@@ -1273,11 +1284,11 @@ function MyPlant() {
                                             notify_day_before: event.target.checked
                                         }))}
                                     />
-                                    Напоминать за день
+                                    {t('Напоминать за день', 'Remind a day before')}
                                 </label>
                             </div>
                             <fieldset className='plantEditorWeekdays'>
-                                <legend>Дни напоминаний</legend>
+                                <legend>{t('Дни напоминаний', 'Reminder days')}</legend>
                                 <div>
                                     {WEEKDAYS.map(day => {
                                         const isSelected = canRestrictWeekdays &&
@@ -1292,26 +1303,26 @@ function MyPlant() {
                                                 onClick={() => toggleReminderWeekday(day.id)}
                                                 disabled={!canRestrictWeekdays}
                                             >
-                                                {day.label}
+                                                {t(day.label, day.labelEn)}
                                             </button>
                                         )
                                     })}
                                 </div>
                                 <small>
                                     {!canRestrictWeekdays
-                                        ? 'Полив попадает на разные дни недели — ограничить дни можно при ежедневном поливе или интервале, кратном 7.'
+                                        ? t('Полив попадает на разные дни недели — ограничить дни можно при ежедневном поливе или интервале, кратном 7.', 'Watering falls on different weekdays — you can restrict the days with daily watering or an interval that is a multiple of 7.')
                                         : editForm.reminder_weekdays.length === 0
-                                            ? 'Если не выбирать дни, напоминания будут приходить по графику.'
-                                            : 'Дни выбраны по частоте полива. При необходимости измените их вручную.'}
+                                            ? t('Если не выбирать дни, напоминания будут приходить по графику.', 'If no days are selected, reminders will follow the schedule.')
+                                            : t('Дни выбраны по частоте полива. При необходимости измените их вручную.', 'The days are selected based on the watering frequency. Change them manually if needed.')}
                                 </small>
                             </fieldset>
                             {editError && <p className='plantDialogError' role='alert'>{editError}</p>}
                             <div className='plantDialogActions'>
                                 <button type='button' onClick={closeEditor} disabled={isSaving}>
-                                    Отмена
+                                    {t('Отмена', 'Cancel')}
                                 </button>
                                 <button type='submit' disabled={isSaving}>
-                                    {isSaving ? 'Сохраняем…' : 'Сохранить'}
+                                    {isSaving ? t('Сохраняем…', 'Saving…') : t('Сохранить', 'Save')}
                                 </button>
                             </div>
                         </form>
@@ -1346,23 +1357,21 @@ function MyPlant() {
                         aria-describedby='shareGardenDescription'
                     >
                         <header className='plantDialogHeader'>
-                            <h2 id='shareGardenTitle'>Поделиться всем садом?</h2>
+                            <h2 id='shareGardenTitle'>{t('Поделиться всем садом?', 'Share your whole garden?')}</h2>
                             <button
                                 type='button'
                                 onClick={() => setShareConfirmPlant(null)}
-                                aria-label='Закрыть подтверждение шаринга'
+                                aria-label={t('Закрыть подтверждение шаринга', 'Close sharing confirmation')}
                             >
                                 ×
                             </button>
                         </header>
                         <p className='plantHealthText' id='shareGardenDescription'>
-                            Отдельной ссылки на одно растение нет. «Поделиться» создаёт публичную
-                            ссылку на весь ваш сад: получатель увидит все растения, их виды и
-                            интервалы полива. Создать публичную ссылку на сад и отправить её?
+                            {t('Отдельной ссылки на одно растение нет. «Поделиться» создаёт публичную ссылку на весь ваш сад: получатель увидит все растения, их виды и интервалы полива. Создать публичную ссылку на сад и отправить её?', 'There is no separate link for a single plant. “Share” creates a public link to your whole garden: the recipient will see all your plants, their species and watering intervals. Create a public link to the garden and send it?')}
                         </p>
                         <div className='plantDialogActions'>
                             <button type='button' onClick={() => setShareConfirmPlant(null)}>
-                                Отмена
+                                {t('Отмена', 'Cancel')}
                             </button>
                             <button
                                 type='button'
@@ -1373,7 +1382,7 @@ function MyPlant() {
                                     void sharePlant(target)
                                 }}
                             >
-                                Создать ссылку и поделиться
+                                {t('Создать ссылку и поделиться', 'Create link and share')}
                             </button>
                         </div>
                     </section>
@@ -1395,21 +1404,21 @@ function MyPlant() {
                         aria-busy={healthDialog.status === 'loading' || undefined}
                     >
                         <header className='plantDialogHeader'>
-                            <h2 id='plantHealthTitle'>Проверка здоровья</h2>
+                            <h2 id='plantHealthTitle'>{t('Проверка здоровья', 'Health check')}</h2>
                             <button
                                 type='button'
                                 onClick={closeHealthDialog}
-                                aria-label='Закрыть проверку здоровья'
+                                aria-label={t('Закрыть проверку здоровья', 'Close health check')}
                             >
                                 ×
                             </button>
                         </header>
-                        <p className='plantHealthPlant'>«{healthDialog.plant.name}»</p>
+                        <p className='plantHealthPlant'>{quotedName(healthDialog.plant.name)}</p>
                         {healthDialog.status === 'loading' && (
                             <>
-                                <p className='plantHealthStatus' role='status'>Смотрю фото растения…</p>
+                                <p className='plantHealthStatus' role='status'>{t('Смотрю фото растения…', 'Looking at the plant photo…')}</p>
                                 <div className='plantDialogActions'>
-                                    <button type='button' onClick={closeHealthDialog}>Отмена</button>
+                                    <button type='button' onClick={closeHealthDialog}>{t('Отмена', 'Cancel')}</button>
                                 </div>
                             </>
                         )}
@@ -1417,7 +1426,7 @@ function MyPlant() {
                             <>
                                 <p className='plantDialogError' role='alert'>{healthDialog.message}</p>
                                 <div className='plantDialogActions'>
-                                    <button type='button' onClick={closeHealthDialog}>Закрыть</button>
+                                    <button type='button' onClick={closeHealthDialog}>{t('Закрыть', 'Close')}</button>
                                     <button
                                         type='button'
                                         onClick={() => {
@@ -1425,7 +1434,7 @@ function MyPlant() {
                                             if (typeof retry === 'function') retry()
                                         }}
                                     >
-                                        Попробовать ещё раз
+                                        {t('Попробовать ещё раз', 'Try again')}
                                     </button>
                                 </div>
                             </>
@@ -1453,11 +1462,10 @@ function MyPlant() {
                                     </ul>
                                 )}
                                 <p className='plantHealthNote'>
-                                    Это предварительная оценка по фото, а не диагноз.
-                                    Проверяйте грунт и состояние листьев.
+                                    {t('Это предварительная оценка по фото, а не диагноз. Проверяйте грунт и состояние листьев.', 'This is a preliminary assessment from a photo, not a diagnosis. Check the soil and the condition of the leaves.')}
                                 </p>
                                 <div className='plantDialogActions'>
-                                    <button type='button' onClick={closeHealthDialog}>Понятно</button>
+                                    <button type='button' onClick={closeHealthDialog}>{t('Понятно', 'Got it')}</button>
                                 </div>
                             </>
                         )}
@@ -1479,18 +1487,18 @@ function MyPlant() {
                         aria-labelledby='plantGrowthTitle'
                     >
                         <header className='plantDialogHeader'>
-                            <h2 id='plantGrowthTitle'>Снимки роста</h2>
+                            <h2 id='plantGrowthTitle'>{t('Снимки роста', 'Growth photos')}</h2>
                             <button
                                 type='button'
                                 onClick={closeGrowthDialog}
-                                aria-label='Закрыть снимки роста'
+                                aria-label={t('Закрыть снимки роста', 'Close growth photos')}
                             >
                                 ×
                             </button>
                         </header>
-                        <p className='plantHealthPlant'>«{growthDialog.plant.name}»</p>
+                        <p className='plantHealthPlant'>{quotedName(growthDialog.plant.name)}</p>
                         {growthDialog.loading && (
-                            <p className='plantHealthStatus' role='status'>Загружаем снимки…</p>
+                            <p className='plantHealthStatus' role='status'>{t('Загружаем снимки…', 'Loading photos…')}</p>
                         )}
                         <ol className='plantGrowthList'>
                             {sortPhotosByDate(growthDialog.photos).map((photo, index, list) => (
@@ -1498,23 +1506,23 @@ function MyPlant() {
                                     <PlantPhoto
                                         className='plantGrowthListPhoto'
                                         src={photo.url}
-                                        alt={`Снимок ${index + 1}`}
+                                        alt={t(`Снимок ${index + 1}`, `Photo ${index + 1}`)}
                                         loading='lazy'
                                         decoding='async'
                                     />
                                     <span className='plantGrowthListDate'>
-                                        {formatDayMonth(photo.createdAt) || 'без даты'}
+                                        {formatDayMonth(photo.createdAt) || t('без даты', 'no date')}
                                     </span>
-                                    {index === 0 && <span className='plantGrowthTag'>до</span>}
+                                    {index === 0 && <span className='plantGrowthTag'>{t('до', 'before')}</span>}
                                     {index === list.length - 1 && list.length > 1 && (
-                                        <span className='plantGrowthTag plantGrowthTag--after'>после</span>
+                                        <span className='plantGrowthTag plantGrowthTag--after'>{t('после', 'after')}</span>
                                     )}
                                 </li>
                             ))}
                         </ol>
                         {growthDialog.fetchFailed && (
                             <p className='plantGrowthHint'>
-                                Не удалось загрузить все снимки — показаны сохранённые на карточке.
+                                {t('Не удалось загрузить все снимки — показаны сохранённые на карточке.', 'Could not load all photos — showing the ones saved on the card.')}
                             </p>
                         )}
                     </section>
@@ -1538,9 +1546,9 @@ function MyPlant() {
                         aria-labelledby='deletePlantTitle'
                         aria-describedby='deletePlantDescription'
                     >
-                        <h2 id='deletePlantTitle'>Удалить растение?</h2>
+                        <h2 id='deletePlantTitle'>{t('Удалить растение?', 'Delete plant?')}</h2>
                         <p id='deletePlantDescription'>
-                            «{deleteTarget.name}» и история полива будут удалены без возможности восстановления.
+                            {t(`«${deleteTarget.name}» и история полива будут удалены без возможности восстановления.`, `“${deleteTarget.name}” and its watering history will be deleted permanently.`)}
                         </p>
                         {deleteError && <p className='plantDialogError' role='alert'>{deleteError}</p>}
                         <div className='plantDialogActions'>
@@ -1552,7 +1560,7 @@ function MyPlant() {
                                 }}
                                 disabled={isDeleting}
                             >
-                                Отмена
+                                {t('Отмена', 'Cancel')}
                             </button>
                             <button
                                 type='button'
@@ -1560,7 +1568,7 @@ function MyPlant() {
                                 onClick={confirmDeletePlant}
                                 disabled={isDeleting}
                             >
-                                {isDeleting ? 'Удаляем…' : 'Удалить'}
+                                {isDeleting ? t('Удаляем…', 'Deleting…') : t('Удалить', 'Delete')}
                             </button>
                         </div>
                     </section>
@@ -1573,21 +1581,21 @@ function MyPlant() {
                 initialAction='fertilize'
                 onClose={() => setCareSheetPlant(null)}
                 onSaved={savedItem => {
-                    const savedPlantId = savedItem?.plant_id ??
-                        savedItem?.plantId ??
-                        careSheetPlant?.id
-                    if (savedPlantId === null || savedPlantId === undefined) {
+                    const items = (Array.isArray(savedItem) ? savedItem : [savedItem])
+                        .filter(item => item && typeof item === 'object')
+                    if (!items.length) {
                         void loadLatestCare()
                         return
                     }
-                    if (!savedItem || typeof savedItem !== 'object') {
-                        void loadLatestCare()
-                        return
-                    }
-                    setLatestCare(current => ({
-                        ...current,
-                        [savedPlantId]: savedItem
-                    }))
+                    setLatestCare(current => {
+                        const next = { ...current }
+                        for (const item of items) {
+                            const savedPlantId = item.plant_id ?? item.plantId
+                            if (savedPlantId === null || savedPlantId === undefined) continue
+                            next[savedPlantId] = item
+                        }
+                        return next
+                    })
                 }}
             />
         </main>

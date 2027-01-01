@@ -1,4 +1,5 @@
 import { fetchWithTimeout } from './fetchWithTimeout.js'
+import { t } from '../i18n/ui.js'
 
 const DEFAULT_API_URL = 'https://server.checktheplants.ru/api'
 const REQUEST_TIMEOUT_MS = 15000
@@ -445,7 +446,12 @@ function queuedResponse (queued) {
         ok: false,
         queued: false,
         status: null,
-        data: { message: 'Не удалось сохранить отметку офлайн. Попробуйте ещё раз.' }
+        data: {
+            message: t(
+                'Не удалось сохранить отметку офлайн. Попробуйте ещё раз.',
+                'Could not save the watering offline. Try again.'
+            )
+        }
     }
 }
 
@@ -464,7 +470,9 @@ export async function markWateredWithQueue (plantId, options = {}) {
             ok: false,
             queued: false,
             status: null,
-            data: { message: 'Некорректный идентификатор растения' }
+            data: {
+                message: t('Некорректный идентификатор растения', 'Invalid plant ID')
+            }
         }
     }
 
@@ -478,7 +486,9 @@ export async function markWateredWithQueue (plantId, options = {}) {
             ok: false,
             queued: false,
             status: null,
-            data: { message: 'Некорректная дата полива' }
+            data: {
+                message: t('Некорректная дата полива', 'Invalid watering date')
+            }
         }
     }
 

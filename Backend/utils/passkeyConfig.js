@@ -13,6 +13,18 @@ export function getPasskeyConfig(env = process.env) {
     }
 }
 
+export function androidPasskeyOrigins(env = process.env) {
+    const raw = typeof env.ANDROID_PASSKEY_CERT_SHA256 === 'string'
+        ? env.ANDROID_PASSKEY_CERT_SHA256
+        : ''
+
+    return [...new Set(
+        raw.split(',')
+            .map(value => value.trim().replace(/:/g, '').toLowerCase())
+            .filter(value => /^[0-9a-f]{64}$/.test(value))
+    )].map(hex => `android:apk-key-hash:${Buffer.from(hex, 'hex').toString('base64url')}`)
+}
+
 export function validateProductionPasskeyConfig({
     rpId,
     frontendOrigin,

@@ -1,9 +1,13 @@
+import GuideTools from './GuideTools.jsx'
+import { trackEvent } from '../../utils/productEvents.js'
 import { Link } from 'react-router-dom'
 import ContentPage from '../ContentPage/ContentPage.jsx'
 import Breadcrumbs from '../ContentPage/Breadcrumbs.jsx'
+import ContentTable from '../ContentPage/ContentTable.jsx'
 import NotFound from '../ContentPage/NotFound.jsx'
 import PlantFollowCta from './PlantFollowCta.jsx'
 import { getPlantBySlug } from '../../data/plants.js'
+import { getAlternateForPath } from '../../data/seoAlternates.js'
 import {
     PLANTS_PATH,
     plantPath,
@@ -60,6 +64,7 @@ function PlantsDetailPage({ slug }) {
 
     const relatedPlants = getRelatedPlants(plant.slug, 3)
     const relatedArticles = getPlantArticles(plant.slug, 3)
+    const enPath = getAlternateForPath(plantPath(plant.slug), 'en')
     const problems = Array.isArray(plant.problems) ? plant.problems : []
     const faq = Array.isArray(plant.faq)
         ? plant.faq.filter(item => item && item.question && item.answer)
@@ -75,8 +80,9 @@ function PlantsDetailPage({ slug }) {
             />
 
             <div className='contentHero'>
-                <h1>{plant.name}: полив и уход</h1>
-                <p className='contentLead'>{plant.latin}</p>
+                <h1>{plant.h1 || plant.name + ': полив и уход'}</h1>
+                <p className='contentLead'><i>{plant.latin}</i></p>
+                {plant.intro && <p className='plantAnswer'>{plant.intro}</p>}
                 {plant.image && (
                     <img
                         className='contentLead'
@@ -88,6 +94,13 @@ function PlantsDetailPage({ slug }) {
                         decoding='async'
                         style={{ maxWidth: '100%', height: 'auto', filter: 'none' }}
                     />
+                )}
+                {enPath && (
+                    <p>
+                        <Link to={enPath} hrefLang='en' lang='en'>
+                            Read this guide in English
+                        </Link>
+                    </p>
                 )}
             </div>
 
@@ -117,7 +130,23 @@ function PlantsDetailPage({ slug }) {
             <section className='contentSection' aria-labelledby='plantWaterTitle'>
                 <h2 id='plantWaterTitle'>Полив</h2>
                 <p>{plant.watering}</p>
+                {plant.slug === 'dracaena' && (
+                    <p><Link to='/care/poliv-draceny-zimoy'>Как поливать драцену зимой</Link></p>
+                )}
+                {plant.slug === 'chlorophytum' && (
+                    <p><Link to='/care/kak-chasto-polivat-hlorofitum'>Полив хлорофитума по сезонам</Link></p>
+                )}
+                <GuideTools key={plant.slug} slug={plant.slug} />
             </section>
+
+            {plant.wateringTable && (
+                <section className='contentSection' aria-labelledby='plantWaterTableTitle'>
+                    <h2 id='plantWaterTableTitle'>
+                        {plant.wateringTable.caption || 'Таблица полива по сезонам'}
+                    </h2>
+                    <ContentTable table={plant.wateringTable} withCaption={false} />
+                </section>
+            )}
 
             <PlantFieldSection id='plantSoilTitle' title='Грунт' value={plant.soil} />
 
@@ -199,7 +228,8 @@ function PlantsDetailPage({ slug }) {
                     Добавьте в «Лейку»: {plant.name} — приложение подскажет,
                     когда пора поливать, и напомнит об уходе.
                 </p>
-                <Link to='/register'>Создать аккаунт</Link>
+                <Link to={'/register?species=' + plant.slug}
+                    onClick={() => trackEvent('plant_selected', { species: plant.slug, source: 'guide', lang: 'ru' })}>Создать аккаунт</Link>
             </div>
         </ContentPage>
     )

@@ -22,9 +22,13 @@ const MAIL_UNAVAILABLE_MESSAGE =
 class PasswordResetController {
     async request(req, res) {
         try {
-            const { email } = req.body || {}
+            const { email, platform } = req.body || {}
             if (!isValidEmail(email)) {
                 return res.status(400).json({ message: 'Укажите корректный email' })
+            }
+
+            if (platform !== undefined && platform !== null && platform !== 'android') {
+                return res.status(400).json({ message: 'Некорректная платформа' })
             }
 
             if (!isMailConfigured()) {
@@ -36,7 +40,8 @@ class PasswordResetController {
                 email: normalizeEmail(email),
                 ip: req.ip,
                 userAgent: req.get('user-agent') || '',
-                frontendUrl: process.env.FRONTEND_URL
+                frontendUrl: process.env.FRONTEND_URL,
+                platform: platform === 'android' ? 'android' : 'web'
             })
 
             if (result.status === 'failed') {

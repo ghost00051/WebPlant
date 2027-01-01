@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { isTimeValue, validateQuietHours } from '../../utils/notificationsExtraApi.js'
+import { t } from '../../i18n/ui.js'
 
 const HALF_HOUR_OPTIONS = (() => {
   const options = []
@@ -45,9 +46,9 @@ function NotificationQuietHoursDialog({ quietHours, timezone, saving, onSave, on
       setStatus({ tone: 'error', text: validation })
       return
     }
-    setStatus({ tone: 'info', text: 'Сохраняю…' })
+    setStatus({ tone: 'info', text: t('Сохраняю…', 'Saving…') })
     const result = await onSave(next)
-    setStatus({ tone: result?.tone || 'success', text: result?.text || 'Сохранено.' })
+    setStatus({ tone: result?.tone || 'success', text: result?.text || t('Сохранено.', 'Saved.') })
   }
 
   const preview = enabled ? `${start}–${end}` : ''
@@ -67,20 +68,22 @@ function NotificationQuietHoursDialog({ quietHours, timezone, saving, onSave, on
         aria-labelledby='notificationQuietHoursTitle'
       >
         <header className='notificationsSheetHeader'>
-          <h2 id='notificationQuietHoursTitle'>Тихие часы</h2>
+          <h2 id='notificationQuietHoursTitle'>{t('Тихие часы', 'Quiet hours')}</h2>
           <button
             type='button'
             className='notificationsSheetClose'
             onClick={onClose}
-            aria-label='Закрыть настройку тихих часов'
+            aria-label={t('Закрыть настройку тихих часов', 'Close quiet hours settings')}
           >
             ×
           </button>
         </header>
 
         <p className='notificationsSheetText'>
-          В это время не приходят push и сообщения в мессенджеры. Уведомления
-          в приложении сохранятся и будут ждать вас здесь.
+          {t(
+            'В это время не приходят push и сообщения в мессенджеры. Уведомления в приложении сохранятся и будут ждать вас здесь.',
+            "During this time, push notifications and messenger messages won't be delivered. In-app notifications will be saved and wait for you here."
+          )}
         </p>
 
         <div className='notificationsQuietToggle'>
@@ -89,7 +92,7 @@ function NotificationQuietHoursDialog({ quietHours, timezone, saving, onSave, on
               type='checkbox'
               checked={enabled}
               disabled={saving}
-              aria-label='Включить тихие часы'
+              aria-label={t('Включить тихие часы', 'Enable quiet hours')}
               onChange={event => {
                 setEnabled(event.target.checked)
                 setStatus(null)
@@ -98,14 +101,14 @@ function NotificationQuietHoursDialog({ quietHours, timezone, saving, onSave, on
             <span className='notificationsSwitchTrack' aria-hidden='true' />
           </label>
           <div className='notificationsQuietToggleText'>
-            <p>{enabled ? 'Тихие часы включены' : 'Тихие часы выключены'}</p>
-            <span>{enabled ? `Доставка не раньше ${end}` : 'Доставка в любое время'}</span>
+            <p>{enabled ? t('Тихие часы включены', 'Quiet hours are on') : t('Тихие часы выключены', 'Quiet hours are off')}</p>
+            <span>{enabled ? t(`Доставка не раньше ${end}`, `Delivery no earlier than ${end}`) : t('Доставка в любое время', 'Delivery at any time')}</span>
           </div>
         </div>
 
         <div className='notificationsQuietFields'>
           <label className='notificationsQuietField'>
-            <span>Начало</span>
+            <span>{t('Начало', 'Start')}</span>
             <select
               value={start}
               onChange={event => {
@@ -120,7 +123,7 @@ function NotificationQuietHoursDialog({ quietHours, timezone, saving, onSave, on
             </select>
           </label>
           <label className='notificationsQuietField'>
-            <span>Конец</span>
+            <span>{t('Конец', 'End')}</span>
             <select
               value={end}
               onChange={event => {
@@ -138,7 +141,7 @@ function NotificationQuietHoursDialog({ quietHours, timezone, saving, onSave, on
 
         {preview && (
           <p className='notificationsQuietPreview'>
-            Окно доставки: {preview}
+            {t('Окно доставки: ', 'Delivery window: ')}{preview}
             {timezone ? ` · ${timezone}` : ''}
           </p>
         )}
@@ -159,14 +162,14 @@ function NotificationQuietHoursDialog({ quietHours, timezone, saving, onSave, on
             onClick={submit}
             disabled={saving}
           >
-            {saving ? 'Сохраняю…' : 'Сохранить'}
+            {saving ? t('Сохраняю…', 'Saving…') : t('Сохранить', 'Save')}
           </button>
           <button
             type='button'
             className='notificationsSheetSecondary'
             onClick={onClose}
           >
-            Закрыть
+            {t('Закрыть', 'Close')}
           </button>
         </div>
       </section>

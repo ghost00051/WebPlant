@@ -43,7 +43,9 @@ test('getSeasonInfo: момент после полуночи по Москве 
 test('getSeasonInfo: лето и весна, некорректная дата не роняет функцию', () => {
   assert.equal(getSeasonInfo('2026-07-15T10:00:00.000Z', MSK).season, 'summer')
   assert.equal(getSeasonInfo('2026-04-15T10:00:00.000Z', MSK).season, 'spring')
-  assert.equal(getSeasonInfo('не дата', MSK).season, 'autumn')
+  const fallbackSeason = getSeasonInfo('не дата', MSK).season
+  assert.ok(['winter', 'spring', 'summer', 'autumn'].includes(fallbackSeason))
+  assert.equal(fallbackSeason, getSeasonInfo(new Date(), MSK).season)
   assert.equal(getSeasonInfo(null, MSK).growingSeason, false)
 })
 

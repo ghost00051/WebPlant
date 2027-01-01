@@ -1,4 +1,6 @@
 
+import { t } from '../i18n/ui.js'
+
 export const SITE_URL = 'https://checktheplants.ru/'
 
 export const INDEXABLE_ROBOTS =
@@ -26,7 +28,7 @@ export function markPageAsNotFound() {
     const robots = document.head.querySelector('meta[name="robots"]')
     const previousRobots = robots ? robots.content : null
 
-    document.title = 'Страница не найдена — Лейка'
+    document.title = t('Страница не найдена — Лейка', 'Page not found — Watered')
     upsertMeta('name', 'robots', NOINDEX_ROBOTS)
 
     return () => {

@@ -1,9 +1,13 @@
+import { COOKIE_CONSENT_SAVED_EVENT } from './cookieConsentSettings.js'
 import { API_URL } from './api.js'
 import { readLocalConsent } from './cookieConsent.js'
 import { getVisitorId } from './visits.js'
 
 export const ALLOWED_PRODUCT_EVENTS = Object.freeze([
     'landing_view',
+    'guide_view',
+    'plant_selected',
+    'register_view',
     'register',
     'plant_created',
     'watering_marked',
@@ -266,4 +270,17 @@ export function trackEventOnce(name, props) {
         // ignore
     }
     return true
+}
+
+
+// Observe only while this page is mounted. Never replay earlier visits.
+export function observeProductView(event, props) {
+    const record = () => {
+        if (trackEvent(event, props) || hasAnalyticsConsent()) {
+            window.removeEventListener(COOKIE_CONSENT_SAVED_EVENT, record)
+        }
+    }
+    window.addEventListener(COOKIE_CONSENT_SAVED_EVENT, record)
+    record()
+    return () => window.removeEventListener(COOKIE_CONSENT_SAVED_EVENT, record)
 }

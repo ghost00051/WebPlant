@@ -6,6 +6,9 @@ export const MAX_PATH_LENGTH = 300
 
 export const ALLOWED_EVENTS = Object.freeze([
     'landing_view',
+    'guide_view',
+    'plant_selected',
+    'register_view',
     'register',
     'plant_created',
     'watering_marked',

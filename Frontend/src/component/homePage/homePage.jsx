@@ -42,6 +42,7 @@ import {
 import { buildPlantDayTasks } from '../../utils/plantDayTasks.js'
 import {
   buildDayView,
+  buildMissedDayEvents,
   dayOfMonth,
   diffInDays,
   monthGenitive,
@@ -77,6 +78,7 @@ import {
   carePastMarkersFromTimeline,
   carePlannedEventsByDate
 } from '../../utils/careEvents.js'
+import { getUiLang, t } from '../../i18n/ui.js'
 
 import './homePage.css'
 import './homePage.desktop.css'
@@ -92,14 +94,55 @@ const WATERING_NOTICE_TTL_MS = 8000
 const POPULAR_PLANTS = pickPopularPlants(PLANTS)
 
 const WATERING_TABS = [
-  { id: 'today', label: 'Полив' },
-  { id: 'care', label: 'Уход' },
-  { id: 'missed', label: 'Пропущено' }
+  { id: 'today', labelRu: 'Полив', labelEn: 'Watering' },
+  { id: 'care', labelRu: 'Уход', labelEn: 'Care' },
+  { id: 'missed', labelRu: 'Пропущено', labelEn: 'Missed' }
 ]
 
 const WATERING_TAB_ID = tabId => `homePageWateringTab-${tabId}`
 const WATERING_PANEL_ID = 'homePageWateringPanel'
-const DAY_SUMMARY_HINT = 'Одна кнопка отмечает полив всех растений из списка'
+
+const EN_MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+]
+const EN_WEEKDAYS = [
+  'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
+]
+const EN_CARE_TITLES = {
+  fertilize: 'Feeding',
+  spray: 'Spraying',
+  leaf_clean: 'Leaf wiping',
+  rotate: 'Rotate toward light',
+  pest_check: 'Pest check',
+  humidity_support: 'Air humidity'
+}
+
+function pluralEn (count, one, many) {
+  return Math.abs(Number(count)) === 1 ? one : many
+}
+
+function localWeekdayName (value) {
+  return t(weekdayName(value), EN_WEEKDAYS[toDate(value).getDay()])
+}
+
+function localMonthNominative (value) {
+  return t(monthNominative(value), EN_MONTHS[toDate(value).getMonth()])
+}
+
+function localRelativeDayLabel (value) {
+  const difference = diffInDays(value, new Date())
+  let english
+  if (difference === 0) english = 'Today'
+  else if (difference === -1) english = 'Yesterday'
+  else if (difference === 1) english = 'Tomorrow'
+  else {
+    const amount = Math.abs(difference)
+    const unit = pluralEn(amount, 'day', 'days')
+    english = difference > 1 ? `In ${amount} ${unit}` : `${amount} ${unit} ago`
+  }
+  return t(relativeDayLabel(value), english)
+}
 
 function plantWordForm (count) {
   const mod10 = count % 10
@@ -129,15 +172,21 @@ function pluralizeDays (count) {
 function wateringEveryLabel (intervalDays) {
   const value = Number(intervalDays)
   if (!Number.isInteger(value) || value < 1) return '—'
-  if (value === 1) return 'Каждый день'
-  return `Каждые ${value} ${pluralizeDays(value)}`
+  if (value === 1) return t('Каждый день', 'Every day')
+  return t(
+    `Каждые ${value} ${pluralizeDays(value)}`,
+    `Every ${value} ${pluralEn(value, 'day', 'days')}`
+  )
 }
 
 function wateringIntervalLabel (intervalDays) {
   const value = Number(intervalDays)
   if (!Number.isInteger(value) || value < 1) return '—'
-  if (value === 1) return 'Раз в день'
-  return `Раз в ${value} ${pluralizeDays(value)}`
+  if (value === 1) return t('Раз в день', 'Once a day')
+  return t(
+    `Раз в ${value} ${pluralizeDays(value)}`,
+    `Once every ${value} ${pluralEn(value, 'day', 'days')}`
+  )
 }
 
 function getZonedDateParts (date, timeZone) {
@@ -146,7 +195,7 @@ function getZonedDateParts (date, timeZone) {
 
   const readParts = tz => {
     try {
-      const parts = new Intl.DateTimeFormat('ru-RU', {
+      const parts = new Intl.DateTimeFormat(getUiLang() === 'en' ? 'en-US' : 'ru-RU', {
         timeZone: tz,
         hour: '2-digit',
         hourCycle: 'h23',
@@ -186,11 +235,11 @@ function getZonedDateParts (date, timeZone) {
 }
 
 function getGreeting (hours) {
-  if (!Number.isFinite(hours)) return 'Добрый день!'
-  if (hours < 5) return 'Доброй ночи!'
-  if (hours < 12) return 'Доброе утро!'
-  if (hours < 18) return 'Добрый день!'
-  return 'Добрый вечер!'
+  if (!Number.isFinite(hours)) return t('Добрый день!', 'Good afternoon!')
+  if (hours < 5) return t('Доброй ночи!', 'Good night!')
+  if (hours < 12) return t('Доброе утро!', 'Good morning!')
+  if (hours < 18) return t('Добрый день!', 'Good afternoon!')
+  return t('Добрый вечер!', 'Good evening!')
 }
 
 function badgeValue (count) {
@@ -250,6 +299,7 @@ function HomePage ({
   const [removingId, setRemovingId] = useState(null)
   const [selectedDate, setSelectedDate] = useState(null)
   const [missedWateringId, setMissedWateringId] = useState(null)
+  const [skippingMissedId, setSkippingMissedId] = useState(null)
   const [schedule, setSchedule] = useState([])
   const [history, setHistory] = useState([])
   const [carePastTypes, setCarePastTypes] = useState(() => new Map())
@@ -376,12 +426,15 @@ function HomePage ({
     })
     if (!response.ok) {
       throw new Error(
-        `Не удалось загрузить список полива: HTTP ${response.status}`
+        t(
+          `Не удалось загрузить список полива: HTTP ${response.status}`,
+          `Couldn’t load the watering list: HTTP ${response.status}`
+        )
       )
     }
     const data = await response.json()
     if (!Array.isArray(data))
-      throw new Error('Сервер вернул некорректный список полива')
+      throw new Error(t('Сервер вернул некорректный список полива', 'The server returned an invalid watering list'))
     setPlant(data)
   }, [])
 
@@ -400,7 +453,10 @@ function HomePage ({
       }
       if (!response.ok) {
         throw new Error(
-          `Не удалось определить кол-во непрочитанных уведомлений ${response.status}`
+          t(
+            `Не удалось определить кол-во непрочитанных уведомлений ${response.status}`,
+            `Couldn’t get the unread notification count (${response.status})`
+          )
         )
       }
       const data = await response.json()
@@ -419,11 +475,16 @@ function HomePage ({
       credentials: 'include'
     })
     if (!response.ok) {
-      throw new Error(`Не удалось загрузить растения: HTTP ${response.status}`)
+      throw new Error(
+        t(
+          `Не удалось загрузить растения: HTTP ${response.status}`,
+          `Couldn’t load plants: HTTP ${response.status}`
+        )
+      )
     }
     const data = await response.json()
     if (!Array.isArray(data))
-      throw new Error('Сервер вернул некорректный список растений')
+      throw new Error(t('Сервер вернул некорректный список растений', 'The server returned an invalid plant list'))
     setAllPlants(data)
   }, [])
 
@@ -434,12 +495,15 @@ function HomePage ({
     })
     if (!response.ok) {
       throw new Error(
-        `Не удалось загрузить расписание: HTTP ${response.status}`
+        t(
+          `Не удалось загрузить расписание: HTTP ${response.status}`,
+          `Couldn’t load the schedule: HTTP ${response.status}`
+        )
       )
     }
     const data = await response.json()
     if (!Array.isArray(data.items))
-      throw new Error('Сервер вернул некорректное расписание')
+      throw new Error(t('Сервер вернул некорректное расписание', 'The server returned an invalid schedule'))
     setSchedule(data.items)
   }, [])
 
@@ -450,12 +514,15 @@ function HomePage ({
     })
     if (!response.ok) {
       throw new Error(
-        `Не удалось загрузить историю полива: HTTP ${response.status}`
+        t(
+          `Не удалось загрузить историю полива: HTTP ${response.status}`,
+          `Couldn’t load watering history: HTTP ${response.status}`
+        )
       )
     }
     const data = await response.json()
     if (!Array.isArray(data.items))
-      throw new Error('Сервер вернул некорректную историю полива')
+      throw new Error(t('Сервер вернул некорректную историю полива', 'The server returned invalid watering history'))
     const normalized = data.items.map(item => {
       const events = Array.isArray(item.events) ? item.events : []
       const hasOverdue = events.some(
@@ -487,12 +554,15 @@ function HomePage ({
       )
       if (!response.ok) {
         throw new Error(
-          `Не удалось загрузить расписание ухода: HTTP ${response.status}`
+          t(
+            `Не удалось загрузить расписание ухода: HTTP ${response.status}`,
+            `Couldn’t load the care schedule: HTTP ${response.status}`
+          )
         )
       }
       const data = await response.json()
       if (!Array.isArray(data.items)) {
-        throw new Error('Сервер вернул некорректное расписание ухода')
+        throw new Error(t('Сервер вернул некорректное расписание ухода', 'The server returned an invalid care schedule'))
       }
       setCareScheduleItems(data.items)
       setCareFutureTypes(careFutureMarkersFromSchedule(data.items))
@@ -524,7 +594,10 @@ function HomePage ({
           console.error('Ошибка загрузки главного экрана:', error)
         )
         setDataError(
-          'Не удалось загрузить часть данных. Проверьте подключение и попробуйте ещё раз.'
+          t(
+            'Не удалось загрузить часть данных. Проверьте подключение и попробуйте ещё раз.',
+            'Couldn’t load some of the data. Check your connection and try again.'
+          )
         )
       } else {
         setDataError('')
@@ -670,7 +743,10 @@ function HomePage ({
 
     const payload = buildQuickPlantPayload(popularPlant)
     if (!payload) {
-      setOnboardingError('Не удалось подготовить данные растения. Попробуйте другое.')
+      setOnboardingError(t(
+        'Не удалось подготовить данные растения. Попробуйте другое.',
+        'Couldn’t prepare the plant data. Try another one.'
+      ))
       return
     }
 
@@ -691,7 +767,10 @@ function HomePage ({
         throw new Error(describeCreatePlantError({ status: response.status, data }))
       }
       if (!data || !data.id) {
-        throw new Error('Сервер не вернул созданное растение. Обновите страницу.')
+        throw new Error(t(
+          'Сервер не вернул созданное растение. Обновите страницу.',
+          'The server didn’t return the created plant. Refresh the page.'
+        ))
       }
 
       trackEvent('plant_created', {
@@ -718,7 +797,10 @@ function HomePage ({
         intervalDays: payload.watering_interval_days
       })
       showWateringNotice(
-        `«${createdName}» добавлено. Отметьте первый полив в блоке «Сегодня».`
+        t(
+          `«${createdName}» добавлено. Отметьте первый полив в блоке «Сегодня».`,
+          `“${createdName}” was added. Mark the first watering in the “Today” section.`
+        )
       )
       await loadHomeData()
     } catch (error) {
@@ -730,8 +812,8 @@ function HomePage ({
         )
       setOnboardingError(
         isNetworkError
-          ? 'Нет сети. Проверьте подключение и попробуйте снова.'
-          : rawMessage || 'Не удалось добавить растение. Попробуйте ещё раз.'
+          ? t('Нет сети. Проверьте подключение и попробуйте снова.', 'No connection. Check your network and try again.')
+          : rawMessage || t('Не удалось добавить растение. Попробуйте ещё раз.', 'Couldn’t add the plant. Try again.')
       )
     } finally {
       setCreatingPlantSlug(null)
@@ -752,7 +834,7 @@ function HomePage ({
       if (!alreadyWatered && (!result || !result.ok)) {
         throw new Error(
           result?.data?.message ||
-            'Не удалось отметить полив. Попробуйте ещё раз.'
+            t('Не удалось отметить полив. Попробуйте ещё раз.', 'Couldn’t mark the watering. Try again.')
         )
       }
 
@@ -761,14 +843,20 @@ function HomePage ({
 
       if (!alreadyWatered && result.queued) {
         showWateringNotice(
-          'Нет сети — отметка сохранена и отправится автоматически'
+          t(
+            'Нет сети — отметка сохранена и отправится автоматически',
+            'No connection — your mark was saved and will be sent automatically'
+          )
         )
         setPlant(prev => prev.filter(item => item.id !== plantId))
       } else {
         showWateringNotice(
           alreadyWatered
-            ? 'Полив уже отмечен — шаг засчитан.'
-            : 'Первый полив отмечен. Дальше подскажем, когда полить снова.'
+            ? t('Полив уже отмечен — шаг засчитан.', 'Watering is already marked — the step counts.')
+            : t(
+                'Первый полив отмечен. Дальше подскажем, когда полить снова.',
+                'First watering marked. We’ll let you know when to water again.'
+              )
         )
         setRemovingId(plantId)
         scheduleTimeout(() => {
@@ -786,7 +874,7 @@ function HomePage ({
     } catch (error) {
       console.error('Ошибка отметки первого полива:', error)
       setActionError(
-        error.message || 'Не удалось отметить полив. Попробуйте ещё раз.'
+        error.message || t('Не удалось отметить полив. Попробуйте ещё раз.', 'Couldn’t mark the watering. Try again.')
       )
     } finally {
       setWateringId(null)
@@ -802,11 +890,17 @@ function HomePage ({
       const requested = onRequestPushPrompt?.()
       if (requested) {
         showWateringNotice(
-          'Разрешите уведомления в появившемся окне — напомним о поливе.'
+          t(
+            'Разрешите уведомления в появившемся окне — напомним о поливе.',
+            'Allow notifications in the window that appears — we’ll remind you to water.'
+          )
         )
       } else {
         showWateringNotice(
-          'Уведомления можно включить позже в настройках профиля.'
+          t(
+            'Уведомления можно включить позже в настройках профиля.',
+            'You can turn on notifications later in your profile settings.'
+          )
         )
       }
     }
@@ -838,7 +932,7 @@ function HomePage ({
       if (!result || !result.ok) {
         throw new Error(
           result?.data?.message ||
-            'Не удалось отметить полив. Попробуйте ещё раз.'
+            t('Не удалось отметить полив. Попробуйте ещё раз.', 'Couldn’t mark the watering. Try again.')
         )
       }
 
@@ -846,7 +940,10 @@ function HomePage ({
 
       if (result.queued) {
         showWateringNotice(
-          'Нет сети — отметка сохранена и отправится автоматически'
+          t(
+            'Нет сети — отметка сохранена и отправится автоматически',
+            'No connection — your mark was saved and will be sent automatically'
+          )
         )
         setPlant(prev => prev.filter(p => p.id !== plantId))
         setWateringId(null)
@@ -866,7 +963,7 @@ function HomePage ({
     } catch (error) {
       console.error('Ошибка полива:', error)
       setActionError(
-        error.message || 'Не удалось отметить полив. Попробуйте ещё раз.'
+        error.message || t('Не удалось отметить полив. Попробуйте ещё раз.', 'Couldn’t mark the watering. Try again.')
       )
       setWateringId(null)
       return false
@@ -886,7 +983,10 @@ function HomePage ({
         const errorData = await response.json().catch(() => ({}))
         throw new Error(
           errorData.message ||
-            `Не удалось удалить запись: HTTP ${response.status}`
+            t(
+              `Не удалось удалить запись: HTTP ${response.status}`,
+              `Couldn’t delete the entry: HTTP ${response.status}`
+            )
         )
       }
 
@@ -895,7 +995,7 @@ function HomePage ({
       return true
     } catch (error) {
       console.error('Ошибка удаления записи о поливе:', error)
-      setActionError(error.message || 'Не удалось удалить запись о поливе.')
+      setActionError(error.message || t('Не удалось удалить запись о поливе.', 'Couldn’t delete the watering entry.'))
       return false
     } finally {
       setDeletingWateringId(null)
@@ -919,7 +1019,10 @@ function HomePage ({
         const errorData = await response.json().catch(() => ({}))
         throw new Error(
           errorData.message ||
-            `Не удалось отменить действие ухода: HTTP ${response.status}`
+            t(
+              `Не удалось отменить действие ухода: HTTP ${response.status}`,
+              `Couldn’t undo the care action: HTTP ${response.status}`
+            )
         )
       }
 
@@ -930,7 +1033,10 @@ function HomePage ({
       return {
         ok: false,
         message:
-          error.message || 'Не удалось отменить действие ухода. Попробуйте ещё раз.'
+          error.message || t(
+            'Не удалось отменить действие ухода. Попробуйте ещё раз.',
+            'Couldn’t undo the care action. Try again.'
+          )
       }
     }
   }
@@ -949,7 +1055,7 @@ function HomePage ({
       if (!alreadyWatered && (!result || !result.ok)) {
         throw new Error(
           result?.data?.message ||
-            'Не удалось отметить полив. Попробуйте ещё раз.'
+            t('Не удалось отметить полив. Попробуйте ещё раз.', 'Couldn’t mark the watering. Try again.')
         )
       }
 
@@ -957,7 +1063,10 @@ function HomePage ({
 
       if (!alreadyWatered && result.queued) {
         showWateringNotice(
-          'Нет сети — отметка сохранена и отправится автоматически'
+          t(
+            'Нет сети — отметка сохранена и отправится автоматически',
+            'No connection — your mark was saved and will be sent automatically'
+          )
         )
         return { ok: true, queued: true, convertedSkip: false }
       }
@@ -974,10 +1083,52 @@ function HomePage ({
       return {
         ok: false,
         message:
-          error.message || 'Не удалось отметить полив. Попробуйте ещё раз.'
+          error.message || t('Не удалось отметить полив. Попробуйте ещё раз.', 'Couldn’t mark the watering. Try again.')
       }
     } finally {
       setMissedWateringId(null)
+    }
+  }
+
+  const skipMissedPlant = async (plantId, intervalDays) => {
+    if (!plantId || skippingMissedId) return
+
+    setSkippingMissedId(plantId)
+    try {
+      const days = Number.isInteger(intervalDays) && intervalDays > 0 ? intervalDays : 1
+      const response = await fetchWithTimeout(`${API_URL}/plants/${plantId}/skip`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ days })
+      })
+
+      if (response.status === 401) {
+        navigate('/login', { replace: true })
+        return
+      }
+
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        if (response.status === 404 || response.status === 501) {
+          throw new Error(t(
+            'Пропуск полива пока недоступен: сервер ещё не обновлён.',
+            'Skipping a watering isn’t available yet: the server hasn’t been updated.'
+          ))
+        }
+        throw new Error(data.message || t(
+          `Не удалось пропустить полив: HTTP ${response.status}`,
+          `Couldn’t skip the watering: HTTP ${response.status}`
+        ))
+      }
+
+      showWateringNotice(t('Полив пропущен — следующий по графику.', 'Watering skipped — moving on to the next scheduled one.'))
+      await loadHomeData()
+    } catch (error) {
+      console.error('Ошибка пропуска полива:', error)
+      showWateringNotice(error.message || t('Не удалось пропустить полив. Попробуйте ещё раз.', 'Couldn’t skip the watering. Try again.'))
+    } finally {
+      setSkippingMissedId(null)
     }
   }
 
@@ -985,8 +1136,11 @@ function HomePage ({
   const timeZone = user?.timezone || DEFAULT_TIME_ZONE
   const zonedNow = useMemo(() => getZonedDateParts(now, timeZone), [now, timeZone])
   const greeting = getGreeting(zonedNow.hours)
-  const todayLabel = `Сегодня, ${zonedNow.day} ${zonedNow.month}`.trim()
-  const displayName = user?.name || user?.username || 'садовод'
+  const todayLabel = t(
+    `Сегодня, ${zonedNow.day} ${zonedNow.month}`,
+    `Today, ${zonedNow.month} ${zonedNow.day}`
+  ).trim()
+  const displayName = user?.name || user?.username || t('садовод', 'gardener')
 
   const allPlantsMap = useMemo(() => {
     const map = new Map()
@@ -1058,12 +1212,23 @@ function HomePage ({
     const count = todayPlants.length
     if (count === 0) return ''
     const names = todayPlants.map(item => item.name).filter(Boolean)
-    const shown = names.slice(0, 2).map(name => `«${name}»`).join(', ')
-    const rest = names.length > 2 ? ` и ещё ${names.length - 2}` : ''
+    const shown = names
+      .slice(0, 2)
+      .map(name => t(`«${name}»`, `“${name}”`))
+      .join(', ')
+    const rest = names.length > 2
+      ? t(` и ещё ${names.length - 2}`, ` and ${names.length - 2} more`)
+      : ''
     if (count === 1) {
-      return `${shown} ждёт полива — отметьте, когда польёте.`
+      return t(
+        `${shown} ждёт полива — отметьте, когда польёте.`,
+        `${shown} needs water — mark it when you water it.`
+      )
     }
-    return `${shown}${rest} — ${count} ${plantWordForm(count)} ждут полива.`
+    return t(
+      `${shown}${rest} — ${count} ${plantWordForm(count)} ждут полива.`,
+      `${shown}${rest} — ${count} ${pluralEn(count, 'plant', 'plants')} need water.`
+    )
   }, [todayPlants])
 
   useEffect(() => {
@@ -1085,7 +1250,7 @@ function HomePage ({
   const buildDay = useCallback(
     date => {
       const target = toDate(date)
-      const relative = relativeDayLabel(target)
+      const relative = localRelativeDayLabel(target)
       const iso = toISODate(target)
       const futurePlants = scheduleMap.get(iso) ?? []
       const pastItem = historyMap.get(iso) ?? null
@@ -1107,7 +1272,24 @@ function HomePage ({
         events: wateringEvents
       })
 
-      const events = [...view.events, ...careEvents, ...plannedCareEvents]
+      const overdueTodayEvents = iso === todayIso
+        ? buildMissedDayEvents(missedPlants, {
+            excludePlantIds: [
+              ...view.events.map(event => event?.plant?.id),
+              ...view.plants.map(plant => plant?.id)
+            ]
+          }).map(event => {
+            const fullPlant = allPlantsMap.get(event.plant.id)
+            return fullPlant ? { ...event, plant: { ...fullPlant, ...event.plant } } : event
+          })
+        : []
+
+      const events = [
+        ...overdueTodayEvents,
+        ...view.events,
+        ...careEvents,
+        ...plannedCareEvents
+      ]
       const kind =
         view.kind === 'empty' && events.length
           ? view.isPastDay
@@ -1128,15 +1310,16 @@ function HomePage ({
         hasOverdue: pastItem?.hasOverdue ?? false,
         hasWatered: pastItem?.hasWatered ?? false,
         dayNumber: String(dayOfMonth(target)),
-        dayOfWeek: capitalize(weekdayName(target)),
-        month: capitalize(monthNominative(target)),
+        dayOfWeek: capitalize(localWeekdayName(target)),
+        month: capitalize(localMonthNominative(target)),
         year: String(target.getFullYear()),
-        full: `${capitalize(weekdayName(target))}, ${dayOfMonth(
-          target
-        )} ${monthGenitive(target)}`
+        full: t(
+          `${capitalize(weekdayName(target))}, ${dayOfMonth(target)} ${monthGenitive(target)}`,
+          `${EN_WEEKDAYS[target.getDay()]}, ${EN_MONTHS[target.getMonth()]} ${dayOfMonth(target)}`
+        )
       }
     },
-    [scheduleMap, historyMap, plannedCareByDate, now]
+    [scheduleMap, historyMap, plannedCareByDate, now, todayIso, missedPlants, allPlantsMap]
   )
 
   const selectedDay = useMemo(
@@ -1169,7 +1352,10 @@ function HomePage ({
     const nextDate = toDate(upcoming[0].date)
     return {
       iso: upcoming[0].date,
-      label: `${dayOfMonth(nextDate)} ${monthGenitive(nextDate)}`
+      label: t(
+        `${dayOfMonth(nextDate)} ${monthGenitive(nextDate)}`,
+        `${EN_MONTHS[nextDate.getMonth()]} ${dayOfMonth(nextDate)}`
+      )
     }
   }, [schedule, selectedDay, plannedDates])
 
@@ -1264,8 +1450,8 @@ function HomePage ({
     if (result.queued) return
     showWateringNotice(
       result.alreadyWatered
-        ? 'Полив за этот день уже отмечен — календарь обновлён.'
-        : 'Полив отмечен — пропуск обновлён в календаре.'
+        ? t('Полив за этот день уже отмечен — календарь обновлён.', 'Watering for this day is already marked — the calendar is updated.')
+        : t('Полив отмечен — пропуск обновлён в календаре.', 'Watering marked — the missed watering is updated in the calendar.')
     )
   }
 
@@ -1289,7 +1475,7 @@ function HomePage ({
     if (batchWatering || todayPlants.length === 0) return
     const targets = todayPlants.map(item => ({
       id: item.id,
-      name: item.name || 'растение'
+      name: item.name || t('растение', 'plant')
     }))
     const count = targets.length
 
@@ -1297,8 +1483,11 @@ function HomePage ({
     setPlant(prev => prev.filter(item => !targets.some(target => target.id === item.id)))
     showWateringNotice(
       count === 1
-        ? `Поливаем «${targets[0].name}»…`
-        : `Отмечаем полив: ${count} ${plantWordForm(count)}…`
+        ? t(`Поливаем «${targets[0].name}»…`, `Watering “${targets[0].name}”…`)
+        : t(
+            `Отмечаем полив: ${count} ${plantWordForm(count)}…`,
+            `Marking ${count} ${pluralEn(count, 'plant', 'plants')} as watered…`
+          )
     )
 
     const failed = []
@@ -1317,14 +1506,23 @@ function HomePage ({
 
     if (failed.length) {
       showWateringNotice(
-        `Не удалось отметить: ${failed.join(', ')}. Попробуйте ещё раз.`
+        t(
+          `Не удалось отметить: ${failed.join(', ')}. Попробуйте ещё раз.`,
+          `Couldn’t mark: ${failed.join(', ')}. Try again.`
+        )
       )
       return
     }
     showWateringNotice(
       count === 1
-        ? `Полив отмечен: «${targets[0].name}». Хорошего дня!`
-        : `Полито: ${count} ${plantWordForm(count)}. Хорошего дня!`
+        ? t(
+            `Полив отмечен: «${targets[0].name}». Хорошего дня!`,
+            `Watering marked: “${targets[0].name}”. Have a good day!`
+          )
+        : t(
+            `Полито: ${count} ${plantWordForm(count)}. Хорошего дня!`,
+            `Watered: ${count} ${pluralEn(count, 'plant', 'plants')}. Have a good day!`
+          )
     )
   }
 
@@ -1334,14 +1532,23 @@ function HomePage ({
     const missedEntry = missedPlants.find(entry => entry.plant?.id === plantId)
     if (!missedEntry) return null
     const dueLabel = missedEntry.dueDay
-      ? `${dayOfMonth(missedEntry.dueDay)} ${monthGenitive(missedEntry.dueDay)}`
+      ? t(
+          `${dayOfMonth(missedEntry.dueDay)} ${monthGenitive(missedEntry.dueDay)}`,
+          `${EN_MONTHS[toDate(missedEntry.dueDay).getMonth()]} ${dayOfMonth(missedEntry.dueDay)}`
+        )
       : ''
     return {
       kind: 'missed',
       scheduledFor: missedEntry.dueDay ?? null,
       description: dueLabel
-        ? `Полив ${dueLabel} не отмечен — он ещё нужен?`
-        : 'Полив не отмечен — он ещё нужен?'
+        ? t(
+            `Полив ${dueLabel} не отмечен — он ещё нужен?`,
+            `Watering on ${dueLabel} wasn’t marked — is it still needed?`
+          )
+        : t(
+            'Полив не отмечен — он ещё нужен?',
+            'Watering wasn’t marked — is it still needed?'
+          )
     }
   }
 
@@ -1369,7 +1576,7 @@ function HomePage ({
     const plantId = item.plant_id
     const plantInfo = allPlantsMap.get(plantId) || {
       id: plantId,
-      name: item.plant_name || 'Растение'
+      name: item.plant_name || t('Растение', 'Plant')
     }
     openPlantSheet(plantInfo, wateringStateForPlant(plantId))
   }
@@ -1408,23 +1615,33 @@ function HomePage ({
       const data = await response.json().catch(() => ({}))
       if (!response.ok) {
         if (response.status === 404 || response.status === 501) {
-          throw new Error('Отметка ухода пока недоступна. Попробуйте позже.')
+          throw new Error(t(
+            'Отметка ухода пока недоступна. Попробуйте позже.',
+            'Marking care isn’t available yet. Try again later.'
+          ))
         }
         throw new Error(
-          data.message || `Не удалось сохранить уход: HTTP ${response.status}`
+          data.message || t(
+            `Не удалось сохранить уход: HTTP ${response.status}`,
+            `Couldn’t save the care action: HTTP ${response.status}`
+          )
         )
       }
 
       setCareScheduleItems(prev => prev.filter(entry => entry !== item))
-      const label = item.title || 'уход'
-      const plantName = item.plant_name || 'растение'
-      showWateringNotice(`Отмечено: ${label} · ${plantName}`)
-      setSheetNotice(`Отмечено: ${label}`)
+      const label = item.title || t('уход', 'care')
+      const actionLabel = EN_CARE_TITLES[item.action_code] ?? item.title ?? 'care'
+      const plantName = item.plant_name || t('растение', 'plant')
+      showWateringNotice(t(
+        `Отмечено: ${label} · ${plantName}`,
+        `Marked: ${actionLabel} · ${plantName}`
+      ))
+      setSheetNotice(t(`Отмечено: ${label}`, `Marked: ${actionLabel}`))
       await loadHomeData()
     } catch (error) {
       console.error('Ошибка отметки ухода:', error)
       const message =
-        error?.message || 'Не удалось отметить уход. Попробуйте ещё раз.'
+        error?.message || t('Не удалось отметить уход. Попробуйте ещё раз.', 'Couldn’t mark the care action. Try again.')
       setActionError(message)
       setSheetNotice(message)
     } finally {
@@ -1459,26 +1676,26 @@ function HomePage ({
   const handleSheetWater = async plantId => {
     const ok = await waterPlant(plantId)
     if (!ok) {
-      setSheetNotice('Не удалось отметить полив. Попробуйте ещё раз.')
+      setSheetNotice(t('Не удалось отметить полив. Попробуйте ещё раз.', 'Couldn’t mark the watering. Try again.'))
       return
     }
     setPlantSheet(current => (current ? { ...current, watering: null } : current))
-    setSheetNotice('Полив отмечен')
+    setSheetNotice(t('Полив отмечен', 'Watering marked'))
   }
 
   const handleSheetWaterLater = async (plantId, scheduledFor) => {
     const result = await waterMissedPlant(plantId, scheduledFor)
     if (!result || result.ok === false) {
       setSheetNotice(
-        result?.message || 'Не удалось отметить полив. Попробуйте ещё раз.'
+        result?.message || t('Не удалось отметить полив. Попробуйте ещё раз.', 'Couldn’t mark the watering. Try again.')
       )
       return
     }
     setPlantSheet(current => (current ? { ...current, watering: null } : current))
     setSheetNotice(
       result.queued
-        ? 'Нет сети — отметка отправится автоматически'
-        : 'Полив отмечен — пропуск обновлён'
+        ? t('Нет сети — отметка отправится автоматически', 'No connection — your mark will be sent automatically')
+        : t('Полив отмечен — пропуск обновлён', 'Watering marked — the missed watering is updated')
     )
   }
 
@@ -1507,7 +1724,7 @@ function HomePage ({
         <Link
           to='/my-plants'
           className='description plantOpenLink'
-          aria-label={`Открыть «${item.name}» в списке растений`}
+          aria-label={t(`Открыть «${item.name}» в списке растений`, `Open “${item.name}” in the plant list`)}
         >
           {mainPhoto ? (
             <PlantPhoto src={mainPhoto} alt={item.name} />
@@ -1521,12 +1738,12 @@ function HomePage ({
             </div>
             <div className='watering-badge'>
               <img src={droplets} alt='' />
-              Полить сегодня
+              {t('Полить сегодня', 'Water today')}
             </div>
             {item.previousMissedWatering && (
               <div className='watering-badge watering-badge--overdue'>
                 <img src={droplets} alt='' />
-                Предыдущий полив пропущен
+                {t('Предыдущий полив пропущен', 'Previous watering was missed')}
               </div>
             )}
           </div>
@@ -1536,9 +1753,9 @@ function HomePage ({
             type='button'
             className='plantCareButton'
             onClick={() => openPlantSheet(item, { kind: 'today' })}
-            aria-label={`Задачи на сегодня: «${item.name}»`}
+            aria-label={t(`Задачи на сегодня: «${item.name}»`, `Tasks for today: “${item.name}”`)}
           >
-            Уход
+            {t('Уход', 'Care')}
           </button>
           <button
             type='button'
@@ -1546,10 +1763,10 @@ function HomePage ({
             onClick={() => waterPlant(item.id, { onTime: true })}
             disabled={Boolean(wateringId)}
             aria-busy={isWatering || undefined}
-            aria-label={`Отметить, что «${item.name}» полит`}
+            aria-label={t(`Отметить, что «${item.name}» полит`, `Mark “${item.name}” as watered`)}
           >
             <img src={check} alt='' />
-            <span>Полить</span>
+            <span>{t('Полить', 'Water')}</span>
           </button>
         </div>
       </div>
@@ -1579,7 +1796,7 @@ function HomePage ({
         <Link
           to='/my-plants'
           className='description plantOpenLink'
-          aria-label={`Открыть «${firstPlant.name}» в списке растений`}
+          aria-label={t(`Открыть «${firstPlant.name}» в списке растений`, `Open “${firstPlant.name}” in the plant list`)}
         >
           {mainPhoto ? (
             <PlantPhoto src={mainPhoto} alt={firstPlant.name} />
@@ -1593,7 +1810,7 @@ function HomePage ({
             </div>
             <div className='watering-badge watering-badge--first'>
               <img src={droplets} alt='' />
-              Первый полив — отметьте, что полили
+              {t('Первый полив — отметьте, что полили', 'First watering — mark that you’ve watered it')}
             </div>
           </div>
         </Link>
@@ -1605,10 +1822,10 @@ function HomePage ({
           onClick={markFirstWatering}
           disabled={!!wateringId}
           aria-busy={isWatering || undefined}
-          aria-label={`Уже полил(а) «${firstPlant.name}»`}
+          aria-label={t(`Уже полил(а) «${firstPlant.name}»`, `I’ve already watered “${firstPlant.name}”`)}
         >
           <img src={check} alt='' />
-          <span>Уже полил(а)</span>
+          <span>{t('Уже полил(а)', 'Already watered')}</span>
         </button>
       </div>
     )
@@ -1625,7 +1842,7 @@ function HomePage ({
         <div className='nameHeaderOfHomePage'>
           <img src={LogoMark} alt='' />
           <p>{greeting}</p>
-          <h1 className='homePageMobileTitle'>Мои растения</h1>
+          <h1 className='homePageMobileTitle'>{t('Мои растения', 'My plants')}</h1>
           <p className='homePageSeasonBadge'>
             <ThemedIcon
               className='homePageSeasonBadgeIcon'
@@ -1636,7 +1853,7 @@ function HomePage ({
           </p>
           {allPlants.length > 0 && (
             <Link to='/my-plants' className='homePageAllPlantsLink'>
-              Все растения ({allPlants.length})
+              {t(`Все растения (${allPlants.length})`, `All plants (${allPlants.length})`)}
             </Link>
           )}
         </div>
@@ -1655,8 +1872,11 @@ function HomePage ({
             className='notificationsTrigger'
             onClick={() => navigate('/notifications')}
             aria-label={badgeValue(badgeText.unreadCount)
-              ? `Уведомления, непрочитанных: ${badgeValue(badgeText.unreadCount)}`
-              : 'Уведомления'}
+              ? t(
+                  `Уведомления, непрочитанных: ${badgeValue(badgeText.unreadCount)}`,
+                  `Notifications, unread: ${badgeValue(badgeText.unreadCount)}`
+                )
+              : t('Уведомления', 'Notifications')}
           >
             <ThemedIcon src={Notification} alt='' />
           </button>
@@ -1664,7 +1884,7 @@ function HomePage ({
       </div>
       <div className='desktopDashboardHeader'>
         <div>
-          <h1>Мои растения</h1>
+          <h1>{t('Мои растения', 'My plants')}</h1>
           <p>
             {greeting.replace('!', '')}, {displayName}
           </p>
@@ -1672,7 +1892,7 @@ function HomePage ({
         <div className='desktopHeaderActions'>
           {allPlants.length > 0 && (
             <Link to='/my-plants' className='desktopAllPlantsLink'>
-              Все растения ({allPlants.length})
+              {t(`Все растения (${allPlants.length})`, `All plants (${allPlants.length})`)}
             </Link>
           )}
           <span className='desktopSeasonBadge'>
@@ -1697,8 +1917,11 @@ function HomePage ({
             className='desktopNotificationsButton'
             onClick={() => navigate('/notifications')}
             aria-label={badgeValue(badgeText.unreadCount)
-              ? `Уведомления, непрочитанных: ${badgeValue(badgeText.unreadCount)}`
-              : 'Уведомления'}
+              ? t(
+                  `Уведомления, непрочитанных: ${badgeValue(badgeText.unreadCount)}`,
+                  `Notifications, unread: ${badgeValue(badgeText.unreadCount)}`
+                )
+              : t('Уведомления', 'Notifications')}
           >
             <ThemedIcon src={Notification} alt='' />
             {badgeValue(badgeText.unreadCount) && (
@@ -1743,7 +1966,7 @@ function HomePage ({
           )}
           {firstDayPlant && !firstDayDismissed && firstDayFacts.length > 0 && (
             <FirstDayCard
-              plantName={firstDayPlant.name || 'Новое растение'}
+              plantName={firstDayPlant.name || t('Новое растение', 'New plant')}
               photoUrl={plantMainPhoto(firstDayPlant)}
               facts={firstDayFacts}
               onDismiss={dismissFirstDay}
@@ -1756,7 +1979,7 @@ function HomePage ({
                 type='button'
                 className='homePageNoticeDismiss'
                 onClick={() => setWateringNotice('')}
-                aria-label='Скрыть сообщение'
+                aria-label={t('Скрыть сообщение', 'Hide the message')}
               >
                 <span aria-hidden='true'>×</span>
               </button>
@@ -1765,7 +1988,7 @@ function HomePage ({
           <div
             className='wateringTabs'
             role='tablist'
-            aria-label='Полив и уход'
+            aria-label={t('Полив и уход', 'Watering and care')}
           >
             <span
               className={`wateringTabsIndicator${
@@ -1787,10 +2010,16 @@ function HomePage ({
                   ? careTodayCount
                   : 0
               const tabLabel = isMissed
-                ? `Пропущенные поливы, просрочено: ${missedCount}`
+                ? t(
+                    `Пропущенные поливы, просрочено: ${missedCount}`,
+                    `Missed waterings, overdue: ${missedCount}`
+                  )
                 : isCare
-                  ? `Уход на сегодня, задач: ${careTodayCount}`
-                  : 'Полив на сегодня'
+                  ? t(
+                      `Уход на сегодня, задач: ${careTodayCount}`,
+                      `Care for today, tasks: ${careTodayCount}`
+                    )
+                  : t('Полив на сегодня', 'Watering for today')
 
               return (
                 <button
@@ -1809,7 +2038,7 @@ function HomePage ({
                   onClick={() => setWateringTab(tab.id)}
                   onKeyDown={event => handleWateringTabKeyDown(event, index)}
                 >
-                  <span className='wateringTabLabel'>{tab.label}</span>
+                  <span className='wateringTabLabel'>{t(tab.labelRu, tab.labelEn)}</span>
                   {badgeCount > 0 && (
                     <span
                       className={`wateringTabBadge${
@@ -1834,7 +2063,7 @@ function HomePage ({
               <p className='homePageDataError' role='alert'>
                 {actionError}
                 <button type='button' onClick={() => setActionError('')}>
-                  Скрыть
+                  {t('Скрыть', 'Hide')}
                 </button>
               </p>
             )}
@@ -1848,13 +2077,13 @@ function HomePage ({
                     getNotifications()
                   }}
                 >
-                  Повторить
+                  {t('Повторить', 'Try again')}
                 </button>
               </p>
             )}
             {isLoading ? (
               <p className='plant-empty' role='status'>
-                Загружаем расписание…
+                {t('Загружаем расписание…', 'Loading the schedule…')}
               </p>
             ) : needWateringUnavailable ? null : collectionEmpty ? (
               <FirstPlantQuickAdd
@@ -1870,9 +2099,14 @@ function HomePage ({
                     {renderFirstWateringCard()}
                     {todayPlants.length > 0 && (
                       <DaySummary
-                        title='Сегодня нужно полить'
+                        title={t('Сегодня нужно полить', 'Needs water today')}
                         summaryText={daySummaryText}
-                        hint={todayPlants.length > 1 ? DAY_SUMMARY_HINT : ''}
+                        hint={todayPlants.length > 1
+                          ? t(
+                              'Одна кнопка отмечает полив всех растений из списка',
+                              'One button marks every plant in the list as watered'
+                            )
+                          : ''}
                         busy={batchWatering}
                         disabled={Boolean(wateringId)}
                         onWaterAll={waterAllToday}
@@ -1881,12 +2115,12 @@ function HomePage ({
                     {todayPlants.length > 0 ? (
                       todayPlants.map(item => renderWateringCard(item))
                     ) : onboarding && !onboarding.firstWateringDone ? null : (
-                      <p className='plant-empty'>На сегодня всё полито 💚</p>
+                      <p className='plant-empty'>{t('На сегодня всё полито 💚', 'Everything is watered for today 💚')}</p>
                     )}
                   </>
                 ) : wateringTab === 'care' ? (
                   careTodayCount > 0 ? (
-                    <ul className='careTodayList' aria-label='Уход на сегодня'>
+                    <ul className='careTodayList' aria-label={t('Уход на сегодня', 'Care for today')}>
                       {careToday.map((item, index) => {
                         const careKey = `${item.plant_id}:${item.action_code}:${item.date}`
                         return (
@@ -1902,18 +2136,21 @@ function HomePage ({
                     </ul>
                   ) : (
                     <p className='plant-empty'>
-                      На сегодня задач по уходу нет 💚
+                      {t('На сегодня задач по уходу нет 💚', 'No care tasks for today 💚')}
                     </p>
                   )
                 ) : missedCount > 0 ? (
                   <div
                     className='wateringMissedList'
                     role='group'
-                    aria-label='Пропущенные поливы'
+                    aria-label={t('Пропущенные поливы', 'Missed waterings')}
                   >
                     {missedPlants.map(({ plant: item, daysLate, dueDay }) => {
                       const dueLabel = dueDay
-                        ? `${dayOfMonth(dueDay)} ${monthGenitive(dueDay)}`
+                        ? t(
+                            `${dayOfMonth(dueDay)} ${monthGenitive(dueDay)}`,
+                            `${EN_MONTHS[toDate(dueDay).getMonth()]} ${dayOfMonth(dueDay)}`
+                          )
                         : ''
                       const photoUrl =
                         plantMainPhoto(allPlantsMap.get(item.id)) ??
@@ -1927,13 +2164,17 @@ function HomePage ({
                           daysLate={daysLate}
                           photoUrl={photoUrl}
                           busy={missedWateringId === item.id}
+                          skipping={skippingMissedId === item.id}
                           onWaterLater={waterMissedCard}
+                          onSkip={() =>
+                            skipMissedPlant(item.id, item.watering_interval_days)
+                          }
                         />
                       )
                     })}
                   </div>
                 ) : (
-                  <p className='plant-empty'>Просроченных поливов нет 💚</p>
+                  <p className='plant-empty'>{t('Просроченных поливов нет 💚', 'No overdue waterings 💚')}</p>
                 )}
               </div>
             )}
@@ -1944,8 +2185,8 @@ function HomePage ({
           <div className='descriptioOfoffScheduleWatering'>
             <ThemedIcon src={IconTile} alt='' />
             <div>
-              <p>Полив вне графика</p>
-              <p>Отметьте растение, которое полили раньше срока</p>
+              <p>{t('Полив вне графика', 'Off-schedule watering')}</p>
+              <p>{t('Отметьте растение, которое полили раньше срока', 'Mark a plant you watered earlier than scheduled')}</p>
             </div>
             <ThemedIcon src={chevronleft} alt='' />
           </div>
@@ -1979,7 +2220,7 @@ function HomePage ({
                       <Link
                         to='/my-plants'
                         className='menuOfSoffSchedule plantOpenLink'
-                        aria-label={`Открыть «${view.name}» в списке растений`}
+                        aria-label={t(`Открыть «${view.name}» в списке растений`, `Open “${view.name}” in the plant list`)}
                       >
                         <div className='childOfmenuOfSoffSchedule'>
                           {view.photo_url ? (
@@ -1993,10 +2234,12 @@ function HomePage ({
                             </span>
                             <div>
                               <div>
-                                <p>План:</p>
+                                <p>{t('План:', 'Scheduled:')}</p>
                                 <p>
-                                  {dayOfMonth(view.nextDate)}{' '}
-                                  {monthGenitive(view.nextDate)}
+                                  {t(
+                                    `${dayOfMonth(view.nextDate)} ${monthGenitive(view.nextDate)}`,
+                                    `${EN_MONTHS[toDate(view.nextDate).getMonth()]} ${dayOfMonth(view.nextDate)}`
+                                  )}
                                 </p>
                               </div>
                               <span className='spanOfBlockchildOfmenuOfSoffSchedule'></span>
@@ -2019,15 +2262,15 @@ function HomePage ({
                         aria-busy={isPouring}
                         aria-label={
                           isPouring
-                            ? `Поливаем «${view.name}»`
-                            : `Полить «${view.name}» вне графика`
+                            ? t(`Поливаем «${view.name}»`, `Watering “${view.name}”`)
+                            : t(`Полить «${view.name}» вне графика`, `Water “${view.name}” off schedule`)
                         }
                       >
-                        {isPouring ? 'Поливаем…' : 'Полить'}
+                        {isPouring ? t('Поливаем…', 'Watering…') : t('Полить', 'Water')}
                       </button>
                       {isPouring && (
                         <p className='offSchedulePourStatus' role='status'>
-                          Поливаем «{view.name}», обновляем график
+                          {t(`Поливаем «${view.name}», обновляем график`, `Watering “${view.name}”, updating the schedule`)}
                         </p>
                       )}
                       <div
@@ -2047,7 +2290,7 @@ function HomePage ({
                           onClick={event => event.stopPropagation()}
                         >
                           <p id={`offScheduleConfirmTitle-${plant.id}`}>
-                            Вы точно хотите полить:
+                            {t('Вы точно хотите полить:', 'Are you sure you want to water:')}
                           </p>
                           <p id={`offScheduleConfirmPlant-${plant.id}`}>
                             {plant.name}
@@ -2058,14 +2301,14 @@ function HomePage ({
                               className='checkPlantSoffScheduleYes'
                               onClick={confirmOffScheduleWater}
                             >
-                              Да
+                              {t('Да', 'Yes')}
                             </button>
                             <button
                               type='button'
                               className='checkPlantSoffScheduleNo'
                               onClick={closeOffScheduleConfirm}
                             >
-                              Нет
+                              {t('Нет', 'No')}
                             </button>
                           </div>
                         </div>
@@ -2084,10 +2327,11 @@ function HomePage ({
                 aria-controls='offScheduleList'
               >
                 {offScheduleExpanded
-                  ? 'Свернуть'
-                  : `Показать ещё ${hiddenOffScheduleCount} ${plantWordForm(
-                      hiddenOffScheduleCount
-                    )}`}
+                  ? t('Свернуть', 'Show less')
+                  : t(
+                      `Показать ещё ${hiddenOffScheduleCount} ${plantWordForm(hiddenOffScheduleCount)}`,
+                      `Show ${hiddenOffScheduleCount} more ${pluralEn(hiddenOffScheduleCount, 'plant', 'plants')}`
+                    )}
               </button>
             )}
           </div>
@@ -2099,8 +2343,8 @@ function HomePage ({
         >
           <ThemedIcon src={IconTile} alt='' />
           <span>
-            <strong>Спросить ИИ-помощника</strong>
-            <small>Подскажет, когда и как поливать ваши растения</small>
+            <strong>{t('Спросить ИИ-помощника', 'Ask the AI assistant')}</strong>
+            <small>{t('Подскажет, когда и как поливать ваши растения', 'It’ll tell you when and how to water your plants')}</small>
           </span>
           <ThemedIcon
             className='desktopAssistantChevron'
@@ -2130,8 +2374,16 @@ function HomePage ({
         plants={allPlants}
         initialAction={careSheet?.initialAction ?? 'fertilize'}
         onClose={closeCareSheet}
-        onSaved={() => {
-          showWateringNotice('Уход записан в историю растения')
+        onSaved={saved => {
+          const savedCount = Array.isArray(saved) ? saved.length : 1
+          showWateringNotice(
+            savedCount > 1
+              ? t(
+                  `Уход записан: ${savedCount} растений`,
+                  `Care logged for ${savedCount} ${pluralEn(savedCount, 'plant', 'plants')}`
+                )
+              : t('Уход записан в историю растения', 'Care logged in the plant’s history')
+          )
           void loadHomeData()
         }}
       />

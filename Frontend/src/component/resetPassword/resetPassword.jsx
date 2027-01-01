@@ -10,6 +10,7 @@ import checkCircle from '../../assets/check-circle.svg'
 import alertTriangle from '../../assets/alert-triangle.svg'
 import shieldCheck from '../../assets/shield-check.svg'
 import { API_URL } from '../../utils/api.js'
+import { t } from '../../i18n/ui.js'
 import './resetPassword.css'
 import './adaptiv.css'
 
@@ -74,7 +75,10 @@ function ResetPassword () {
         setFormError(
           await getResponseMessage(
             response,
-            'Ссылка недействительна или устарела. Запросите новую.'
+            t(
+              'Ссылка недействительна или устарела. Запросите новую.',
+              'The link is invalid or has expired. Request a new one.'
+            )
           )
         )
         setStep('invalid')
@@ -87,7 +91,12 @@ function ResetPassword () {
     } catch (error) {
       if (error.name === 'AbortError') return
       console.error('Ошибка проверки ссылки сброса пароля:', error)
-      setFormError('Не удалось проверить ссылку. Попробуйте ещё раз.')
+      setFormError(
+        t(
+          'Не удалось проверить ссылку. Попробуйте ещё раз.',
+          'Could not verify the link. Please try again.'
+        )
+      )
       setStep('invalid')
     }
   }, [token])
@@ -125,7 +134,10 @@ function ResetPassword () {
 
       if (!response.ok) {
         throw new Error(
-          await getResponseMessage(response, 'Не удалось отправить ссылку.')
+          await getResponseMessage(
+            response,
+            t('Не удалось отправить ссылку.', 'Could not send the link.')
+          )
         )
       }
 
@@ -134,7 +146,11 @@ function ResetPassword () {
     } catch (error) {
       console.error('Ошибка отправки ссылки сброса пароля:', error)
       setFormError(
-        error.message || 'Не удалось отправить ссылку. Попробуйте ещё раз.'
+        error.message ||
+          t(
+            'Не удалось отправить ссылку. Попробуйте ещё раз.',
+            'Could not send the link. Please try again.'
+          )
       )
     } finally {
       setIsSubmitting(false)
@@ -153,11 +169,16 @@ function ResetPassword () {
     if (isSubmitting) return
 
     if (password.length < MIN_PASSWORD_LENGTH) {
-      setFormError(`Пароль должен содержать минимум ${MIN_PASSWORD_LENGTH} символов`)
+      setFormError(
+        t(
+          `Пароль должен содержать минимум ${MIN_PASSWORD_LENGTH} символов`,
+          `The password must be at least ${MIN_PASSWORD_LENGTH} characters long`
+        )
+      )
       return
     }
     if (password !== passwordRepeat) {
-      setFormError('Пароли не совпадают')
+      setFormError(t('Пароли не совпадают', 'Passwords do not match'))
       return
     }
 
@@ -173,7 +194,13 @@ function ResetPassword () {
 
       if (!response.ok) {
         throw new Error(
-          await getResponseMessage(response, 'Не удалось сохранить новый пароль.')
+          await getResponseMessage(
+            response,
+            t(
+              'Не удалось сохранить новый пароль.',
+              'Could not save the new password.'
+            )
+          )
         )
       }
 
@@ -181,7 +208,11 @@ function ResetPassword () {
     } catch (error) {
       console.error('Ошибка смены пароля:', error)
       setFormError(
-        error.message || 'Не удалось сохранить новый пароль. Попробуйте ещё раз.'
+        error.message ||
+          t(
+            'Не удалось сохранить новый пароль. Попробуйте ещё раз.',
+            'Could not save the new password. Please try again.'
+          )
       )
     } finally {
       setIsSubmitting(false)
@@ -199,47 +230,69 @@ function ResetPassword () {
   const steps = {
     request: {
       badge: true,
-      title: 'Сброс пароля',
+      title: t('Сброс пароля', 'Reset password'),
       description:
-        'Укажите email аккаунта — отправим ссылку для создания нового пароля. Ссылка действует 30 минут.'
+        t(
+          'Укажите email аккаунта — отправим ссылку для создания нового пароля. Ссылка действует 30 минут.',
+          'Enter your account email and we will send you a link to create a new password. The link is valid for 30 minutes.'
+        )
     },
     sent: {
       icon: checkCircle,
       tone: 'success',
-      title: 'Ссылка отправлена',
+      title: t('Ссылка отправлена', 'Link sent'),
       description:
-        `Проверьте почту ${email.trim()} — письмо от «Лейки». ` +
-        'Если письма нет, посмотрите в папке «Спам».'
+        t(
+          `Проверьте почту ${email.trim()} — письмо от «Лейки». ` +
+            'Если письма нет, посмотрите в папке «Спам».',
+          `Check your inbox at ${email.trim()} — the email is from Watered. ` +
+            'If you cannot find it, check your Spam folder.'
+        )
     },
     checking: {
       badge: true,
-      title: 'Проверяем ссылку…',
-      description: 'Это займёт пару секунд.'
+      title: t('Проверяем ссылку…', 'Checking the link…'),
+      description: t('Это займёт пару секунд.', 'This will take a couple of seconds.')
     },
     reset: {
       badge: true,
-      title: 'Новый пароль',
+      title: t('Новый пароль', 'New password'),
       description:
-        (maskedEmail
-          ? `Придумайте новый пароль для аккаунта ${maskedEmail}. `
-          : 'Придумайте новый пароль. ') +
-        `Минимум ${MIN_PASSWORD_LENGTH} символов. ` +
-        'После смены пароля все активные сессии будут закрыты.'
+        t(
+          (maskedEmail
+            ? `Придумайте новый пароль для аккаунта ${maskedEmail}. `
+            : 'Придумайте новый пароль. ') +
+            `Минимум ${MIN_PASSWORD_LENGTH} символов. ` +
+            'После смены пароля все активные сессии будут закрыты.',
+          (maskedEmail
+            ? `Create a new password for the account ${maskedEmail}. `
+            : 'Create a new password. ') +
+            `At least ${MIN_PASSWORD_LENGTH} characters. ` +
+            'After you change your password, all active sessions will be signed out.'
+        )
     },
     invalid: {
       icon: alertTriangle,
       tone: 'warning',
-      title: 'Ссылка не работает',
+      title: t('Ссылка не работает', 'This link does not work'),
       description:
-        formError || 'Ссылка недействительна или устарела. Запросите новую.'
+        formError ||
+        t(
+          'Ссылка недействительна или устарела. Запросите новую.',
+          'The link is invalid or has expired. Request a new one.'
+        )
     },
     done: {
       icon: shieldCheck,
       tone: 'success',
-      title: 'Пароль изменён',
+      title: t('Пароль изменён', 'Password changed'),
       description:
-        'Теперь войдите в аккаунт с новым паролем. Все прежние сессии закрыты — ' +
-        'на других устройствах потребуется войти заново.'
+        t(
+          'Теперь войдите в аккаунт с новым паролем. Все прежние сессии закрыты — ' +
+            'на других устройствах потребуется войти заново.',
+          'Now log in to your account with your new password. All previous sessions are closed — ' +
+            'you will need to log in again on your other devices.'
+        )
     }
   }
 
@@ -252,11 +305,11 @@ function ResetPassword () {
           <button
             type='button'
             onClick={() => navigate('/home')}
-            aria-label='Вернуться на главную'
+            aria-label={t('Вернуться на главную', 'Back to home')}
           >
             <ThemedIcon src={BackBtn} alt='' />
           </button>
-          <p>Восстановление пароля</p>
+          <p>{t('Восстановление пароля', 'Password recovery')}</p>
         </div>
 
         <div className='resetPasswordHero' aria-live='polite'>
@@ -308,7 +361,11 @@ function ResetPassword () {
                 disabled={isSubmitting}
               >
                 <img src={send} alt='' />
-                <span>{isSubmitting ? 'Отправляем…' : 'Отправить ссылку'}</span>
+                <span>
+                  {isSubmitting
+                    ? t('Отправляем…', 'Sending…')
+                    : t('Отправить ссылку', 'Send link')}
+                </span>
               </button>
             </form>
           )}
@@ -323,12 +380,23 @@ function ResetPassword () {
                   onClick={handleResend}
                   disabled={cooldown > 0 || isSubmitting}
                 >
-                  <span>{isSubmitting ? 'Отправляем…' : 'Отправить снова'}</span>
+                  <span>
+                    {isSubmitting
+                      ? t('Отправляем…', 'Sending…')
+                      : t('Отправить снова', 'Send again')}
+                  </span>
                 </button>
                 <p className='passwordResetTimer' aria-live='polite'>
                   {cooldown > 0
-                    ? <>Повторно через <b>{cooldown} с</b></>
-                    : 'Можно отправить сейчас'}
+                    ? (
+                        <>
+                          {t('Повторно через', 'Try again in')}{' '}
+                          <b>
+                            {cooldown} {t('с', 's')}
+                          </b>
+                        </>
+                      )
+                    : t('Можно отправить сейчас', 'You can send it now')}
                 </p>
               </div>
             </>
@@ -345,13 +413,13 @@ function ResetPassword () {
               aria-busy={isSubmitting}
             >
               <label className='emailResetPassword'>
-                <span>Новый пароль</span>
+                <span>{t('Новый пароль', 'New password')}</span>
                 <div className='inputShellResetPassword'>
                   <img src={lock} alt='' />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     name='new-password'
-                    placeholder='Минимум 8 символов'
+                    placeholder={t('Минимум 8 символов', 'At least 8 characters')}
                     autoComplete='new-password'
                     required
                     minLength={MIN_PASSWORD_LENGTH}
@@ -361,13 +429,13 @@ function ResetPassword () {
                 </div>
               </label>
               <label className='emailResetPassword'>
-                <span>Повторите пароль</span>
+                <span>{t('Повторите пароль', 'Repeat password')}</span>
                 <div className='inputShellResetPassword'>
                   <img src={lock} alt='' />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     name='new-password-repeat'
-                    placeholder='Повторите пароль'
+                    placeholder={t('Повторите пароль', 'Repeat password')}
                     autoComplete='new-password'
                     required
                     value={passwordRepeat}
@@ -381,7 +449,7 @@ function ResetPassword () {
                   checked={showPassword}
                   onChange={event => setShowPassword(event.target.checked)}
                 />
-                <span>Показать пароль</span>
+                <span>{t('Показать пароль', 'Show password')}</span>
               </label>
               {formError && <p className='resetError' role='alert'>{formError}</p>}
               <button
@@ -389,7 +457,11 @@ function ResetPassword () {
                 type='submit'
                 disabled={isSubmitting}
               >
-                <span>{isSubmitting ? 'Сохраняем…' : 'Сохранить новый пароль'}</span>
+                <span>
+                  {isSubmitting
+                    ? t('Сохраняем…', 'Saving…')
+                    : t('Сохранить новый пароль', 'Save new password')}
+                </span>
               </button>
             </form>
           )}
@@ -397,7 +469,7 @@ function ResetPassword () {
           {step === 'invalid' && (
             <div className='buttonOfPasswordReset'>
               <button type='button' onClick={backToRequest}>
-                <span>Запросить новую ссылку</span>
+                <span>{t('Запросить новую ссылку', 'Request a new link')}</span>
               </button>
             </div>
           )}
@@ -405,7 +477,7 @@ function ResetPassword () {
           {step === 'done' && (
             <div className='buttonOfPasswordReset'>
               <button type='button' onClick={() => navigate('/login')}>
-                <span>Войти</span>
+                <span>{t('Войти', 'Log in')}</span>
               </button>
             </div>
           )}

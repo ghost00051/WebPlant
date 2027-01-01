@@ -1,0 +1,135 @@
+.ruStoreBadgeWrap {
+    position: relative;
+    display: inline-flex;
+    margin-top: 16px;
+}
+
+.ruStoreBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 16px 7px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    background: #17191d;
+    color: #ffffff;
+    font: inherit;
+    line-height: 1.15;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ruStoreBadge:hover {
+    background: #23272e;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    transform: translateY(-1px);
+}
+
+.ruStoreBadge:focus-visible {
+    outline: 2px solid #0077ff;
+    outline-offset: 2px;
+}
+
+.ruStoreBadge:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+.ruStoreBadgeIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #0077ff 0%, #8024c0 100%);
+    color: #ffffff;
+}
+
+.ruStoreBadgeIcon svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+}
+
+.ruStoreBadgeText {
+    display: inline-flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ruStoreBadgeCaption {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.ruStoreBadgeName {
+    margin-top: 1px;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.ruStoreBadgeNote {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 9px);
+    z-index: 8;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--theme-text, #2d2d2d);
+    color: var(--theme-page, #faf8f5);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(4px);
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+}
+
+.ruStoreBadgeNote::after {
+    content: '';
+    position: absolute;
+    left: 22px;
+    top: 100%;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    background: inherit;
+    transform: rotate(45deg);
+}
+
+.ruStoreBadgeWrap:hover .ruStoreBadgeNote,
+.ruStoreBadgeWrap:focus-within .ruStoreBadgeNote,
+.ruStoreBadgeWrap[data-open='true'] .ruStoreBadgeNote {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ruStoreBadge,
+    .ruStoreBadgeNote {
+        transition: none;
+    }
+
+    .ruStoreBadge:hover {
+        transform: none;
+    }
+}
+
+@media (max-width: 420px) {
+    .ruStoreBadgeNote {
+        max-width: calc(100vw - 48px);
+        white-space: normal;
+    }
+}

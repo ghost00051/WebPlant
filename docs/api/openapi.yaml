@@ -37,6 +37,19 @@ info:
     Разрешённые origin'ы: `FRONTEND_URL`, `ADMIN_PANEL_ORIGIN`, а вне production —
     `LOCAL_DEV_ORIGINS`.
 
+    Мобильный клиент (Android, приложение «Лейка»): вместо cookie использует
+    `Authorization: Bearer <accessToken>` и заголовок `X-Client-Platform: android`
+    (либо `client: "android"` в теле `POST /api/users/login` и
+    `POST /api/users/registration`). В этом режиме auth-cookie не ставятся, а ответ
+    дополнительно содержит `tokenType`, `accessToken`, `refreshToken`,
+    `accessTokenExpiresAt`, `refreshTokenExpiresAt`. Обновление и отзыв пары — через
+    `/api/mobile/auth/refresh` и `/api/mobile/auth/logout` (см. `MobileTokenPair`).
+    Запрос с Bearer не требует заголовка `Origin`; refresh-токен в `Authorization`
+    не принимается. Запрос сброса пароля с `platform: "android"` отправляет в письме
+    deep link `leika://reset-password?token=…` вместо веб-ссылки.
+    `POST /api/users/passkey/login/finish` с `X-Client-Platform: android` также возвращает
+    Bearer-токены; проверка подписи принимает Android-origin `android:apk-key-hash:…` только
+    для сертификатов из `ANDROID_PASSKEY_CERT_SHA256` (без этой настройки — `503`).
 
     * тело JSON/urlencoded — не больше 100 kb (`413` при превышении);
     * для запросов с телом обязателен `Content-Type`: `application/json`,
@@ -4943,6 +4956,76 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
 
+  /api/mobile/auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refreshMobileTokens
+      summary: Обновление пары Bearer-токенов (Android)
+      description: |
+        Принимает refresh-токен, атомарно отзывает старую сессию и выпускает новую пару.
+        Повторное использование старого refresh-токена возвращает `401` с кодом
+        `SESSION_EXPIRED`. Лимит: 120 запросов за 15 минут с IP.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: новая пара токенов и профиль
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobileTokenPair'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: сессия истекла или токен уже использован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/mobile/auth/logout:
+    post:
+      tags: [auth]
+      operationId: logoutMobile
+      summary: Отзыв мобильной сессии (Android)
+      description: |
+        Идемпотентно отзывает refresh-сессию по `refreshToken`. Неизвестный или
+        истёкший токен не является ошибкой. Лимит: 120 запросов за 15 минут с IP.
+      security: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: выход выполнен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
 components:
   securitySchemes:
     cookieAuth:
@@ -4960,6 +5043,11 @@ components:
       in: cookie
       name: guest_token
       description: Подписанный HMAC гостевой идентификатор
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access-токен Android-клиента (15 минут), полученный с заголовком `X-Client-Platform` со значением `android`
 
   parameters:
     Id:
@@ -5610,6 +5698,31 @@ components:
           $ref: '#/components/schemas/User'
         guestLink:
           $ref: '#/components/schemas/GuestLinkSummary'
+
+    MobileTokenPair:
+      type: object
+      description: |
+        Пара Bearer-токенов Android-клиента. Refresh-сессия хранится в `auth_sessions`
+        (sha256(jti), срок 30 дней) и отзывается штатными механизмами (выход, смена пароля).
+      required: [tokenType, accessToken, refreshToken, accessTokenExpiresAt, refreshTokenExpiresAt]
+      properties:
+        message:
+          type: string
+        tokenType:
+          type: string
+          enum: [Bearer]
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+        refreshTokenExpiresAt:
+          type: string
+          format: date-time
+        user:
+          $ref: '#/components/schemas/User'
 
     GuestLinkSummary:
       type: object
@@ -7532,4 +7645,3 @@ components:
           type: object
           additionalProperties: true
           description: 'F10: usersWithStreak, avgCurrentStreak, bestCurrentStreak'
-

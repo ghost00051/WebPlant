@@ -6,6 +6,7 @@ import { API_URL } from '../../utils/api.js'
 import { fetchWithTimeout } from '../../utils/fetchWithTimeout.js'
 import { subscribeToNotificationChanges } from '../../utils/notificationSync.js'
 import { setAppBadgeCount } from '../../utils/appBadge.js'
+import { t } from '../../i18n/ui.js'
 import './notificationsBell.css'
 
 function badgeValue (count) {
@@ -16,7 +17,9 @@ function badgeValue (count) {
 
 function notificationsBellLabel (count) {
     const badge = badgeValue(count)
-    return badge ? `Уведомления, непрочитанных: ${badge}` : 'Уведомления'
+    return badge
+        ? t(`Уведомления, непрочитанных: ${badge}`, `Notifications, unread: ${badge}`)
+        : t('Уведомления', 'Notifications')
 }
 
 function NotificationsBell ({ className = '' }) {

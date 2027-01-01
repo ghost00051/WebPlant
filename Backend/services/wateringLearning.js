@@ -22,7 +22,7 @@ async function loadWaterings({ plant, transaction, since }) {
         },
         attributes: ['action_at'],
         order: [['action_at', 'DESC'], ['id', 'DESC']],
-        limit: MAX_WATERING_SAMPLES,
+        limit: MAX_WATERING_SAMPLES + 1,
         transaction,
         raw: true
     })

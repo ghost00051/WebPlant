@@ -2,7 +2,7 @@ import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 const SITE_URL = 'https://checktheplants.ru'
-const USER_AGENT = 'Mozilla/5.0 (compatible; LejkaSEOAudit/1.0; +https://checktheplants.ru)'
+const USER_AGENT = 'Mozilla/5.0 (compatible; WateredSEOAudit/1.0; +https://checktheplants.ru)'
 
 const EXTRA_PATHS = [
   '/',

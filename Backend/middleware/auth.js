@@ -4,10 +4,13 @@ import {
     clearAuthCookies,
     clearRefreshTokenCookie,
     isAuthTokenActive,
+    readBearerToken,
     renewAccessToken
 } from '../utils/authTokens.js'
 
 export async function refreshRememberedSession(req, res, next) {
+    if (readBearerToken(req)) return next()
+
     const token = req.cookies?.token
     let tokenPayload
     if (token) {
@@ -63,7 +66,8 @@ export async function refreshRememberedSession(req, res, next) {
 
 async function authenticate(req, res, next, required) {
     let decoded
-    const token = req.cookies?.token
+    const bearerToken = readBearerToken(req)
+    const token = bearerToken || req.cookies?.token
     if (token) {
         let verified
         try {
@@ -72,8 +76,10 @@ async function authenticate(req, res, next, required) {
             verified = undefined
         }
         if (verified) {
+            const bearerAllowed = !bearerToken || verified.tokenType === 'access'
             if (
                 verified.tokenType !== 'refresh' &&
+                bearerAllowed &&
                 await isAuthTokenActive(verified)
             ) {
                 decoded = verified
@@ -82,7 +88,7 @@ async function authenticate(req, res, next, required) {
     }
 
     try {
-        if (!decoded && req.cookies?.refresh_token) {
+        if (!decoded && !bearerToken && req.cookies?.refresh_token) {
             let refreshPayload
             try {
                 refreshPayload = jwt.verify(
@@ -112,7 +118,7 @@ async function authenticate(req, res, next, required) {
             return res.status(401).json({ message: 'Пользователь не найден' })
         }
 
-        if (decoded.tokenType === 'refresh') {
+        if (decoded.tokenType === 'refresh' && !bearerToken) {
             req.cookies.token = renewAccessToken(res, user, decoded.jti)
         }
 

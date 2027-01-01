@@ -4,6 +4,8 @@ export const RESET_TOKEN_TTL_MS = 30 * 60 * 1000
 export const RESET_TOKEN_TTL_MINUTES = RESET_TOKEN_TTL_MS / 60 / 1000
 export const RESET_TOKEN_BYTES = 32
 export const RESET_LINK_PATH = '/reset-password'
+export const ANDROID_RESET_SCHEME = 'leika'
+export const ANDROID_RESET_LINK_PATH = '/reset-password'
 export const RESET_REQUEST_COOLDOWN_MS = 60 * 1000
 export const RESET_MAX_REQUESTS_PER_HOUR = 3
 export const RESET_PASSWORD_MIN_LENGTH = 8
@@ -53,6 +55,11 @@ export function buildResetUrl(token, frontendUrl) {
     if (!base) throw new Error('FRONTEND_URL is not configured')
     if (!isValidResetTokenFormat(token)) throw new Error('Invalid reset token')
     return `${base}${RESET_LINK_PATH}#token=${encodeURIComponent(token)}`
+}
+
+export function buildAndroidResetUrl(token) {
+    if (!isValidResetTokenFormat(token)) throw new Error('Invalid reset token')
+    return `${ANDROID_RESET_SCHEME}://reset-password?token=${encodeURIComponent(token)}`
 }
 
 export function maskEmail(email) {

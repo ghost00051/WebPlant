@@ -1,8 +1,9 @@
 import {
   DELIVERY_MODE_DIGEST,
   DELIVERY_MODE_PER_PLANT,
-  LOCAL_ONLY_NOTICE
+  localOnlyNotice
 } from '../../utils/notificationsExtraApi.js'
+import { t } from '../../i18n/ui.js'
 
 function NotificationSettingsBar({
   deliveryMode,
@@ -19,12 +20,12 @@ function NotificationSettingsBar({
   const perPlantMode = deliveryMode === DELIVERY_MODE_PER_PLANT
 
   return (
-    <section className='notificationsSettings' aria-label='Настройки уведомлений'>
+    <section className='notificationsSettings' aria-label={t('Настройки уведомлений', 'Notification settings')}>
       <div className='notificationsSettingsRow'>
         <div
           className={`notificationsMode${localOnly ? ' is-local-only' : ''}`}
           role='group'
-          aria-label='Режим уведомлений'
+          aria-label={t('Режим уведомлений', 'Notification mode')}
           aria-describedby={localOnly ? 'notificationsLocalOnlyNote' : undefined}
         >
           <button
@@ -34,7 +35,7 @@ function NotificationSettingsBar({
             onClick={() => onDeliveryModeChange(DELIVERY_MODE_DIGEST)}
             disabled={Boolean(saving)}
           >
-            Сводка
+            {t('Сводка', 'Digest')}
           </button>
           <button
             type='button'
@@ -43,10 +44,10 @@ function NotificationSettingsBar({
             onClick={() => onDeliveryModeChange(DELIVERY_MODE_PER_PLANT)}
             disabled={Boolean(saving)}
           >
-            По растениям
+            {t('По растениям', 'Per plant')}
           </button>
           {localOnly && (
-            <span className='notificationsSettingsBadge'>не применено</span>
+            <span className='notificationsSettingsBadge'>{t('не применено', 'not applied')}</span>
           )}
         </div>
 
@@ -56,7 +57,7 @@ function NotificationSettingsBar({
             className='notificationsSettingsButton'
             onClick={onOpenChannels}
           >
-            Каналы
+            {t('Каналы', 'Channels')}
             {channelsSummary && (
               <span className='notificationsSettingsBadge'>{channelsSummary}</span>
             )}
@@ -66,7 +67,7 @@ function NotificationSettingsBar({
             className='notificationsSettingsButton'
             onClick={onOpenQuiet}
           >
-            Тихие часы
+            {t('Тихие часы', 'Quiet hours')}
             {quietSummary && (
               <span className='notificationsSettingsBadge'>{quietSummary}</span>
             )}
@@ -76,8 +77,8 @@ function NotificationSettingsBar({
 
       <p className='notificationsSettingsHint'>
         {digestMode
-          ? 'Одна сводка в день вместо сообщений по каждому растению.'
-          : 'Отдельное напоминание по каждому растению — как раньше.'}
+          ? t('Одна сводка в день вместо сообщений по каждому растению.', 'One digest a day instead of a message for each plant.')
+          : t('Отдельное напоминание по каждому растению — как раньше.', 'A separate reminder for each plant — as before.')}
       </p>
 
       {localOnly && (
@@ -86,7 +87,7 @@ function NotificationSettingsBar({
           className='notificationsSettingsStatus notificationsSettingsStatus--warning'
           role='status'
         >
-          {LOCAL_ONLY_NOTICE}
+          {localOnlyNotice()}
         </p>
       )}
 

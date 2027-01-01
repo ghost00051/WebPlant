@@ -1,7 +1,17 @@
 import { monthGenitive, toDate } from './date.js'
 import { normalizeWeekDayStatus } from './careStreak.js'
+import { t } from '../i18n/ui.js'
 
 const FREEZE_WORD_FORMS = ['день', 'дня', 'дней']
+
+const EN_MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+]
+
+function pluralEn(count, one, many) {
+  return Math.abs(Number(count)) === 1 ? one : many
+}
 
 function pluralRu(count, forms) {
   const value = Math.abs(Number(count))
@@ -108,15 +118,16 @@ export function normalizeStreakFreeze(payload) {
 }
 
 const BREAK_REASON_CODES = Object.freeze({
-  skipped: 'Пропущен полив',
-  late_watering: 'Полив с опозданием'
+  skipped: ['Пропущен полив', 'Watering missed'],
+  late_watering: ['Полив с опозданием', 'Watering was late']
 })
 
 function humanizeBreakReason(value) {
   if (typeof value !== 'string') return ''
   const reason = value.trim()
   if (!reason) return ''
-  return BREAK_REASON_CODES[reason] ?? reason
+  const labels = BREAK_REASON_CODES[reason]
+  return labels ? t(labels[0], labels[1]) : reason
 }
 
 export function normalizeBreakReason(payload) {
@@ -136,7 +147,9 @@ export function normalizeBreakReason(payload) {
     if (!reason) return ''
     const dateLabel =
       typeof legacy.localDate === 'string' ? formatStreakDayLabel(legacy.localDate) : ''
-    return dateLabel ? `${reason} ${dateLabel}` : reason
+    return dateLabel
+      ? t(`${reason} ${dateLabel}`, `${reason} on ${dateLabel}`)
+      : reason
   }
 
   return ''
@@ -146,7 +159,10 @@ export function normalizeBreakReason(payload) {
 export function formatStreakDayLabel(value) {
   if (typeof value !== 'string' || !value) return ''
   const date = toDate(value)
-  return `${date.getDate()} ${monthGenitive(date)}`
+  return t(
+    `${date.getDate()} ${monthGenitive(date)}`,
+    `${EN_MONTHS[date.getMonth()]} ${date.getDate()}`
+  )
 }
 
 export function findBrokenDay(week) {
@@ -176,7 +192,10 @@ export function describeStreakBreak({
     return {
       kind: 'frozen',
       iso: broken.date,
-      text: `Серия сохранена заморозкой ${formatStreakDayLabel(broken.date)} — первый пропуск в неделю прощается автоматически.`
+      text: t(
+        `Серия сохранена заморозкой ${formatStreakDayLabel(broken.date)} — первый пропуск в неделю прощается автоматически.`,
+        `Streak saved by a freeze on ${formatStreakDayLabel(broken.date)} — the first missed watering each week is forgiven automatically.`
+      )
     }
   }
 
@@ -192,11 +211,17 @@ export function describeStreakBreak({
   return {
     kind: 'broken',
     iso: broken.date,
-    text: `Серия прервалась ${dateLabel}: полив не был отмечен. Первый пропуск в неделю прощается автоматически — дальше поливайте вовремя.`
+    text: t(
+      `Серия прервалась ${dateLabel}: полив не был отмечен. Первый пропуск в неделю прощается автоматически — дальше поливайте вовремя.`,
+      `Your streak broke on ${dateLabel}: the watering wasn’t marked. The first missed watering each week is forgiven automatically — keep watering on time.`
+    )
   }
 }
 
 export function freezeDaysLabel(daysLeft) {
   const value = readCount(daysLeft)
-  return `${value} ${pluralRu(value, FREEZE_WORD_FORMS)}`
+  return t(
+    `${value} ${pluralRu(value, FREEZE_WORD_FORMS)}`,
+    `${value} ${pluralEn(value, 'day', 'days')}`
+  )
 }

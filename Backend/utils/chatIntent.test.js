@@ -155,6 +155,88 @@ test('resolveLocalChatAnswer: часовой пояс пользователя �
     assert.match(vladivostok.text, /Сегодня по графику/)
 })
 
+test('detectChatIntent: английские локальные команды работают только при lang=en', () => {
+    assert.equal(detectChatIntent('What should I water?', 'en'), 'what_to_water')
+    assert.equal(detectChatIntent('Show my watering schedule', 'en'), 'schedule')
+    assert.equal(detectChatIntent('How many plants do I have?', 'en'), 'plants_count')
+    assert.equal(detectChatIntent('What can you do?', 'en'), 'help')
+    assert.equal(detectChatIntent('Alice, what should I water?', 'en'), 'what_to_water')
+
+    assert.equal(detectChatIntent('What should I water?'), null)
+    assert.equal(detectChatIntent('How many plants do I have?'), null)
+
+    assert.equal(detectChatIntent('How often should I water my monstera?', 'en'), null)
+    assert.equal(detectChatIntent('Why are my ficus leaves turning yellow?', 'en'), null)
+    assert.equal(detectChatIntent('How much light does a snake plant need?', 'en'), null)
+    assert.equal(detectChatIntent('When should I water my monstera?', 'en'), null)
+})
+
+test('resolveLocalChatAnswer: английский гость получает английские ответы без русских шаблонов', () => {
+    const help = resolveLocalChatAnswer({
+        message: 'What can you do?',
+        isAuthorized: false,
+        now: NOW,
+        lang: 'en'
+    })
+    assert.equal(help.intent, 'help')
+    assert.match(help.text, /Here is what I can do/)
+    assert.doesNotMatch(help.text, /[А-Яа-яЁё]/)
+
+    const signIn = resolveLocalChatAnswer({
+        message: 'What should I water?',
+        isAuthorized: false,
+        now: NOW,
+        lang: 'en'
+    })
+    assert.equal(signIn.intent, 'what_to_water')
+    assert.match(signIn.text, /sign in/i)
+    assert.doesNotMatch(signIn.text, /[А-Яа-яЁё]/)
+
+    const ru = resolveLocalChatAnswer({ message: 'Что полить?', isAuthorized: false, now: NOW })
+    assert.match(ru.text, /войдите в аккаунт/i)
+})
+
+test('resolveLocalChatAnswer: английские ответы по растениям на английском', () => {
+    const plants = [
+        plant('Monstera', '2026-10-16T06:00:00Z'),
+        plant('Ficus', '2026-10-17T06:00:00Z', { species: 'Ficus benjamina' })
+    ]
+    const common = { plants, isAuthorized: true, now: NOW, timeZone: TZ, lang: 'en' }
+
+    const what = resolveLocalChatAnswer({ message: 'What should I water?', ...common })
+    assert.equal(what.intent, 'what_to_water')
+    assert.match(what.text, /Time to water \(1\):/)
+    assert.match(what.text, /Monstera — today/)
+    assert.doesNotMatch(what.text, /[А-Яа-яЁё]/)
+
+    const schedule = resolveLocalChatAnswer({ message: 'Show my watering schedule', ...common })
+    assert.match(schedule.text, /Upcoming waterings:/)
+    assert.match(schedule.text, /Monstera — today/)
+    assert.doesNotMatch(schedule.text, /[А-Яа-яЁё]/)
+
+    const count = resolveLocalChatAnswer({ message: 'How many plants do I have?', ...common })
+    assert.match(count.text, /You have 2 plants:/)
+    assert.doesNotMatch(count.text, /[А-Яа-яЁё]/)
+})
+
+test('buildPlantsOverview: английская сводка для деградации без модели', () => {
+    const guest = buildPlantsOverview({ plants: [], isAuthorized: false, now: NOW, lang: 'en' })
+    assert.match(guest, /sign in/i)
+    assert.doesNotMatch(guest, /[А-Яа-яЁё]/)
+
+    const overview = buildPlantsOverview({
+        plants: [plant('Monstera', '2026-10-16T06:00:00Z')],
+        isAuthorized: true,
+        now: NOW,
+        timeZone: TZ,
+        lang: 'en'
+    })
+    assert.match(overview, /You have 1 plant\./)
+    assert.match(overview, /Time to water \(1\):/)
+    assert.match(overview, /Monstera — today/)
+    assert.doesNotMatch(overview, /[А-Яа-яЁё]/)
+})
+
 test('buildPlantsOverview: растение без даты не считается просроченным', () => {
     const overview = buildPlantsOverview({
         plants: [plant('Монстера', null)],

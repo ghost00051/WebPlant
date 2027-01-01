@@ -1,4 +1,5 @@
 import { careTitleFor } from './careEvents.js'
+import { t } from '../i18n/ui.js'
 
 function isSamePlant(item, plantId) {
   if (plantId === null || plantId === undefined) return false
@@ -30,16 +31,16 @@ export function buildPlantDayTasks({
       id: `water-${iso}`,
       kind: 'water',
       actionCode: 'water',
-      title: 'Полив',
-      description: 'Растение ждёт полива сегодня'
+      title: t('Полив', 'Watering'),
+      description: t('Растение ждёт полива сегодня', 'The plant needs water today')
     })
   } else if (watering && watering.kind === 'missed') {
     tasks.push({
       id: `water-missed-${iso}`,
       kind: 'water',
       actionCode: 'water',
-      title: 'Полив',
-      description: watering.description || 'Полив не был отмечен',
+      title: t('Полив', 'Watering'),
+      description: watering.description || t('Полив не был отмечен', 'Watering wasn’t marked'),
       scheduledFor: watering.scheduledFor ?? null
     })
   }
@@ -63,8 +64,8 @@ export function buildPlantDayTasks({
         : careTitleFor(actionCode),
       description:
         actionCode === 'fertilize'
-          ? 'Нужно указать средство и дозировку'
-          : 'Отметьте, когда выполните'
+          ? t('Нужно указать средство и дозировку', 'Specify the product and dosage')
+          : t('Отметьте, когда выполните', 'Mark it when you complete it')
     })
   }
 
@@ -83,6 +84,8 @@ export function plantDayTaskKey(task) {
 }
 
 export function buildPlantDaySheetTitle(plant) {
-  const name = typeof plant?.name === 'string' && plant.name.trim() ? plant.name.trim() : 'Растение'
-  return `Уход: ${name}`
+  const name = typeof plant?.name === 'string' && plant.name.trim()
+    ? plant.name.trim()
+    : t('Растение', 'Plant')
+  return t(`Уход: ${name}`, `Care: ${name}`)
 }

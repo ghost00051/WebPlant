@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { API_URL } from '../../utils/api.js'
 import { describeAiRequestError, fetchWithTimeout } from '../../utils/aiRequest.js'
+import { t } from '../../i18n/ui.js'
 import './wateringAdvice.css'
 import './dark-theme.css'
 
 const DAY_WORD_FORMS = ['день', 'дня', 'дней']
+
+function pluralEn(count, one, many) {
+    return Math.abs(Number(count)) === 1 ? one : many
+}
 
 function plural(count, forms) {
     const value = Math.abs(Number(count))
@@ -19,8 +24,11 @@ function plural(count, forms) {
 function currentIntervalLabel(intervalDays) {
     const value = Number(intervalDays)
     if (!Number.isInteger(value) || value < 1) return ''
-    if (value === 1) return 'раз в день'
-    return `раз в ${value} ${plural(value, DAY_WORD_FORMS)}`
+    if (value === 1) return t('раз в день', 'once a day')
+    return t(
+        `раз в ${value} ${plural(value, DAY_WORD_FORMS)}`,
+        `once every ${value} ${pluralEn(value, 'day', 'days')}`
+    )
 }
 
 function WateringAdviceDialog({
@@ -89,7 +97,7 @@ function WateringAdviceDialog({
             })
             const data = await response.json().catch(() => ({}))
             if (!response.ok) {
-                throw new Error(data.message || 'Не удалось получить рекомендацию')
+                throw new Error(data.message || t('Не удалось получить рекомендацию', 'Couldn’t get a recommendation'))
             }
             if (wateringDialogSessionRef.current !== sessionId) return
 
@@ -114,12 +122,18 @@ function WateringAdviceDialog({
             ) {
                 setWateringRecommendation(data)
             } else {
-                throw new Error('ИИ прислал некорректную рекомендацию. Попробуйте ещё раз.')
+                throw new Error(t(
+                    'ИИ прислал некорректную рекомендацию. Попробуйте ещё раз.',
+                    'The AI returned an invalid recommendation. Try again.'
+                ))
             }
         } catch (error) {
             if (wateringDialogSessionRef.current !== sessionId) return
             console.error('Ошибка рекомендации частоты полива:', error)
-            setWateringAdviceError(describeAiRequestError(error, 'Не удалось получить рекомендацию'))
+            setWateringAdviceError(describeAiRequestError(
+                error,
+                t('Не удалось получить рекомендацию', 'Couldn’t get a recommendation')
+            ))
         } finally {
             if (wateringDialogSessionRef.current === sessionId) {
                 setIsAskingWateringAdvice(false)
@@ -209,6 +223,13 @@ function WateringAdviceDialog({
     const speciesLabel = species.trim()
     const locationLabel = location.trim()
     const intervalLabel = currentIntervalLabel(currentIntervalDays)
+    const maxQuestionsReached = wateringAnswers.length >= wateringMaxQuestions
+    const confidenceText =
+        wateringRecommendation?.confidence === 'high'
+            ? t('высокая — условий достаточно для точного ориентира', 'high — there’s enough information for an accurate estimate')
+            : wateringRecommendation?.confidence === 'medium'
+                ? t('средняя — условия типичные, но уточнены не все', 'medium — the conditions are typical, but not all were clarified')
+                : t('низкая — данных мало, ориентир самый осторожный', 'low — there’s little data, so the estimate is the most cautious')
 
     return (
         <div
@@ -228,31 +249,40 @@ function WateringAdviceDialog({
             >
                 <header className='wateringAdviceHeader'>
                     <div>
-                        <h2 id='wateringAdviceTitle'>Подберём график полива</h2>
+                        <h2 id='wateringAdviceTitle'>{t('Подберём график полива', 'Let’s find a watering schedule')}</h2>
                         <p id='wateringAdviceDescription'>
-                            Ответьте на несколько вопросов. Рекомендация будет ориентировочной.
-                            {intervalLabel && ` Сейчас: ${intervalLabel}.`}
+                            {t(
+                                'Ответьте на несколько вопросов. Рекомендация будет ориентировочной.',
+                                'Answer a few questions. The recommendation is an estimate.'
+                            )}
+                            {intervalLabel && t(` Сейчас: ${intervalLabel}.`, ` Currently: ${intervalLabel}.`)}
                         </p>
                     </div>
                     <button
                         type='button'
                         className='wateringAdviceClose'
                         onClick={closeWateringAdvice}
-                        aria-label='Закрыть диалог'
+                        aria-label={t('Закрыть диалог', 'Close dialog')}
                     >
                         ×
                     </button>
                 </header>
                 <div className='wateringAdviceMessages' aria-live='polite'>
                     <p className='wateringAdvicePlant'>
-                        Растение: <strong>{plantName.trim()}</strong>
+                        {t('Растение:', 'Plant:')} <strong>{plantName.trim()}</strong>
                         {speciesLabel && ` · ${speciesLabel}`}
                         {locationLabel && ` · ${locationLabel}`}
                     </p>
                     <div className='wateringAdviceMessage assistant'>
                         {intervalLabel
-                            ? 'Пересмотрю интервал с учётом условий растения. Это не заменяет проверку влажности грунта.'
-                            : 'Подберу стартовый интервал с учётом условий. Это не заменяет проверку влажности грунта.'}
+                            ? t(
+                                'Пересмотрю интервал с учётом условий растения. Это не заменяет проверку влажности грунта.',
+                                'I’ll review the interval based on the plant’s conditions. This doesn’t replace checking the soil moisture.'
+                            )
+                            : t(
+                                'Подберу стартовый интервал с учётом условий. Это не заменяет проверку влажности грунта.',
+                                'I’ll pick a starting interval based on the conditions. This doesn’t replace checking the soil moisture.'
+                            )}
                     </div>
                     {wateringMessages.map((message, index) => (
                         <div
@@ -264,23 +294,25 @@ function WateringAdviceDialog({
                     ))}
                     {isAskingWateringAdvice && (
                         <div className='wateringAdviceMessage assistant' role='status'>
-                            Подбираю следующий вопрос…
+                            {t('Подбираю следующий вопрос…', 'Choosing the next question…')}
                         </div>
                     )}
                     {wateringRecommendation && (
                         <div className='wateringRecommendation' role='status'>
                             <p className='wateringRecommendationInterval'>
-                                Ориентир: раз в {wateringRecommendation.intervalDays} дн.
+                                {wateringRecommendation.intervalDays === 1
+                                    ? t('Ориентир: раз в 1 дн.', 'Estimate: once a day.')
+                                    : t(
+                                        `Ориентир: раз в ${wateringRecommendation.intervalDays} дн.`,
+                                        `Estimate: once every ${wateringRecommendation.intervalDays} ${pluralEn(wateringRecommendation.intervalDays, 'day', 'days')}.`
+                                    )}
                             </p>
                             <p>{wateringRecommendation.reason}</p>
                             <p className='wateringRecommendationConfidence'>
-                                Уверенность: {
-                                    wateringRecommendation.confidence === 'high'
-                                        ? 'высокая — условий достаточно для точного ориентира'
-                                        : wateringRecommendation.confidence === 'medium'
-                                            ? 'средняя — условия типичные, но уточнены не все'
-                                            : 'низкая — данных мало, ориентир самый осторожный'
-                                }. Проверяйте, просох ли грунт, и корректируйте график.
+                                {t(
+                                    `Уверенность: ${confidenceText}. Проверяйте, просох ли грунт, и корректируйте график.`,
+                                    `Confidence: ${confidenceText}. Check whether the soil is dry and adjust the schedule.`
+                                )}
                             </p>
                             <div className='wateringRecommendationActions'>
                                 <button
@@ -288,7 +320,7 @@ function WateringAdviceDialog({
                                     className='wateringRecommendationApply'
                                     onClick={applyWateringRecommendation}
                                 >
-                                    Применить интервал
+                                    {t('Применить интервал', 'Apply interval')}
                                 </button>
                                 {wateringAnswers.length < 4 && (
                                     <button
@@ -297,7 +329,7 @@ function WateringAdviceDialog({
                                         onClick={refineWateringAdvice}
                                         disabled={isAskingWateringAdvice}
                                     >
-                                        Уточнить условия
+                                        {t('Уточнить условия', 'Refine the conditions')}
                                     </button>
                                 )}
                             </div>
@@ -313,12 +345,12 @@ function WateringAdviceDialog({
                             onClick={() => requestWateringAdvice(wateringAnswers, wateringDialogSessionRef.current, 'auto')}
                             disabled={isAskingWateringAdvice}
                         >
-                            Попробовать ещё раз
+                            {t('Попробовать ещё раз', 'Try again')}
                         </button>
                     </div>
                 )}
                 {!wateringRecommendation && currentQuestionOptions.length > 0 && (
-                    <div className='wateringAdviceOptions' role='group' aria-label='Варианты ответа'>
+                    <div className='wateringAdviceOptions' role='group' aria-label={t('Варианты ответа', 'Answer options')}>
                         {currentQuestionOptions.map(option => (
                             <button
                                 key={option}
@@ -334,9 +366,9 @@ function WateringAdviceDialog({
                 {!wateringRecommendation && (
                     <form className='wateringAdviceReply' onSubmit={submitWateringAnswer}>
                         <label htmlFor='wateringAdviceAnswer'>
-                            {wateringAnswers.length >= wateringMaxQuestions
-                                ? 'Получаем рекомендацию'
-                                : 'Ваш ответ или свой вариант'}
+                            {maxQuestionsReached
+                                ? t('Получаем рекомендацию', 'Getting a recommendation')
+                                : t('Ваш ответ или свой вариант', 'Your answer or your own option')}
                         </label>
                         <textarea
                             id='wateringAdviceAnswer'
@@ -344,7 +376,10 @@ function WateringAdviceDialog({
                             onChange={event => setWateringAnswer(event.target.value)}
                             maxLength={500}
                             rows={3}
-                            placeholder='Например: стоит на южном окне, грунт просыхает за 4 дня'
+                            placeholder={t(
+                                'Например: стоит на южном окне, грунт просыхает за 4 дня',
+                                'For example: it’s on a south-facing window and the soil dries out in 4 days'
+                            )}
                             disabled={
                                 isAskingWateringAdvice ||
                                 Boolean(wateringAdviceError) ||
@@ -354,8 +389,10 @@ function WateringAdviceDialog({
                         />
                         <div className='wateringAdviceFooter'>
                             <span>
-                                {wateringAnswers.length}/{wateringMaxQuestions} уточнений
-                                {wateringAnswers.length >= 3 && ' — дальше уже будет рекомендация'}
+                                {t(
+                                    `${wateringAnswers.length}/${wateringMaxQuestions} уточнений${wateringAnswers.length >= 3 ? ' — дальше уже будет рекомендация' : ''}`,
+                                    `${wateringAnswers.length}/${wateringMaxQuestions} follow-ups${wateringAnswers.length >= 3 ? ' — the next step will be a recommendation' : ''}`
+                                )}
                             </span>
                             <div className='wateringAdviceFooterButtons'>
                                 <button
@@ -369,7 +406,7 @@ function WateringAdviceDialog({
                                         !wateringMessages.some(message => message.role === 'assistant')
                                     }
                                 >
-                                    Хватит вопросов
+                                    {t('Хватит вопросов', 'Enough questions')}
                                 </button>
                                 <button
                                     type='submit'
@@ -380,7 +417,7 @@ function WateringAdviceDialog({
                                         wateringAnswers.length >= wateringMaxQuestions
                                     }
                                 >
-                                    Ответить
+                                    {t('Ответить', 'Answer')}
                                 </button>
                             </div>
                         </div>

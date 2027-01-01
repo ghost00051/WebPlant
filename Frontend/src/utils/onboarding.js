@@ -1,3 +1,5 @@
+import { t } from '../i18n/ui.js'
+
 export const DEFAULT_ONBOARDING_INTERVAL_DAYS = 7
 export const MIN_WATERING_INTERVAL_DAYS = 1
 export const MAX_WATERING_INTERVAL_DAYS = 365
@@ -133,22 +135,40 @@ export function describeCreatePlantError({ status = 0, data = null, fallback = '
 
   const code = Number(status) || 0
   if (code === 401 || code === 403) {
-    return 'Сессия истекла. Войдите снова, чтобы добавить растение.'
+    return t(
+      'Сессия истекла. Войдите снова, чтобы добавить растение.',
+      'Your session has expired. Sign in again to add a plant.'
+    )
   }
   if (code === 409) {
-    return 'Такое растение уже добавлено. Обновите страницу и попробуйте ещё раз.'
+    return t(
+      'Такое растение уже добавлено. Обновите страницу и попробуйте ещё раз.',
+      'This plant has already been added. Refresh the page and try again.'
+    )
   }
   if (code === 429) {
-    return 'Слишком много попыток. Подождите минуту и попробуйте снова.'
+    return t(
+      'Слишком много попыток. Подождите минуту и попробуйте снова.',
+      'Too many attempts. Wait a minute and try again.'
+    )
   }
   if (code === 400 || code === 422) {
-    return 'Сервер не принял данные растения. Попробуйте другое растение.'
+    return t(
+      'Сервер не принял данные растения. Попробуйте другое растение.',
+      'The server didn’t accept the plant details. Try a different plant.'
+    )
   }
   if (code >= 500) {
-    return 'Сервер не смог сохранить растение. Попробуйте ещё раз через минуту.'
+    return t(
+      'Сервер не смог сохранить растение. Попробуйте ещё раз через минуту.',
+      'The server couldn’t save the plant. Try again in a minute.'
+    )
   }
 
-  return fallback || 'Не удалось добавить растение. Проверьте подключение и попробуйте ещё раз.'
+  return fallback || t(
+    'Не удалось добавить растение. Проверьте подключение и попробуйте ещё раз.',
+    'Couldn’t add the plant. Check your connection and try again.'
+  )
 }
 
 function reminderStep({ reminderState }) {
@@ -157,21 +177,30 @@ function reminderStep({ reminderState }) {
   if (reminderState === state.granted) {
     return {
       id: CHECKLIST_STEP_IDS.reminder,
-      title: 'Напоминания о поливе',
+      title: t('Напоминания о поливе', 'Watering reminders'),
       status: ONBOARDING_STEP_STATUSES.done,
-      description: 'Уведомления включены — напомним, когда пора полить.',
+      description: t(
+        'Уведомления включены — напомним, когда пора полить.',
+        'Notifications are on — we’ll remind you when it’s time to water.'
+      ),
       action: null
     }
   }
 
   if (reminderState === state.denied || reminderState === state.unsupported) {
     const description = reminderState === state.denied
-      ? 'Уведомления отключены в настройках браузера. Их можно включить для этого сайта позже.'
-      : 'Браузер не поддерживает push-уведомления — полив останется в «Сегодня».'
+      ? t(
+          'Уведомления отключены в настройках браузера. Их можно включить для этого сайта позже.',
+          'Notifications are turned off in your browser settings. You can enable them for this site later.'
+        )
+      : t(
+          'Браузер не поддерживает push-уведомления — полив останется в «Сегодня».',
+          'This browser doesn’t support push notifications — watering will stay in “Today”.'
+        )
 
     return {
       id: CHECKLIST_STEP_IDS.reminder,
-      title: 'Напоминания о поливе',
+      title: t('Напоминания о поливе', 'Watering reminders'),
       status: ONBOARDING_STEP_STATUSES.unavailable,
       description,
       action: null
@@ -180,10 +209,16 @@ function reminderStep({ reminderState }) {
 
   return {
     id: CHECKLIST_STEP_IDS.reminder,
-    title: 'Напоминания о поливе',
+    title: t('Напоминания о поливе', 'Watering reminders'),
     status: ONBOARDING_STEP_STATUSES.current,
-    description: 'Включите уведомления — напомним, когда пора полить.',
-    action: { type: 'enable-reminders', label: 'Включить напоминания' }
+    description: t(
+      'Включите уведомления — напомним, когда пора полить.',
+      'Turn on notifications — we’ll remind you when it’s time to water.'
+    ),
+    action: {
+      type: 'enable-reminders',
+      label: t('Включить напоминания', 'Turn on reminders')
+    }
   }
 }
 
@@ -197,31 +232,51 @@ export function deriveOnboardingChecklist({
 
   const plantStep = {
     id: CHECKLIST_STEP_IDS.plant,
-    title: 'Растение добавлено',
+    title: t('Растение добавлено', 'Plant added'),
     status: name ? statuses.done : statuses.current,
     description: name
       ? name
-      : 'Выберите растение из подборки — остальное настроится само.',
-    action: name ? null : { type: 'pick-plant', label: 'Выбрать растение' }
+      : t(
+          'Выберите растение из подборки — остальное настроится само.',
+          'Pick a plant from the list — the rest sets itself up.'
+        ),
+    action: name
+      ? null
+      : {
+          type: 'pick-plant',
+          label: t('Выбрать растение', 'Choose a plant')
+        }
   }
 
   const reminder = reminderStep({ reminderState })
 
   const wateringStep = {
     id: CHECKLIST_STEP_IDS.watering,
-    title: 'Первый полив',
+    title: t('Первый полив', 'First watering'),
     status: hasWatered
       ? statuses.done
       : name
         ? statuses.current
         : statuses.pending,
     description: hasWatered
-      ? 'Отлично! Дальше приложение само подскажет следующий полив.'
+      ? t(
+          'Отлично! Дальше приложение само подскажет следующий полив.',
+          'Great! From now on, the app will tell you when the next watering is due.'
+        )
       : name
-        ? 'Отметьте «Уже полил(а)» в блоке «Сегодня» — график пересчитается.'
-        : 'Станет доступно после первого растения.',
+        ? t(
+            'Отметьте «Уже полил(а)» в блоке «Сегодня» — график пересчитается.',
+            'Tap “Already watered” in the “Today” section — the schedule will update.'
+          )
+        : t(
+            'Станет доступно после первого растения.',
+            'Available after you add your first plant.'
+          ),
     action: !hasWatered && name
-      ? { type: 'mark-watering', label: 'Отметить первый полив' }
+      ? {
+          type: 'mark-watering',
+          label: t('Отметить первый полив', 'Mark first watering')
+        }
       : null
   }
 

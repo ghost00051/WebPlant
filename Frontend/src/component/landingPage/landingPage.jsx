@@ -1,3 +1,4 @@
+import WateringCalculator from '../CareGuide/WateringCalculator.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import LogoMark from '../../assets/LogoMark.svg'
@@ -5,12 +6,13 @@ import PwaInstallHint from '../PwaInstallHint/PwaInstallHint.jsx'
 import SiteFooter from '../SiteFooter/SiteFooter.jsx'
 import { ARTICLE_NAV, PLANT_NAV } from '../../data/seoMeta.js'
 import { CARE_PATH, PLANTS_PATH, articlePath, plantPath } from '../../data/siteMap.js'
-import { trackEvent } from '../../utils/productEvents.js'
+import { observeProductView } from '../../utils/productEvents.js'
 import LandingDemoGarden from './landingDemoGarden.jsx'
 import { countDemoDueToday } from './landingDemoGardenData.js'
 import LandingGuestChat from './landingGuestChat.jsx'
 import LandingReminderScenario from './landingReminderScenario.jsx'
 import LandingSocialProof from './landingSocialProof.jsx'
+import LanguageSwitcher from '../LanguageSwitcher/LanguageSwitcher.jsx'
 import './landingPage.css'
 import './dark-theme.css'
 
@@ -55,7 +57,7 @@ function LandingPage() {
     const demoDueLeft = countDemoDueToday(demoWateredIds)
 
     useEffect(() => {
-        trackEvent('landing_view')
+        return observeProductView('landing_view', { lang: 'ru' })
     }, [])
 
     const waterDemoPlant = plantId => {
@@ -80,15 +82,14 @@ function LandingPage() {
                     <Link to={CARE_PATH}>Уход</Link>
                 </nav>
                 <Link className='landingLoginLink' to='/login'>Войти</Link>
+                <LanguageSwitcher />
             </header>
-
-            <PwaInstallHint />
 
             <main>
                 <section className='landingHero' aria-labelledby='landingTitle'>
                     <div className='landingHeroContent'>
                         <p className='landingEyebrow'>Спокойный уход за растениями</p>
-                        <h1 id='landingTitle'>Помните о поливе.<br />Наслаждайтесь ростом.</h1>
+                        <h1 id='landingTitle'>Полив комнатных растений —<br />без забытых дней.</h1>
                         <p className='landingSubtitle'>
                             Календарь полива и уход за комнатными растениями в одном приложении:
                             своё расписание для каждого растения, напоминания и подсказки ИИ.
@@ -101,6 +102,7 @@ function LandingPage() {
                             <Link className='landingPrimaryAction' to='/register'>
                                 Начать бесплатно
                             </Link>
+                            <a className='landingSecondaryAction' href='#watering-calculator'>Рассчитать полив</a>
                             <Link className='landingSecondaryAction' to='/login'>
                                 У меня уже есть аккаунт
                             </Link>
@@ -116,6 +118,9 @@ function LandingPage() {
                         onReset={resetDemoGarden}
                     />
                 </section>
+
+                <WateringCalculator />
+                <PwaInstallHint />
 
                 <LandingGuestChat />
 

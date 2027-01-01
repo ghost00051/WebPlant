@@ -1,0 +1,37 @@
+.langSwitch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: var(--font-size-sm, 0.8125rem);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.langSwitchItem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    padding: 3px 6px;
+    border-radius: 8px;
+    color: var(--theme-muted, #686C66);
+    text-decoration: none;
+    line-height: 1.2;
+}
+
+.langSwitchItem:hover,
+.langSwitchItem:focus-visible {
+    color: var(--theme-accent-text, #2F6B47);
+    background: var(--theme-accent-soft, #E9EFEA);
+}
+
+.langSwitchItem.isActive {
+    color: var(--theme-accent-text, #2F6B47);
+    background: var(--theme-accent-soft, #E9EFEA);
+}
+
+.langSwitchDivider {
+    color: var(--theme-border, #D9DFD8);
+    font-weight: 400;
+}

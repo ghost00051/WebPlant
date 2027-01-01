@@ -1,6 +1,11 @@
 export const GUEST_CHAT_STORAGE_KEY = 'webplant_guest_chat'
+export const EN_GUEST_CHAT_STORAGE_KEY = 'webplant_guest_chat_en'
 export const GUEST_CHAT_MAX_MESSAGES = 20
 export const GUEST_CHAT_SAVE_PROMPT_AFTER_ANSWERS = 3
+
+export function guestChatStorageKey (lang) {
+  return lang === 'en' ? EN_GUEST_CHAT_STORAGE_KEY : GUEST_CHAT_STORAGE_KEY
+}
 
 const HISTORY_VERSION = 1
 const ROLE_USER = 'user'
@@ -123,7 +128,7 @@ function resolveStorage (storage) {
   }
 }
 
-export function saveGuestChatHistory (history, { storage } = {}) {
+export function saveGuestChatHistory (history, { storage, storageKey = GUEST_CHAT_STORAGE_KEY } = {}) {
   const target = resolveStorage(storage)
   if (!target) return false
 
@@ -131,7 +136,7 @@ export function saveGuestChatHistory (history, { storage } = {}) {
   if (!record) return false
 
   try {
-    target.setItem(GUEST_CHAT_STORAGE_KEY, JSON.stringify(record))
+    target.setItem(storageKey, JSON.stringify(record))
     return true
   } catch (error) {
     console.warn('Не удалось сохранить гостевой чат:', error)
@@ -139,12 +144,12 @@ export function saveGuestChatHistory (history, { storage } = {}) {
   }
 }
 
-export function readGuestChatHistory ({ storage } = {}) {
+export function readGuestChatHistory ({ storage, storageKey = GUEST_CHAT_STORAGE_KEY } = {}) {
   const target = resolveStorage(storage)
   if (!target) return normalizeGuestChatHistory(null)
 
   try {
-    const raw = target.getItem(GUEST_CHAT_STORAGE_KEY)
+    const raw = target.getItem(storageKey)
     if (!raw) return normalizeGuestChatHistory(null)
     return normalizeGuestChatHistory(JSON.parse(raw))
   } catch {
@@ -152,16 +157,16 @@ export function readGuestChatHistory ({ storage } = {}) {
   }
 }
 
-export function hasGuestChatHistory ({ storage } = {}) {
-  return readGuestChatHistory({ storage }).messages.length > 0
+export function hasGuestChatHistory ({ storage, storageKey = GUEST_CHAT_STORAGE_KEY } = {}) {
+  return readGuestChatHistory({ storage, storageKey }).messages.length > 0
 }
 
-export function clearGuestChatHistory ({ storage } = {}) {
+export function clearGuestChatHistory ({ storage, storageKey = GUEST_CHAT_STORAGE_KEY } = {}) {
   const target = resolveStorage(storage)
   if (!target) return false
 
   try {
-    target.removeItem(GUEST_CHAT_STORAGE_KEY)
+    target.removeItem(storageKey)
     return true
   } catch {
     return false

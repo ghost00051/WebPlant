@@ -2,7 +2,7 @@ import { detectPlantGroup, getSeasonInfo } from './wateringKnowledge.js'
 
 export const PREDICTION_METADATA_KEY = 'prediction'
 export const MIN_INTERVAL_DAYS = 1
-export const MAX_INTERVAL_DAYS = 60
+export const MAX_INTERVAL_DAYS = 365
 export const MAX_GAP_DAYS = 60
 export const MAX_WATERING_SAMPLES = 20
 export const MAX_STEP_DAYS = 2
@@ -217,16 +217,20 @@ export function effectiveIntervalDays({
     if (!currentSeason || !lastSeason || !previousSeason) return learned
     if (previousSeason === lastSeason) return learned
 
-    const ratio = 1 + (seasonRatio(currentSeason, lastSeason) - 1) * 0.5
+    // A normal watering is already in the log when the forecast runs.
+    const reference = currentSeason === lastSeason ? previousSeason : lastSeason
+    const ratio = 1 + (seasonRatio(currentSeason, reference) - 1) * 0.5
     if (ratio === 1) return learned
 
     return clampIntervalDays(learned * ratio, bounds) ?? learned
 }
 
 export function buildPrediction({ plant, waterings = [], skips = [], now = new Date(), timeZone } = {}) {
-    const bounds = intervalBoundsForPlant(plant)
+    const group = intervalBoundsForPlant(plant)
     const stored = readPrediction(plant?.metadata)
     const base = baseIntervalOf(plant)
+    // Species limits constrain learning, never the explicitly chosen starting point.
+    const bounds = { min: Math.min(base, group.min), max: Math.max(base, group.max) }
     const learned = learnIntervalFromWaterings({
         baseIntervalDays: base,
         waterings,

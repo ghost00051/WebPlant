@@ -5,6 +5,7 @@ import {
     subscribeToPendingWatering
 } from '../../utils/offlineQueue.js'
 import './OfflineBanner.css'
+import { t } from '../../i18n/ui.js'
 
 function readOnlineState () {
     if (typeof navigator === 'undefined' || typeof navigator.onLine !== 'boolean') {
@@ -27,14 +28,24 @@ function pluralizeWateringMarks (count) {
     return `${value} отметок полива ждут отправки`
 }
 
+function pluralizeWateringMarksEn (count) {
+    const value = Math.abs(Math.trunc(Number(count))) || 0
+    return value === 1
+        ? `${value} watering mark waiting to be sent`
+        : `${value} watering marks waiting to be sent`
+}
+
 function buildMessage ({ online, pending, sending }) {
-    if (sending && pending > 0) return 'Отправляем отметки полива…'
+    if (sending && pending > 0) return t('Отправляем отметки полива…', 'Sending watering marks…')
 
     if (!online && pending > 0) {
-        return `Нет сети — ${pluralizeWateringMarks(pending)}`
+        return t(
+            `Нет сети — ${pluralizeWateringMarks(pending)}`,
+            `No connection — ${pluralizeWateringMarksEn(pending)}`
+        )
     }
-    if (!online) return 'Нет сети — показываем сохранённые данные'
-    if (pending > 0) return pluralizeWateringMarks(pending)
+    if (!online) return t('Нет сети — показываем сохранённые данные', 'No connection — showing saved data')
+    if (pending > 0) return t(pluralizeWateringMarks(pending), pluralizeWateringMarksEn(pending))
 
     return null
 }

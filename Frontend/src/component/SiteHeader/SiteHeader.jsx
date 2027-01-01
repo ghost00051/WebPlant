@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import LogoMark from '../../assets/LogoMark.svg'
 import { MAIN_NAV, HOME_PATH } from '../../data/siteMap.js'
+import LanguageSwitcher from '../LanguageSwitcher/LanguageSwitcher.jsx'
 import './SiteHeader.css'
 
 function SiteHeader({ activePath }) {
@@ -22,7 +23,10 @@ function SiteHeader({ activePath }) {
                     </Link>
                 ))}
             </nav>
-            <Link className='siteHeaderLogin' to='/login'>Войти</Link>
+            <div className='siteHeaderActions'>
+                <LanguageSwitcher />
+                <Link className='siteHeaderLogin' to='/login'>Войти</Link>
+            </div>
         </header>
     )
 }

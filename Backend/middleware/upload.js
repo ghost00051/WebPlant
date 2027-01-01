@@ -5,6 +5,7 @@ import { open, rename, unlink, writeFile } from 'fs/promises'
 import crypto from 'crypto'
 import sharp from 'sharp'
 import { MAX_CHAT_PHOTOS } from '../utils/chatPhoto.js'
+import { CHAT_LANG_EN, chatLangFromRequest } from '../utils/chatLang.js'
 
 export { MAX_CHAT_PHOTOS }
 
@@ -145,18 +146,29 @@ export function validateChatPhoto(req, res, next) {
     const files = Array.isArray(req.files)
         ? req.files
         : (req.file ? [req.file] : [])
+    const isEnglish = chatLangFromRequest(req) === CHAT_LANG_EN
 
     if (!files.length) {
-        return res.status(400).json({ message: 'Фото не загружено' })
+        return res.status(400).json({
+            message: isEnglish ? 'No photo was uploaded.' : 'Фото не загружено'
+        })
     }
     if (files.length > MAX_CHAT_PHOTOS) {
-        return res.status(400).json({ message: `Можно прикрепить не больше ${MAX_CHAT_PHOTOS} фото` })
+        return res.status(400).json({
+            message: isEnglish
+                ? `You can attach no more than ${MAX_CHAT_PHOTOS} photos in one message.`
+                : `Можно прикрепить не больше ${MAX_CHAT_PHOTOS} фото`
+        })
     }
 
     for (const file of files) {
         const extension = detectImageExtension(file.buffer)
         if (!extension) {
-            return res.status(400).json({ message: 'Допустимы только изображения JPEG, PNG, WebP и HEIC' })
+            return res.status(400).json({
+                message: isEnglish
+                    ? 'Only JPEG, PNG, WebP and HEIC images are allowed.'
+                    : 'Допустимы только изображения JPEG, PNG, WebP и HEIC'
+            })
         }
         file.detectedExtension = extension
     }

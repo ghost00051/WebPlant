@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { API_URL } from '../../utils/api.js'
+import { t } from '../../i18n/ui.js'
 
 const SESSIONS_LIMIT = 50
 
@@ -123,7 +124,10 @@ export function useChatSessions(userId, enabled = true) {
 
   const deleteSession = useCallback(async deletedId => {
     if (!deletedId) return
-    if (!window.confirm('Удалить этот чат? Восстановить его не получится.')) return
+    if (!window.confirm(t(
+      'Удалить этот чат? Восстановить его не получится.',
+      'Delete this chat? It cannot be restored.'
+    ))) return
 
     try {
       const res = await fetch(`${API_URL}/chat/history`, {
@@ -138,7 +142,7 @@ export function useChatSessions(userId, enabled = true) {
       }
     } catch (error) {
       console.error('Delete chat error:', error)
-      window.alert('Не удалось удалить чат. Попробуйте ещё раз.')
+      window.alert(t('Не удалось удалить чат. Попробуйте ещё раз.', 'Could not delete the chat. Please try again.'))
       return
     }
 

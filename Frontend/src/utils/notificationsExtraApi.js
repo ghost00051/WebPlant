@@ -1,5 +1,6 @@
 import { API_URL } from './api.js'
 import { fetchWithTimeout } from './fetchWithTimeout.js'
+import { t } from '../i18n/ui.js'
 
 export const DELIVERY_MODE_DIGEST = 'digest'
 export const DELIVERY_MODE_PER_PLANT = 'per_plant'
@@ -29,6 +30,13 @@ const UNAVAILABLE_STATUSES = new Set([404, 405, 501, 502, 503, 504])
 
 export const LOCAL_ONLY_NOTICE =
   'Только на этом устройстве: на доставку уведомлений это не влияет, пока сервер не подтвердит настройку.'
+
+export function localOnlyNotice () {
+  return t(
+    'Только на этом устройстве: на доставку уведомлений это не влияет, пока сервер не подтвердит настройку.',
+    'This device only: notification delivery is not affected until the server confirms the setting.'
+  )
+}
 
 function storage () {
   try {
@@ -127,10 +135,16 @@ export function normalizeNotificationPreferences (payload, fallback = DEFAULT_NO
 export function validateQuietHours ({ enabled, start, end }) {
   if (!enabled) return ''
   if (!isTimeValue(start) || !isTimeValue(end)) {
-    return 'Укажите время начала и конца в формате ЧЧ:ММ.'
+    return t(
+      'Укажите время начала и конца в формате ЧЧ:ММ.',
+      'Enter the start and end times in HH:MM format.'
+    )
   }
   if (start === end) {
-    return 'Начало и конец тихих часов не должны совпадать.'
+    return t(
+      'Начало и конец тихих часов не должны совпадать.',
+      'Quiet hours must not start and end at the same time.'
+    )
   }
   return ''
 }
@@ -199,7 +213,10 @@ function serverErrorMessage (data, status) {
   if (data && typeof data.message === 'string' && data.message.trim()) {
     return data.message.trim()
   }
-  return `Сервер не принял настройку уведомлений: HTTP ${status}`
+  return t(
+    `Сервер не принял настройку уведомлений: HTTP ${status}`,
+    `The server rejected the notification settings: HTTP ${status}`
+  )
 }
 
 export async function loadNotificationPreferences (fallback = readLocalNotificationPreferences()) {
@@ -304,7 +321,10 @@ export async function saveNotificationPreferences (patch, fallback = readLocalNo
         unavailable: false,
         ignored: true,
         status: response.status,
-        error: new Error('Сервер не применил настройку — возможно, он ещё не обновлён.'),
+        error: new Error(t(
+          'Сервер не применил настройку — возможно, он ещё не обновлён.',
+          'The server did not apply the setting — it may not be updated yet.'
+        )),
         preferences: localPreferences
       }
     }

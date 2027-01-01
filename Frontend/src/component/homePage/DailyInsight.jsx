@@ -1,5 +1,6 @@
 import sparkles from '../../assets/sparkles.svg'
 import ThemedIcon from '../ThemedIcon/ThemedIcon'
+import { t } from '../../i18n/ui.js'
 
 export function InsightButton ({ hasNews, expanded, className = '', onClick }) {
   return (
@@ -13,12 +14,12 @@ export function InsightButton ({ hasNews, expanded, className = '', onClick }) {
       aria-controls='homeInsightPanel'
       aria-label={
         hasNews
-          ? 'Что нового: есть совет на сегодня'
-          : 'Что нового: советы по вашим растениям'
+          ? t('Что нового: есть совет на сегодня', 'What’s new: there’s a tip for today')
+          : t('Что нового: советы по вашим растениям', 'What’s new: tips for your plants')
       }
     >
       <ThemedIcon src={sparkles} alt='' />
-      <span className='insightButtonLabel'>Что нового</span>
+      <span className='insightButtonLabel'>{t('Что нового', 'What’s new')}</span>
       {hasNews && <span className='insightBadge' aria-hidden='true' />}
     </button>
   )
@@ -38,7 +39,7 @@ export function InsightPanel ({ insight, onClose }) {
     >
       <header className='homeInsightHeader'>
         <div>
-          <p className='homeInsightEyebrow'>Совет дня</p>
+          <p className='homeInsightEyebrow'>{t('Совет дня', 'Tip of the day')}</p>
           <h2 id='homeInsightTitle'>{insight.title}</h2>
         </div>
         <div className='homeInsightHeaderSide'>
@@ -49,7 +50,7 @@ export function InsightPanel ({ insight, onClose }) {
             type='button'
             className='homeInsightClose'
             onClick={onClose}
-            aria-label='Закрыть советы дня'
+            aria-label={t('Закрыть советы дня', 'Close the daily tips')}
           >
             <span aria-hidden='true'>×</span>
           </button>

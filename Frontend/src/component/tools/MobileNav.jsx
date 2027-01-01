@@ -1,9 +1,10 @@
 import { ADD_TAB, MOBILE_NAV_TABS } from './tabs.js'
+import { t } from '../../i18n/ui.js'
 import './mobileNav.css'
 
 function MobileNav({ activeTab, onTabChange }) {
     return (
-        <nav className='mobileNav' aria-label='Основная навигация'>
+        <nav className='mobileNav' aria-label={t('Основная навигация', 'Main navigation')}>
             <div className='mobileNav__tabs'>
                 {MOBILE_NAV_TABS.map(tab => {
                     const isActive = tab.id === activeTab

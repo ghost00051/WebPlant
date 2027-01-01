@@ -127,3 +127,74 @@ test('expired remembered access token refreshes only with an active refresh sess
     assert.equal(nextCalled, true)
     assert.equal(jwt.verify(renewed.value, process.env.SECRET_KEY).sid, sessionId)
 })
+
+test('requireAuth accepts an active Bearer access token without cookies', async () => {
+    const sessionId = randomUUID()
+    trackToken(sessionId)
+    const accessToken = jwt.sign({
+        id: user.id,
+        tokenType: 'access',
+        sid: sessionId
+    }, process.env.SECRET_KEY, { expiresIn: '15m' })
+    const req = {
+        cookies: {},
+        headers: { authorization: `Bearer ${accessToken}` }
+    }
+    const res = createResponse()
+    let nextCalled = false
+
+    await requireAuth(req, res, () => {
+        nextCalled = true
+    })
+
+    assert.equal(nextCalled, true)
+    assert.equal(req.user, user)
+    assert.equal(res.statusCode, null)
+})
+
+test('requireAuth rejects revoked Bearer access tokens and refresh tokens sent as Bearer', async () => {
+    const sessionId = randomUUID()
+    trackToken(sessionId)
+
+    const revokedAccess = jwt.sign({
+        id: user.id,
+        tokenType: 'access',
+        sid: randomUUID()
+    }, process.env.SECRET_KEY, { expiresIn: '15m' })
+    const refreshAsBearer = jwt.sign({
+        id: user.id,
+        tokenType: 'refresh',
+        jti: sessionId
+    }, process.env.SECRET_KEY, { expiresIn: '30d' })
+
+    for (const token of [revokedAccess, refreshAsBearer]) {
+        const req = {
+            cookies: {},
+            headers: { authorization: `Bearer ${token}` }
+        }
+        const res = createResponse()
+        let nextCalled = false
+        await requireAuth(req, res, () => {
+            nextCalled = true
+        })
+        assert.equal(res.statusCode, 401)
+        assert.equal(nextCalled, false)
+        assert.equal(req.user, undefined)
+    }
+})
+
+test('refreshRememberedSession does not touch cookie sessions for Bearer requests', async () => {
+    const req = {
+        cookies: {},
+        headers: { authorization: 'Bearer some-token' }
+    }
+    const res = createResponse()
+    let nextCalled = false
+
+    await refreshRememberedSession(req, res, () => {
+        nextCalled = true
+    })
+
+    assert.equal(nextCalled, true)
+    assert.equal(res.cookies.size, 0)
+})

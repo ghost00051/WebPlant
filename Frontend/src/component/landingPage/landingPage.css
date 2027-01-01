@@ -18,8 +18,14 @@
     border-bottom: 1px solid #EAE6E0;
 }
 
-.landingPage>.pwaInstallHint {
-    margin-top: 0;
+.landingPage main > .pwaInstallHint {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    width: 100%;
+    max-width: none;
+    margin: 24px 0 0;
+    box-shadow: none;
 }
 
 .landingBrand {
@@ -529,7 +535,8 @@
     }
 
     .landingHero h1 {
-        font-size: clamp(2.375rem, 10vw, 3.25rem);
+        font-size: clamp(1.875rem, 8vw, 3.25rem);
+        overflow-wrap: break-word;
     }
 
     .landingIntro {
@@ -621,14 +628,21 @@
 }
 
 @media (max-width: 760px) {
-    .landingHeaderNav {
-        flex-basis: inherit;
-        flex: inherit;
-        justify-content: flex-start;
+    .landingHeader {
+        flex-wrap: wrap;
+        padding: 12px 0;
+        gap: 8px;
     }
 
-    .landingHeaderNav  a:nth-child(2){
-        display: none;
+    .landingBrand {
+        margin-right: auto;
+    }
+
+    .landingHeaderNav {
+        order: 3;
+        flex: 1 0 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
     }
 }
 

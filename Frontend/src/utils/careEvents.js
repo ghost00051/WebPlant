@@ -1,3 +1,5 @@
+import { t } from '../i18n/ui.js'
+
 export const CARE_ACTION_CODES = Object.freeze([
   'fertilize',
   'spray',
@@ -7,14 +9,32 @@ export const CARE_ACTION_CODES = Object.freeze([
   'humidity_support'
 ])
 
-export const CARE_ACTION_TITLES = Object.freeze({
-  fertilize: 'Подкормка',
-  spray: 'Опрыскивание',
-  leaf_clean: 'Протирание листьев',
-  rotate: 'Поворот к свету',
-  pest_check: 'Осмотр на вредителей',
-  humidity_support: 'Влажность воздуха'
+const CARE_ACTION_TITLE_PAIRS = Object.freeze({
+  fertilize: ['Подкормка', 'Feeding'],
+  spray: ['Опрыскивание', 'Spraying'],
+  leaf_clean: ['Протирание листьев', 'Leaf wiping'],
+  rotate: ['Поворот к свету', 'Rotate toward light'],
+  pest_check: ['Осмотр на вредителей', 'Pest check'],
+  humidity_support: ['Влажность воздуха', 'Air humidity']
 })
+
+const CARE_METHOD_LABEL_PAIRS = Object.freeze({
+  spray_bottle: ['пульверизатор', 'spray bottle'],
+  humidifier: ['увлажнитель', 'humidifier']
+})
+
+function localizedLabels(pairs) {
+  const labels = {}
+  for (const [key, [ru, en]] of Object.entries(pairs)) {
+    Object.defineProperty(labels, key, {
+      enumerable: true,
+      get: () => t(ru, en)
+    })
+  }
+  return Object.freeze(labels)
+}
+
+export const CARE_ACTION_TITLES = localizedLabels(CARE_ACTION_TITLE_PAIRS)
 
 export const CARE_ACTION_GROUPS = Object.freeze({
   fertilize: 'feed',
@@ -27,10 +47,7 @@ export const CARE_ACTION_GROUPS = Object.freeze({
 
 export const CARE_GROUP_ORDER = Object.freeze(['feed', 'spray', 'other'])
 
-export const CARE_METHOD_LABELS = Object.freeze({
-  spray_bottle: 'пульверизатор',
-  humidifier: 'увлажнитель'
-})
+export const CARE_METHOD_LABELS = localizedLabels(CARE_METHOD_LABEL_PAIRS)
 
 export function careGroupFor(actionCode) {
   if (typeof actionCode !== 'string') return null

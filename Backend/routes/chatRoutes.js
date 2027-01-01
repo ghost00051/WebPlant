@@ -5,6 +5,7 @@ import { optionalAuth } from '../middleware/auth.js'
 import { MAX_CHAT_PHOTOS, uploadChatPhoto, validateChatPhoto } from '../middleware/upload.js'
 import { rateLimitStoreOptions } from '../utils/rateLimitStore.js'
 import { aiMetricsDay } from '../utils/aiMetrics.js'
+import { CHAT_LANG_EN, chatLangFromRequest } from '../utils/chatLang.js'
 
 const router = Router()
 
@@ -27,6 +28,12 @@ function chatKey(req) {
     return req.user ? `user:${req.user.id}` : ipKeyGenerator(req.ip)
 }
 
+function rateLimitMessage(req, ru, en) {
+    return {
+        message: chatLangFromRequest(req) === CHAT_LANG_EN ? en : ru
+    }
+}
+
 const GUEST_DAILY_LIMIT = positiveInt(process.env.AI_CHAT_GUEST_DAILY_LIMIT, 40)
 const USER_DAILY_LIMIT = positiveInt(process.env.AI_CHAT_USER_DAILY_LIMIT, 300)
 
@@ -34,7 +41,11 @@ const chatLimiter = rateLimit({
     windowMs: 60 * 1000,
     max: 15,
     keyGenerator: chatKey,
-    message: { message: 'Слишком много сообщений. Подожди минуту 🌱' },
+    message: req => rateLimitMessage(
+        req,
+        'Слишком много сообщений. Подожди минуту 🌱',
+        'Too many messages. Please wait a minute 🌱'
+    ),
     standardHeaders: true,
     legacyHeaders: false,
     ...rateLimitStoreOptions('chat')
@@ -45,9 +56,11 @@ const chatGuestDailyLimiter = rateLimit({
     limit: GUEST_DAILY_LIMIT,
     skip: req => Boolean(req.user),
     keyGenerator: dailyKey,
-    message: {
-        message: 'На сегодня лимит сообщений исчерпан. Зарегистрируйтесь — и продолжим без ограничений 🌱'
-    },
+    message: req => rateLimitMessage(
+        req,
+        'На сегодня лимит сообщений исчерпан. Зарегистрируйтесь — и продолжим без ограничений 🌱',
+        "You have reached today's guest message limit. Create an account to keep going without limits 🌱"
+    ),
     standardHeaders: true,
     legacyHeaders: false,
     ...rateLimitStoreOptions('chat-guest-daily')
@@ -58,9 +71,11 @@ const chatUserDailyLimiter = rateLimit({
     limit: USER_DAILY_LIMIT,
     skip: req => !req.user,
     keyGenerator: dailyKey,
-    message: {
-        message: 'На сегодня лимит сообщений исчерпан. Алиса вернётся завтра 🌱'
-    },
+    message: req => rateLimitMessage(
+        req,
+        'На сегодня лимит сообщений исчерпан. Алиса вернётся завтра 🌱',
+        "You have reached today's message limit. Alice will be back tomorrow 🌱"
+    ),
     standardHeaders: true,
     legacyHeaders: false,
     ...rateLimitStoreOptions('chat-user-daily')
@@ -70,7 +85,11 @@ const chatHistoryLimiter = rateLimit({
     windowMs: 60 * 1000,
     max: 120,
     keyGenerator: chatKey,
-    message: { message: 'Слишком много запросов истории. Подожди минуту 🌱' },
+    message: req => rateLimitMessage(
+        req,
+        'Слишком много запросов истории. Подожди минуту 🌱',
+        'Too many history requests. Please wait a minute 🌱'
+    ),
     standardHeaders: true,
     legacyHeaders: false,
     ...rateLimitStoreOptions('chat-history')
@@ -80,7 +99,11 @@ const chatPhotoLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,
     limit: 12,
     keyGenerator: (req) => req.user ? `user:${req.user.id}` : ipKeyGenerator(req.ip),
-    message: { message: 'Слишком много фото за час. Подожди немного 🌱' },
+    message: req => rateLimitMessage(
+        req,
+        'Слишком много фото за час. Подожди немного 🌱',
+        'Too many photos this hour. Please wait a little while 🌱'
+    ),
     standardHeaders: true,
     legacyHeaders: false,
     ...rateLimitStoreOptions('chat-photo')
@@ -89,13 +112,20 @@ const chatPhotoLimiter = rateLimit({
 function chatPhotoUpload(req, res, next) {
     uploadChatPhoto.array('photo', MAX_CHAT_PHOTOS)(req, res, error => {
         if (!error) return next()
+        const isEnglish = chatLangFromRequest(req) === CHAT_LANG_EN
 
         if (error.code === 'LIMIT_FILE_SIZE') {
-            return res.status(413).json({ message: 'Фото слишком большое. Максимум 5 МБ на файл.' })
+            return res.status(413).json({
+                message: isEnglish
+                    ? 'The photo is too large. Maximum 5 MB per file.'
+                    : 'Фото слишком большое. Максимум 5 МБ на файл.'
+            })
         }
         if (error.code === 'LIMIT_UNEXPECTED_FILE' || error.code === 'LIMIT_FILE_COUNT') {
             return res.status(400).json({
-                message: `Можно прикрепить не больше ${MAX_CHAT_PHOTOS} фото в одном сообщении`
+                message: isEnglish
+                    ? `You can attach no more than ${MAX_CHAT_PHOTOS} photos in one message.`
+                    : `Можно прикрепить не больше ${MAX_CHAT_PHOTOS} фото в одном сообщении`
             })
         }
         return next(error)

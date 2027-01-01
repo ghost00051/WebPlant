@@ -265,6 +265,7 @@ export class AccountController {
         this.removeChatPhotoFiles = deps.removeChatPhotoFiles || removeChatPhotoFiles
         this.clearAuthCookies = deps.clearAuthCookies || clearAuthCookies
         this.exportData = this.exportData.bind(this)
+        this.deleteMe = this.deleteMe.bind(this)
     }
 
     async exportData(req, res) {

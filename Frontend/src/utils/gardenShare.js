@@ -1,3 +1,5 @@
+import { t } from '../i18n/ui.js'
+
 export const SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{16,64}$/
 export const SHARE_TOKEN_STORAGE_KEY = 'webplant-garden-share-token'
 export const SHARE_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000
@@ -8,6 +10,10 @@ export const DEFAULT_SITE_ORIGIN = 'https://checktheplants.ru'
 export const GARDEN_PATH_PREFIX = '/garden'
 export const REGISTER_PATH = '/register'
 export const GARDEN_SHARE_TITLE = 'Сад в «Лейке» — коллекция растений'
+
+export function gardenShareTitle () {
+  return t('Сад в «Лейке» — коллекция растений', 'Garden in Watered — plant collection')
+}
 
 export function isValidShareToken (value) {
   return typeof value === 'string' && SHARE_TOKEN_PATTERN.test(value)
@@ -238,7 +244,7 @@ function normalizeGarden (raw, fallbackToken) {
     : []
   const ownerName = typeof raw.ownerName === 'string' && raw.ownerName.trim()
     ? raw.ownerName.trim()
-    : 'Садовник'
+    : t('Садовник', 'Gardener')
 
   const hasPlantCount = Number.isFinite(Number(raw.plantCount)) && Number(raw.plantCount) >= 0
   const plantCount = hasPlantCount ? Math.round(Number(raw.plantCount)) : plants.length
@@ -257,7 +263,10 @@ export async function fetchShareStatus () {
   const response = await apiRequest('/garden/share', { method: 'GET' })
   if (response.status === 401) return null
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, 'Не удалось проверить ссылку сада'))
+    throw new Error(await readErrorMessage(
+      response,
+      t('Не удалось проверить ссылку сада', 'Could not check the garden link')
+    ))
   }
 
   const data = await readJson(response)
@@ -267,19 +276,30 @@ export async function fetchShareStatus () {
 export async function createGardenShare () {
   const response = await apiRequest('/garden/share', { method: 'POST' })
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, 'Не удалось создать ссылку на сад'))
+    throw new Error(await readErrorMessage(
+      response,
+      t('Не удалось создать ссылку на сад', 'Could not create the garden link')
+    ))
   }
 
   const data = await readJson(response)
   const share = normalizeShare(data && data.share)
-  if (!share) throw new Error('Сервер вернул некорректную ссылку на сад')
+  if (!share) {
+    throw new Error(t(
+      'Сервер вернул некорректную ссылку на сад',
+      'The server returned an invalid garden link'
+    ))
+  }
   return share
 }
 
 export async function revokeGardenShare () {
   const response = await apiRequest('/garden/share', { method: 'DELETE' })
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, 'Не удалось отозвать ссылку на сад'))
+    throw new Error(await readErrorMessage(
+      response,
+      t('Не удалось отозвать ссылку на сад', 'Could not revoke the garden link')
+    ))
   }
   return true
 }
@@ -293,7 +313,10 @@ export async function fetchPublicGarden (token, options = {}) {
   })
   if (response.status === 404) return null
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, 'Не удалось открыть сад'))
+    throw new Error(await readErrorMessage(
+      response,
+      t('Не удалось открыть сад', 'Could not open the garden')
+    ))
   }
 
   const data = await readJson(response)

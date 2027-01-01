@@ -1,13 +1,16 @@
+import { t } from '../../i18n/ui.js'
 import './aiTicker.css'
 import './dark-theme.css'
 
-const DEFAULT_MESSAGES = [
-    'ИИ может работать со сбоями — проверяйте важные советы',
-    'Рекомендации помощника носят справочный характер'
-]
+function getDefaultMessages() {
+    return [
+        t('ИИ может работать со сбоями — проверяйте важные советы', 'AI can make mistakes — double-check important advice'),
+        t('Рекомендации помощника носят справочный характер', 'Assistant recommendations are for reference only')
+    ]
+}
 
-function AiTicker({ messages = DEFAULT_MESSAGES }) {
-    const items = messages.length ? messages : DEFAULT_MESSAGES
+function AiTicker({ messages }) {
+    const items = messages?.length ? messages : getDefaultMessages()
 
     return (
         <div className='aiTicker' role='status' aria-live='polite'>

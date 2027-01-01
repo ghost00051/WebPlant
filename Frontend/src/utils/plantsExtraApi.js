@@ -2,6 +2,12 @@ import { API_URL } from './api.js'
 import { fetchWithTimeout } from './fetchWithTimeout.js'
 import { dayOfMonth, monthGenitive } from './date.js'
 import { matchGuidePlants } from './plantConditions.js'
+import { t } from '../i18n/ui.js'
+
+const EN_MONTHS = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+]
 
 export const HEALTH_CHECKS_STORAGE_KEY = 'webplant-plant-health-checks'
 export const PLANTS_EXTRA_TIMEOUT_MS = 20000
@@ -176,24 +182,40 @@ export function healthCheckFromPlant(plant) {
 export function healthCheckLabel(check) {
     if (!check) return null
     const diagnosis = check.diagnosis
-    if (!diagnosis) return { tone: 'unknown', label: 'без диагноза' }
-    if (diagnosis.isPlant === false) return { tone: 'unknown', label: 'на фото не растение' }
+    if (!diagnosis) return { tone: 'unknown', label: t('без диагноза', 'no diagnosis') }
+    if (diagnosis.isPlant === false) {
+        return { tone: 'unknown', label: t('на фото не растение', 'no plant in the photo') }
+    }
     const problem = diagnosis.likelyProblems[0]
-    if (problem) return { tone: 'attention', label: `есть проблемы: ${problem.name}` }
+    if (problem) {
+        return {
+            tone: 'attention',
+            label: t(`есть проблемы: ${problem.name}`, `problems found: ${problem.name}`)
+        }
+    }
     if (diagnosis.severity === 'high' || diagnosis.severity === 'medium') {
-        return { tone: 'attention', label: 'нужно внимание' }
+        return { tone: 'attention', label: t('нужно внимание', 'needs attention') }
     }
     if (diagnosis.visibleSymptoms.length) {
-        return { tone: 'attention', label: `заметны изменения: ${diagnosis.visibleSymptoms[0]}` }
+        return {
+            tone: 'attention',
+            label: t(
+                `заметны изменения: ${diagnosis.visibleSymptoms[0]}`,
+                `visible changes: ${diagnosis.visibleSymptoms[0]}`
+            )
+        }
     }
-    if (!diagnosis.summary) return { tone: 'unknown', label: 'без диагноза' }
-    return { tone: 'ok', label: 'здорова' }
+    if (!diagnosis.summary) return { tone: 'unknown', label: t('без диагноза', 'no diagnosis') }
+    return { tone: 'ok', label: t('здорова', 'healthy') }
 }
 
 export function formatCheckDate(value) {
     const date = value instanceof Date ? value : new Date(value)
     if (!Number.isFinite(date.getTime())) return ''
-    return `${dayOfMonth(date)} ${monthGenitive(date)}`
+    return t(
+        `${dayOfMonth(date)} ${monthGenitive(date)}`,
+        `${EN_MONTHS[date.getMonth()]} ${date.getDate()}`
+    )
 }
 
 function getStorage() {
@@ -290,9 +312,15 @@ export async function fetchPlantPhotos(plantId) {
     if (!response.ok) {
         const hasServerMessage = typeof data?.message === 'string' && data.message.trim()
         if (isUnavailableStatus(response.status) && !hasServerMessage) {
-            throw new PlantFeatureUnavailableError('Галерея фото пока недоступна', { status: response.status })
+            throw new PlantFeatureUnavailableError(
+                t('Галерея фото пока недоступна', 'Photo gallery is not available yet'),
+                { status: response.status }
+            )
         }
-        throw new Error(data?.message || `Не удалось загрузить фото: HTTP ${response.status}`)
+        throw new Error(data?.message || t(
+            `Не удалось загрузить фото: HTTP ${response.status}`,
+            `Could not load the photos: HTTP ${response.status}`
+        ))
     }
     return normalizePhotoList(data)
 }
@@ -306,7 +334,7 @@ export function isAbortError(error) {
 }
 
 export function createHealthCheckAbortError() {
-    const error = new Error('Проверка здоровья отменена')
+    const error = new Error(t('Проверка здоровья отменена', 'Health check cancelled'))
     error.name = 'AbortError'
     return error
 }
@@ -333,9 +361,15 @@ async function postHealthCheck(plantId, { photoUrl, file, question, signal }) {
                 throw new Error(data.message)
             }
             if (isUnavailableStatus(response.status)) {
-                throw new PlantFeatureUnavailableError('Проверка здоровья пока недоступна', { status: response.status })
+                throw new PlantFeatureUnavailableError(
+                    t('Проверка здоровья пока недоступна', 'Health check is not available yet'),
+                    { status: response.status }
+                )
             }
-            throw new Error(data?.message || `Не удалось проверить здоровье: HTTP ${response.status}`)
+            throw new Error(data?.message || t(
+                `Не удалось проверить здоровье: HTTP ${response.status}`,
+                `Could not check the plant health: HTTP ${response.status}`
+            ))
         }
         return normalizeHealthCheck(data)
     }
@@ -357,9 +391,15 @@ async function postHealthCheck(plantId, { photoUrl, file, question, signal }) {
             throw new Error(data.message)
         }
         if (isUnavailableStatus(response.status)) {
-            throw new PlantFeatureUnavailableError('Проверка здоровья пока недоступна', { status: response.status })
+            throw new PlantFeatureUnavailableError(
+                t('Проверка здоровья пока недоступна', 'Health check is not available yet'),
+                { status: response.status }
+            )
         }
-        throw new Error(data?.message || `Не удалось проверить здоровье: HTTP ${response.status}`)
+        throw new Error(data?.message || t(
+            `Не удалось проверить здоровье: HTTP ${response.status}`,
+            `Could not check the plant health: HTTP ${response.status}`
+        ))
     }
     return normalizeHealthCheck(data)
 }
@@ -370,9 +410,13 @@ async function photoUrlToFile(photoUrl, signal) {
         { method: 'GET', credentials: 'include', signal },
         PLANTS_EXTRA_TIMEOUT_MS
     )
-    if (!response.ok) throw new Error('Не удалось открыть фото растения')
+    if (!response.ok) {
+        throw new Error(t('Не удалось открыть фото растения', 'Could not open the plant photo'))
+    }
     const blob = await response.blob()
-    if (!blob || !blob.size) throw new Error('Фото растения пустое')
+    if (!blob || !blob.size) {
+        throw new Error(t('Фото растения пустое', 'The plant photo is empty'))
+    }
     const type = blob.type || 'image/jpeg'
     const extension = type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : 'jpg'
     return new File([blob], `plant-photo.${extension}`, { type })
@@ -391,14 +435,16 @@ async function postChatPhotoCheck(file, question, signal) {
     if (!response.ok) {
         const message = typeof data?.message === 'string' && data.message.trim()
             ? data.message.trim()
-            : 'Не удалось проверить здоровье растения'
+            : t('Не удалось проверить здоровье растения', 'Could not check the plant health')
         throw new Error(message)
     }
     return normalizeHealthCheck(data)
 }
 
 export async function requestPlantHealthCheck(plantId, { photoUrl = '', file = null, question = '', signal } = {}) {
-    if (plantId === null || plantId === undefined) throw new Error('Не выбрано растение')
+    if (plantId === null || plantId === undefined) {
+        throw new Error(t('Не выбрано растение', 'No plant selected'))
+    }
 
     const throwIfAborted = () => {
         if (signal?.aborted) throw createHealthCheckAbortError()
@@ -429,7 +475,7 @@ export async function requestPlantHealthCheck(plantId, { photoUrl = '', file = n
 }
 
 export async function uploadPlantPhoto(file) {
-    if (!file) throw new Error('Файл не выбран')
+    if (!file) throw new Error(t('Файл не выбран', 'No file selected'))
     const formData = new FormData()
     formData.append('photos', file)
     const response = await fetchWithTimeout(
@@ -439,12 +485,14 @@ export async function uploadPlantPhoto(file) {
     )
     const data = await readJson(response)
     if (!response.ok) {
-        throw new Error(data?.message || 'Не удалось загрузить фото')
+        throw new Error(data?.message || t('Не удалось загрузить фото', 'Could not upload the photo'))
     }
     const urls = Array.isArray(data?.urls) ? data.urls : []
     const candidates = [urls[0], data?.url, data?.photoUrl, data?.thumbUrl]
     const url = candidates.find(value => typeof value === 'string' && value.trim())
-    if (!url) throw new Error('Сервер не вернул ссылку на фото')
+    if (!url) {
+        throw new Error(t('Сервер не вернул ссылку на фото', 'The server did not return a photo URL'))
+    }
     return url.trim()
 }
 
@@ -486,7 +534,7 @@ export function normalizeSpeciesSuggestion(payload) {
 }
 
 export async function suggestSpeciesFromPhoto(file) {
-    if (!file) throw new Error('Файл не выбран')
+    if (!file) throw new Error(t('Файл не выбран', 'No file selected'))
     const formData = new FormData()
     formData.append('photo', file)
     const response = await fetchWithTimeout(
@@ -497,9 +545,15 @@ export async function suggestSpeciesFromPhoto(file) {
     const data = await readJson(response)
     if (!response.ok) {
         if (isUnavailableStatus(response.status)) {
-            throw new PlantFeatureUnavailableError('Подбор вида по фото пока недоступен', { status: response.status })
+            throw new PlantFeatureUnavailableError(
+                t('Подбор вида по фото пока недоступен', 'Species identification from a photo is not available yet'),
+                { status: response.status }
+            )
         }
-        throw new Error(data?.message || 'Не удалось подобрать вид по фото')
+        throw new Error(data?.message || t(
+            'Не удалось подобрать вид по фото',
+            'Could not identify the species from the photo'
+        ))
     }
     return normalizeSpeciesSuggestion(data)
 }

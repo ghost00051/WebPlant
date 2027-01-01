@@ -58,6 +58,7 @@ import { startCleanupJob } from './jobs/cleanExpiredTokens.js'
 import { startPushBroadcastJob } from './jobs/pushBroadcastJob.js'
 import { startMailBroadcastJob } from './jobs/mailBroadcastJob.js'
 import userRouter from "./routes/userRoutes.js"
+import mobileAuthRouter from './routes/mobileAuthRoutes.js'
 import careStreakRouter from './routes/careStreakRoutes.js'
 import userCookieConsentRouter from "./routes/userCookieConsentRoutes.js"
 import plantRouter from "./routes/plantRoutes.js"
@@ -279,6 +280,7 @@ app.use('/uploads', express.static(path.resolve('uploads'), {
 
 app.use("/api/users", careStreakRouter)
 app.use("/api/users", userRouter)
+app.use('/api/mobile/auth', mobileAuthRouter)
 app.use("/api/cookie-consents", getGuestToken, userCookieConsentRouter)
 app.use("/api/push", pushRouter)
 app.use("/api/admin/push", adminPushRouter)

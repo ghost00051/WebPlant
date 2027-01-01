@@ -1,17 +1,26 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   useLocation,
+  useNavigate,
   useNavigationType,
   useParams
 } from 'react-router-dom'
 import LandingPage from './component/landingPage/landingPage.jsx'
+import EnLandingPage from './component/landingPage/en/EnLandingPage.jsx'
 import PlantsIndexPage from './component/PlantsGuide/PlantsIndexPage.jsx'
 import PlantsDetailPage from './component/PlantsGuide/PlantsDetailPage.jsx'
 import CareIndexPage from './component/CareGuide/CareIndexPage.jsx'
 import CareDetailPage from './component/CareGuide/CareDetailPage.jsx'
+import EnPlantsIndexPage from './component/PlantsGuide/EnPlantsIndexPage.jsx'
+import EnPlantPage from './component/PlantsGuide/EnPlantPage.jsx'
+import EnCareIndexPage from './component/CareGuide/EnCareIndexPage.jsx'
+import EnCareDetailPage from './component/CareGuide/EnCareDetailPage.jsx'
+import { shouldAutoRedirectToEnglish, setStoredLang } from './utils/languagePreference.js'
+import { getUiLang } from './i18n/ui.js'
+import { getAlternateForPath } from './data/seoAlternates.js'
 import ContentPage from './component/ContentPage/ContentPage.jsx'
 import NotFoundPage from './component/ContentPage/NotFound.jsx'
 import SeoMetadata from './component/SeoMetadata/SeoMetadata.jsx'
@@ -291,6 +300,16 @@ function CareDetailRoute () {
   return <CareDetailPage slug={slug} />
 }
 
+function EnPlantRoute () {
+  const { slug } = useParams()
+  return <EnPlantPage slug={slug} />
+}
+
+function EnCareDetailRoute () {
+  const { slug } = useParams()
+  return <EnCareDetailPage slug={slug} />
+}
+
 function NotFoundRoute () {
   const { pathname } = useLocation()
 
@@ -350,7 +369,21 @@ function DeferredCookieConsent () {
 
 function AppContent () {
   const location = useLocation()
+  const navigate = useNavigate()
   const privateRoute = isPrivateAppRoute(location.pathname)
+  const pathIsEnglish = location.pathname === '/en' || location.pathname.startsWith('/en/')
+  const [uiLang, setUiLang] = useState(pathIsEnglish ? 'en' : 'ru')
+
+  useEffect(() => {
+    if (pathIsEnglish) setStoredLang('en')
+    setUiLang(pathIsEnglish ? 'en' : getUiLang())
+  }, [location.pathname, pathIsEnglish])
+
+  useEffect(() => {
+    if (!shouldAutoRedirectToEnglish(location.pathname)) return
+    const target = getAlternateForPath(location.pathname, 'en')
+    if (target) navigate(target + location.search + location.hash, { replace: true })
+  }, [location.pathname, location.search, location.hash, navigate])
 
   useEffect(() => {
     if (!privateRoute) {
@@ -365,7 +398,9 @@ function AppContent () {
     <ThemeProvider>
 
       <ScrollManager />
-      <a className='skipLink' href='#main-content'>Перейти к содержимому</a>
+      <a className='skipLink' href='#main-content'>
+        {uiLang === 'en' ? 'Skip to content' : 'Перейти к содержимому'}
+      </a>
       <SeoMetadata />
       <div id='main-content' className='appMain' tabIndex={-1}>
         <Routes>
@@ -466,6 +501,11 @@ function AppContent () {
               </SuspenseRoute>
             }
           />
+          <Route path='/en' element={<EnLandingPage />} />
+          <Route path='/en/plants' element={<EnPlantsIndexPage />} />
+          <Route path='/en/plants/:slug' element={<EnPlantRoute />} />
+          <Route path='/en/care' element={<EnCareIndexPage />} />
+          <Route path='/en/care/:slug' element={<EnCareDetailRoute />} />
           <Route path='*' element={<NotFoundRoute />} />
           <Route
             path='/reset-password'

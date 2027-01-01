@@ -19,7 +19,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/component/homePage/homePage.jsx'],
+    files: ['src/component/homePage/homePage.jsx', 'src/App.jsx'],
     rules: {
       'react-hooks/set-state-in-effect': 'off',
     },

@@ -18,7 +18,7 @@ import { markWateredWithQueue, classifyWateringResponse } from '../../utils/offl
 import { trackEvent } from '../../utils/productEvents.js'
 import {
   DELIVERY_MODE_DIGEST,
-  LOCAL_ONLY_NOTICE,
+  localOnlyNotice,
   loadNotificationPreferences,
   readLocalNotificationPreferences,
   saveNotificationPreferences,
@@ -35,6 +35,7 @@ import NotificationSettingsBar from './NotificationSettingsBar.jsx'
 import NotificationChannelsDialog from './NotificationChannelsDialog.jsx'
 import NotificationQuietHoursDialog from './NotificationQuietHoursDialog.jsx'
 import { TABS } from '../tools/tabs.js'
+import { t } from '../../i18n/ui.js'
 import {
   isPushSupported,
   isIOS,
@@ -51,20 +52,20 @@ import './notificationSettings.dark-theme.css'
 const PAGE_SIZE = 20
 
 const FILTER_TABS = [
-  { id: 'all', label: 'Все' },
-  { id: 'watering', label: 'Поливы' },
-  { id: 'care', label: 'Уход' }
+  { id: 'all', label: 'Все', labelEn: 'All' },
+  { id: 'watering', label: 'Поливы', labelEn: 'Watering' },
+  { id: 'care', label: 'Уход', labelEn: 'Care' }
 ]
 
 const FILTER_TAB_ID = filterId => `notificationsFilter-${filterId}`
 const FILTER_PANEL_ID = 'notificationsPanel'
 
 const CATEGORIES = {
-  watering: { icon: notificationWater, label: 'Полить' },
-  care: { icon: notificationCare, label: 'Уход' },
-  advice: { icon: notificationAdvice, label: 'Совет' },
-  system: { icon: notificationSystem, label: 'Система' },
-  alert: { icon: notificationAlert, label: 'Пропуск' }
+  watering: { icon: notificationWater, label: 'Полить', labelEn: 'Water' },
+  care: { icon: notificationCare, label: 'Уход', labelEn: 'Care' },
+  advice: { icon: notificationAdvice, label: 'Совет', labelEn: 'Tip' },
+  system: { icon: notificationSystem, label: 'Система', labelEn: 'System' },
+  alert: { icon: notificationAlert, label: 'Пропуск', labelEn: 'Missed' }
 }
 
 const EMPTY_TEXTS = {
@@ -73,9 +74,16 @@ const EMPTY_TEXTS = {
   care: 'Пока нет уведомлений об уходе.'
 }
 
+const EMPTY_TEXTS_EN = {
+  all: 'No notifications yet. Watering reminders, morning digests and weekly recaps will appear here.',
+  watering: 'No watering notifications yet.',
+  care: 'No care notifications yet.'
+}
+
 const WEEKLY_RECAP_META = {
   icon: notificationRecap,
-  label: 'Итоги недели'
+  label: 'Итоги недели',
+  labelEn: 'Weekly recap'
 }
 
 function isWeeklyRecapNotification (item) {
@@ -87,7 +95,7 @@ function visualFor (item) {
     return { ...CATEGORIES.watering, ...WEEKLY_RECAP_META }
   }
   if (item?.type === 'garden_view') {
-    return { ...CATEGORIES.system, label: 'Сад' }
+    return { ...CATEGORIES.system, label: 'Сад', labelEn: 'Garden' }
   }
   return CATEGORIES[categoryFor(item)]
 }
@@ -127,10 +135,10 @@ function feedCategoryFor (item) {
 }
 
 function actionLabelFor (item, category) {
-  if (item?.type === 'weekly_recap') return 'Итоги недели'
-  if (item?.type === 'morning_summary') return 'Сводка'
-  if (item?.type === 'garden_view') return 'Сад'
-  return CATEGORIES[category].label
+  if (item?.type === 'weekly_recap') return t('Итоги недели', 'Weekly recap')
+  if (item?.type === 'morning_summary') return t('Сводка', 'Digest')
+  if (item?.type === 'garden_view') return t('Сад', 'Garden')
+  return t(CATEGORIES[category].label, CATEGORIES[category].labelEn)
 }
 
 function countFromStats (stats, keys) {
@@ -148,25 +156,25 @@ function recapStatRows (item) {
   const rows = []
 
   const watered = countFromStats(stats, ['wateredOnTime', 'watered_on_time', 'onTime'])
-  if (watered !== null) rows.push({ key: 'watered', label: 'Поливов вовремя', value: watered })
+  if (watered !== null) rows.push({ key: 'watered', label: t('Поливов вовремя', 'Watered on time'), value: watered })
 
   const late = countFromStats(stats, ['wateredLate', 'watered_late', 'late'])
-  if (late !== null) rows.push({ key: 'late', label: 'С опозданием', value: late })
+  if (late !== null) rows.push({ key: 'late', label: t('С опозданием', 'Late'), value: late })
 
   const photos = countFromStats(stats, ['photos', 'photoCount', 'photo_count'])
-  if (photos !== null) rows.push({ key: 'photos', label: 'Фото', value: photos })
+  if (photos !== null) rows.push({ key: 'photos', label: t('Фото', 'Photos'), value: photos })
 
   const careActions = countFromStats(stats, ['careActions', 'care_actions', 'careCount'])
   if (careActions !== null) {
-    rows.push({ key: 'care', label: 'Действий ухода', value: careActions })
+    rows.push({ key: 'care', label: t('Действий ухода', 'Care actions'), value: careActions })
   }
 
   const skipped = countFromStats(stats, ['skipped', 'skippedCount'])
-  if (skipped !== null) rows.push({ key: 'skipped', label: 'Пропущено', value: skipped })
+  if (skipped !== null) rows.push({ key: 'skipped', label: t('Пропущено', 'Skipped'), value: skipped })
 
   const bestStreak = countFromStats(streak, ['best', 'bestStreak'])
   if (bestStreak !== null) {
-    rows.push({ key: 'best', label: 'Рекорд серии', value: bestStreak })
+    rows.push({ key: 'best', label: t('Рекорд серии', 'Best streak'), value: bestStreak })
   }
 
   return rows
@@ -187,21 +195,28 @@ function notificationWord (count) {
   return 'напоминаний'
 }
 
+function notificationCountLabel (count) {
+  return t(
+    `${count} ${notificationWord(count)}`,
+    `${count} ${count === 1 ? 'reminder' : 'reminders'}`
+  )
+}
+
 function digestTitleFor (section) {
   const labels = []
-  if (section.wateringCount > 0) labels.push('Полив')
-  if (section.careCount > 0) labels.push('уход')
-  const combined = labels.join(' и ')
+  if (section.wateringCount > 0) labels.push(t('Полив', 'Watering'))
+  if (section.careCount > 0) labels.push(t('уход', 'care'))
+  const combined = labels.join(t(' и ', ' and '))
   const label = combined
     ? `${combined.charAt(0).toUpperCase()}${combined.slice(1)}`
-    : 'Напоминания'
-  return `${label}: ${section.items.length} ${notificationWord(section.items.length)}`
+    : t('Напоминания', 'Notifications')
+  return `${label}: ${notificationCountLabel(section.items.length)}`
 }
 
 function formatClock (value) {
   const date = new Date(value)
   if (!Number.isFinite(date.getTime())) return ''
-  return new Intl.DateTimeFormat('ru-RU', {
+  return new Intl.DateTimeFormat(t('ru-RU', 'en-GB'), {
     hour: '2-digit',
     minute: '2-digit'
   }).format(date)
@@ -214,12 +229,12 @@ function formatCardTime (value) {
   const clock = formatClock(date)
 
   if (days === 0) return clock
-  if (days === -1) return `Вчера, ${clock}`
+  if (days === -1) return t(`Вчера, ${clock}`, `Yesterday, ${clock}`)
   if (days > -7 && days < 0) {
-    const weekday = new Intl.DateTimeFormat('ru-RU', { weekday: 'short' }).format(date)
+    const weekday = new Intl.DateTimeFormat(t('ru-RU', 'en-GB'), { weekday: 'short' }).format(date)
     return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${clock}`
   }
-  const day = new Intl.DateTimeFormat('ru-RU', {
+  const day = new Intl.DateTimeFormat(t('ru-RU', 'en-GB'), {
     day: 'numeric',
     month: 'short'
   }).format(date).replace('.', '')
@@ -328,7 +343,10 @@ function Notifications () {
             setPrefsStatus({
               tone: 'error',
               text: result.error?.message ||
-                'Не удалось загрузить настройки уведомлений. Показаны сохранённые на этом устройстве.'
+                t(
+                  'Не удалось загрузить настройки уведомлений. Показаны сохранённые на этом устройстве.',
+                  'Could not load notification settings. Showing those saved on this device.'
+                )
             })
           }
         }
@@ -417,8 +435,8 @@ function Notifications () {
         setPrefsStatus({
           tone: 'success',
           text: nextMode === DELIVERY_MODE_DIGEST
-            ? 'Готово: одна сводка вместо сообщений по каждому растению.'
-            : 'Готово: отдельные напоминания по каждому растению.'
+            ? t('Готово: одна сводка вместо сообщений по каждому растению.', 'Done: one digest instead of a message for each plant.')
+            : t('Готово: отдельные напоминания по каждому растению.', 'Done: separate reminders for each plant.')
         })
         return
       }
@@ -427,7 +445,10 @@ function Notifications () {
         setPrefsLocalOnly(true)
         setPrefsStatus({
           tone: 'warning',
-          text: 'Черновик: сервер настройку не подтвердил — на доставку это не влияет.'
+          text: t(
+            'Черновик: сервер настройку не подтвердил — на доставку это не влияет.',
+            "Draft: the server didn't confirm the setting — this doesn't affect delivery."
+          )
         })
         return
       }
@@ -435,12 +456,12 @@ function Notifications () {
       setPrefsLocalOnly(false)
       setPrefsStatus({
         tone: 'error',
-        text: result.error?.message || 'Не удалось сохранить режим. Попробуйте ещё раз.'
+        text: result.error?.message || t('Не удалось сохранить режим. Попробуйте ещё раз.', 'Could not save the mode. Please try again.')
       })
     } catch (saveError) {
       console.warn('Не удалось сохранить режим уведомлений:', saveError)
       setPreferences(previous)
-      setPrefsStatus({ tone: 'error', text: 'Не удалось сохранить режим. Попробуйте ещё раз.' })
+      setPrefsStatus({ tone: 'error', text: t('Не удалось сохранить режим. Попробуйте ещё раз.', 'Could not save the mode. Please try again.') })
     } finally {
       setPrefsSaving('')
     }
@@ -457,7 +478,7 @@ function Notifications () {
       const result = await saveNotificationPreferences({ quietHours: next }, previous)
       if (result.status === 401) {
         navigate('/login', { replace: true })
-        return { tone: 'error', text: 'Нужно снова войти в аккаунт.' }
+        return { tone: 'error', text: t('Нужно снова войти в аккаунт.', 'Please sign in to your account again.') }
       }
       setPreferences(result.preferences)
       if (result.ok) {
@@ -465,25 +486,25 @@ function Notifications () {
         return {
           tone: 'success',
           text: next.enabled
-            ? `Тихие часы включены: ${next.start}–${next.end}.`
-            : 'Тихие часы выключены.'
+            ? t(`Тихие часы включены: ${next.start}–${next.end}.`, `Quiet hours are on: ${next.start}–${next.end}.`)
+            : t('Тихие часы выключены.', 'Quiet hours are off.')
         }
       }
       if (result.localOnly) {
         setPreferences(result.preferences)
         setPrefsLocalOnly(true)
-        return { tone: 'warning', text: LOCAL_ONLY_NOTICE }
+        return { tone: 'warning', text: localOnlyNotice() }
       }
       setPreferences(previous)
       setPrefsLocalOnly(false)
       return {
         tone: 'error',
-        text: result.error?.message || 'Не удалось сохранить тихие часы. Попробуйте ещё раз.'
+        text: result.error?.message || t('Не удалось сохранить тихие часы. Попробуйте ещё раз.', 'Could not save quiet hours. Please try again.')
       }
     } catch (saveError) {
       console.warn('Не удалось сохранить тихие часы:', saveError)
       setPreferences(previous)
-      return { tone: 'error', text: 'Не удалось сохранить тихие часы. Попробуйте ещё раз.' }
+      return { tone: 'error', text: t('Не удалось сохранить тихие часы. Попробуйте ещё раз.', 'Could not save quiet hours. Please try again.') }
     } finally {
       setPrefsSaving('')
     }
@@ -543,8 +564,8 @@ function Notifications () {
           [key]: {
             tone: conflict ? 'info' : 'error',
             text: conflict
-              ? 'Полив за эту дату уже отмечен.'
-              : (result.data?.message || 'Не удалось отметить полив. Попробуйте ещё раз.')
+              ? t('Полив за эту дату уже отмечен.', 'Watering for this date is already marked.')
+              : (result.data?.message || t('Не удалось отметить полив. Попробуйте ещё раз.', 'Could not mark watering. Please try again.'))
           }
         }))
         return
@@ -556,8 +577,8 @@ function Notifications () {
         [key]: {
           tone: 'success',
           text: result.queued
-            ? 'Нет связи — сохранил отметку, отправим при восстановлении.'
-            : 'Полив отмечен.'
+            ? t('Нет связи — сохранил отметку, отправим при восстановлении.', "No connection — mark saved; we'll send it once the connection is back.")
+            : t('Полив отмечен.', 'Watering marked.')
         }
       }))
 
@@ -567,7 +588,7 @@ function Notifications () {
       console.warn('Не удалось отметить полив из уведомления:', waterError)
       setQuickStatuses(current => ({
         ...current,
-        [key]: { tone: 'error', text: 'Не удалось отметить полив. Попробуйте ещё раз.' }
+        [key]: { tone: 'error', text: t('Не удалось отметить полив. Попробуйте ещё раз.', 'Could not mark watering. Please try again.') }
       }))
     } finally {
       setQuickBusyKey('')
@@ -590,11 +611,14 @@ function Notifications () {
       return null
     }
     if (!response.ok) {
-      throw new Error(`Не удалось загрузить уведомления: HTTP ${response.status}`)
+      throw new Error(t(
+        `Не удалось загрузить уведомления: HTTP ${response.status}`,
+        `Could not load notifications: HTTP ${response.status}`
+      ))
     }
     const data = await response.json().catch(() => ({}))
     if (!Array.isArray(data.items)) {
-      throw new Error('Сервер вернул некорректный список уведомлений')
+      throw new Error(t('Сервер вернул некорректный список уведомлений', 'The server returned an invalid notifications list'))
     }
     const unreadCount = Number.isInteger(data.unreadCount) ? data.unreadCount : 0
     const categoryTotals = data.unreadByCategory && typeof data.unreadByCategory === 'object'
@@ -629,7 +653,10 @@ function Notifications () {
     } catch (loadError) {
       if (requestId !== feedRequestIdRef.current) return
       console.error('Ошибка загрузки уведомлений:', loadError)
-      setError('Не удалось загрузить уведомления. Проверьте подключение и попробуйте ещё раз.')
+      setError(t(
+        'Не удалось загрузить уведомления. Проверьте подключение и попробуйте ещё раз.',
+        'Could not load notifications. Check your connection and try again.'
+      ))
     } finally {
       if (requestId === feedRequestIdRef.current) setIsLoading(false)
     }
@@ -687,32 +714,47 @@ function Notifications () {
     if (!canUsePush()) {
       return {
         tone: 'warning',
-        title: 'Уведомления недоступны в этом браузере',
-        text: 'Push-уведомления здесь не поддерживаются. Напоминания будут видны только на этом экране.'
+        title: t('Уведомления недоступны в этом браузере', 'Notifications are unavailable in this browser'),
+        text: t(
+          'Push-уведомления здесь не поддерживаются. Напоминания будут видны только на этом экране.',
+          "Push notifications aren't supported here. Reminders will only appear on this screen."
+        )
       }
     }
     if (isIOS() && !isStandalone()) {
       return {
         tone: 'warning',
-        title: 'Установите приложение',
-        text: 'На iPhone уведомления приходят только в приложении, добавленном на экран «Домой».'
+        title: t('Установите приложение', 'Install the app'),
+        text: t(
+          'На iPhone уведомления приходят только в приложении, добавленном на экран «Домой».',
+          'On iPhone, notifications only arrive in the app added to your Home Screen.'
+        )
       }
     }
     if (permission === 'denied') {
       return {
         tone: 'warning',
-        title: 'Уведомления отключены',
+        title: t('Уведомления отключены', 'Notifications are off'),
         text: isIOS()
-          ? 'Откройте «Настройки» → «Уведомления» → «Лейка» и разрешите уведомления. Затем вернитесь и нажмите «Проверить снова».'
-          : 'Нажмите на значок замка или «Настройки сайта» в адресной строке, разрешите уведомления для этого сайта и нажмите «Проверить снова».',
+          ? t(
+              'Откройте «Настройки» → «Уведомления» → «Лейка» и разрешите уведомления. Затем вернитесь и нажмите «Проверить снова».',
+              'Open Settings → Notifications → Watered and allow notifications. Then come back and tap "Check again".'
+            )
+          : t(
+              'Нажмите на значок замка или «Настройки сайта» в адресной строке, разрешите уведомления для этого сайта и нажмите «Проверить снова».',
+              'Click the lock icon or "Site settings" in the address bar, allow notifications for this site, and tap "Check again".'
+            ),
         action: 'recheck'
       }
     }
     if (permission !== 'granted') {
       return {
         tone: 'info',
-        title: 'Включите уведомления',
-        text: 'Разрешите push-уведомления, чтобы не пропускать полив растений.',
+        title: t('Включите уведомления', 'Turn on notifications'),
+        text: t(
+          'Разрешите push-уведомления, чтобы не пропускать полив растений.',
+          "Allow push notifications so you don't miss watering your plants."
+        ),
         action: true
       }
     }
@@ -720,9 +762,12 @@ function Notifications () {
       return {
         tone: 'info',
         title: isMobileDevice()
-          ? 'Добавьте приложение на главный экран'
-          : 'Установите приложение',
-        text: 'В установленном приложении уведомления приходят стабильнее, даже когда браузер закрыт.'
+          ? t('Добавьте приложение на главный экран', 'Add the app to your home screen')
+          : t('Установите приложение', 'Install the app'),
+        text: t(
+          'В установленном приложении уведомления приходят стабильнее, даже когда браузер закрыт.',
+          'In the installed app, notifications arrive more reliably, even when the browser is closed.'
+        )
       }
     }
     return null
@@ -746,8 +791,8 @@ function Notifications () {
     if (today.length) {
       result.push({
         id: 'today',
-        title: 'Сегодня',
-        meta: unreadToday ? `${unreadToday} ${newWord(unreadToday)}` : '',
+        title: t('Сегодня', 'Today'),
+        meta: unreadToday ? t(`${unreadToday} ${newWord(unreadToday)}`, `${unreadToday} new`) : '',
         items: today
       })
     }
@@ -757,8 +802,8 @@ function Notifications () {
       const age = Math.abs(diffInDays(oldest.created_at, new Date()))
       result.push({
         id: 'earlier',
-        title: 'Ранее',
-        meta: age <= 7 ? 'На этой неделе' : 'Ранее',
+        title: t('Ранее', 'Earlier'),
+        meta: age <= 7 ? t('На этой неделе', 'This week') : t('Ранее', 'Earlier'),
         items: earlier
       })
     }
@@ -783,7 +828,7 @@ function Notifications () {
       setUnreadByCategory(page.unreadByCategory)
     } catch (loadError) {
       console.error('Ошибка загрузки уведомлений:', loadError)
-      setError('Не удалось загрузить уведомления. Попробуйте ещё раз.')
+      setError(t('Не удалось загрузить уведомления. Попробуйте ещё раз.', 'Could not load notifications. Please try again.'))
     } finally {
       setIsLoadingMore(false)
     }
@@ -816,7 +861,7 @@ function Notifications () {
       publishUnreadCount(nextUnread)
     } catch (markError) {
       console.error('Ошибка отметки уведомлений:', markError)
-      setError('Не удалось отметить уведомления прочитанными. Попробуйте ещё раз.')
+      setError(t('Не удалось отметить уведомления прочитанными. Попробуйте ещё раз.', 'Could not mark notifications as read. Please try again.'))
     } finally {
       setIsMarkingAll(false)
     }
@@ -914,11 +959,11 @@ function Notifications () {
     try {
       await subscribeToPush()
       setPushDisabledOnThisDevice(false)
-      setPushSuccess('Уведомления включены на этом устройстве.')
+      setPushSuccess(t('Уведомления включены на этом устройстве.', 'Notifications are on for this device.'))
       setPermission('granted')
     } catch (pushFailure) {
       console.error('Не удалось включить уведомления:', pushFailure)
-      setPushError(pushFailure.message || 'Не удалось включить уведомления. Попробуйте ещё раз.')
+      setPushError(pushFailure.message || t('Не удалось включить уведомления. Попробуйте ещё раз.', 'Could not enable notifications. Please try again.'))
     } finally {
       setPushBusy(false)
     }
@@ -935,13 +980,16 @@ function Notifications () {
         : 'default'
       setPermission(nextPermission)
       if (!granted) {
-        setPushError('Разрешение не выдано. Включите уведомления в настройках браузера и нажмите «Проверить снова».')
+        setPushError(t(
+          'Разрешение не выдано. Включите уведомления в настройках браузера и нажмите «Проверить снова».',
+          'Permission not granted. Turn on notifications in your browser settings and tap "Check again".'
+        ))
         return
       }
       await subscribeAfterPermission()
     } catch (pushFailure) {
       console.error('Не удалось включить уведомления:', pushFailure)
-      setPushError(pushFailure.message || 'Не удалось включить уведомления. Попробуйте ещё раз.')
+      setPushError(pushFailure.message || t('Не удалось включить уведомления. Попробуйте ещё раз.', 'Could not enable notifications. Please try again.'))
     }
   }
 
@@ -956,7 +1004,10 @@ function Notifications () {
       void subscribeAfterPermission()
       return
     }
-    setPushError('Разрешение всё ещё не выдано. Измените настройки сайта и нажмите «Проверить снова».')
+    setPushError(t(
+      'Разрешение всё ещё не выдано. Измените настройки сайта и нажмите «Проверить снова».',
+      'Permission is still not granted. Change the site settings and tap "Check again".'
+    ))
   }
 
   const openBottomTab = tabId => {
@@ -1004,9 +1055,9 @@ function Notifications () {
               <span className='notificationsCardTitle'>{item.title}</span>
               {!item.read_at && (
                 <span className='notificationsUnreadLabel'>
-                  Новое
+                  {t('Новое', 'New')}
                   <span className='notificationsVisuallyHidden'>
-                    {' '}(не прочитано)
+                    {' '}{t('(не прочитано)', '(unread)')}
                   </span>
                 </span>
               )}
@@ -1029,9 +1080,9 @@ function Notifications () {
               className='notificationsQuickWater'
               onClick={() => markWateredItem(item)}
               disabled={Boolean(quickBusyKey)}
-              aria-label={`Отметить полив: ${item.title}`}
+              aria-label={t(`Отметить полив: ${item.title}`, `Mark watered: ${item.title}`)}
             >
-              {busy ? 'Отмечаю…' : 'Полил'}
+              {busy ? t('Отмечаю…', 'Marking…') : t('Полил', 'Watered')}
             </button>
           </div>
         )}
@@ -1059,7 +1110,7 @@ function Notifications () {
         <div className='notificationsPlantHeader'>
           <h3>{section.plantName}</h3>
           <span className='notificationsPlantHeaderCount'>
-            {section.items.length} {notificationWord(section.items.length)}
+            {notificationCountLabel(section.items.length)}
           </span>
         </div>
 
@@ -1085,7 +1136,7 @@ function Notifications () {
                   current === section.key ? '' : section.key
                 ))}
               >
-                {expanded ? 'Скрыть' : 'Показать'}
+                {expanded ? t('Скрыть', 'Hide') : t('Показать', 'Show')}
               </button>
             </div>
 
@@ -1096,9 +1147,9 @@ function Notifications () {
                   className='notificationsQuickWater'
                   onClick={() => markWateredInRow(section)}
                   disabled={Boolean(quickBusyKey)}
-                  aria-label={`Отметить полив: ${section.plantName}`}
+                  aria-label={t(`Отметить полив: ${section.plantName}`, `Mark watered: ${section.plantName}`)}
                 >
-                  {busy ? 'Отмечаю…' : 'Полил'}
+                  {busy ? t('Отмечаю…', 'Marking…') : t('Полил', 'Watered')}
                 </button>
               </div>
             )}
@@ -1127,7 +1178,7 @@ function Notifications () {
                       <span className='notificationsDigestItemTitle'>{item.title}</span>
                       <span className='notificationsDigestItemMeta'>
                         {formatCardTime(item.created_at)}
-                        {item.read_at ? '' : ' · новое'}
+                        {item.read_at ? '' : ` · ${t('новое', 'new')}`}
                       </span>
                     </button>
                   </li>
@@ -1147,9 +1198,9 @@ function Notifications () {
   const renderMiscSection = section => (
     <div className='notificationsPlantGroup' key={section.key}>
       <div className='notificationsPlantHeader'>
-        <h3>Прочее</h3>
+        <h3>{t('Прочее', 'Other')}</h3>
         <span className='notificationsPlantHeaderCount'>
-          {section.items.length} {notificationWord(section.items.length)}
+          {notificationCountLabel(section.items.length)}
         </span>
       </div>
       <ul className='notificationsList'>
@@ -1174,20 +1225,20 @@ function Notifications () {
           type='button'
           className='notificationsBack'
           onClick={() => navigate('/home')}
-          aria-label='Вернуться на главную'
+          aria-label={t('Вернуться на главную', 'Back to home')}
         >
           <img src={BackBtn} alt='' />
         </button>
         <div className='notificationsHeaderText'>
-          <h1>Уведомления</h1>
-          <p>Центр уведомлений</p>
+          <h1>{t('Уведомления', 'Notifications')}</h1>
+          <p>{t('Центр уведомлений', 'Notification center')}</p>
         </div>
         <button
           type='button'
           className='notificationsMarkAll'
           onClick={markAllRead}
           disabled={unreadCount === 0 || isMarkingAll || isLoading}
-          aria-label='Отметить все уведомления прочитанными'
+          aria-label={t('Отметить все уведомления прочитанными', 'Mark all notifications as read')}
         >
           <img src={notificationCheck} alt='' />
         </button>
@@ -1224,7 +1275,7 @@ function Notifications () {
                 onClick={enablePush}
                 disabled={pushBusy}
               >
-                {pushBusy ? 'Включаем…' : 'Разрешить уведомления'}
+                {pushBusy ? t('Включаем…', 'Enabling…') : t('Разрешить уведомления', 'Allow notifications')}
               </button>
             )}
             {pushNotice?.action === 'recheck' && (
@@ -1234,7 +1285,7 @@ function Notifications () {
                 onClick={recheckPermission}
                 disabled={pushBusy}
               >
-                {pushBusy ? 'Проверяем…' : 'Проверить снова'}
+                {pushBusy ? t('Проверяем…', 'Checking…') : t('Проверить снова', 'Check again')}
               </button>
             )}
             {!pushNotice?.action && pushError && permission === 'granted' && (
@@ -1244,14 +1295,14 @@ function Notifications () {
                 onClick={subscribeAfterPermission}
                 disabled={pushBusy}
               >
-                {pushBusy ? 'Подключаем…' : 'Повторить подписку'}
+                {pushBusy ? t('Подключаем…', 'Connecting…') : t('Повторить подписку', 'Retry subscription')}
               </button>
             )}
           </div>
         </section>
       )}
 
-      <div className='notificationsFilters' role='tablist' aria-label='Фильтр уведомлений'>
+      <div className='notificationsFilters' role='tablist' aria-label={t('Фильтр уведомлений', 'Notification filter')}>
         {FILTER_TABS.map((tab, index) => (
           <button
             key={tab.id}
@@ -1266,7 +1317,7 @@ function Notifications () {
             onClick={() => setFilter(tab.id)}
             onKeyDown={event => handleFilterKeyDown(event, index)}
           >
-            {tab.label}
+            {t(tab.label, tab.labelEn)}
             {(tab.id === 'all' ? unreadCount : unreadByCategory[tab.id]) > 0 && (
               <span className='notificationsFilterCount'>
                 {tab.id === 'all' ? unreadCount : unreadByCategory[tab.id]}
@@ -1285,7 +1336,7 @@ function Notifications () {
         {error && (
           <div className='notificationsError' role='alert'>
             <p>{error}</p>
-            <button type='button' onClick={() => loadInitial(filter)}>Повторить</button>
+            <button type='button' onClick={() => loadInitial(filter)}>{t('Повторить', 'Retry')}</button>
           </div>
         )}
 
@@ -1294,10 +1345,10 @@ function Notifications () {
         )}
 
         {isLoading ? (
-          <p className='notificationsStatus' role='status'>Загружаем уведомления…</p>
+          <p className='notificationsStatus' role='status'>{t('Загружаем уведомления…', 'Loading notifications…')}</p>
         ) : groups.length === 0 && !error ? (
           <div className='notificationsEmpty'>
-            <p>{EMPTY_TEXTS[filter]}</p>
+            <p>{t(EMPTY_TEXTS[filter], EMPTY_TEXTS_EN[filter])}</p>
           </div>
         ) : (
           groups.map(group => {
@@ -1325,7 +1376,7 @@ function Notifications () {
             onClick={loadMore}
             disabled={isLoadingMore}
           >
-            {isLoadingMore ? 'Загружаем…' : 'Показать более ранние'}
+            {isLoadingMore ? t('Загружаем…', 'Loading…') : t('Показать более ранние', 'Show earlier')}
           </button>
         )}
       </div>
@@ -1349,14 +1400,14 @@ function Notifications () {
                 <img src={detailMeta.icon} alt='' />
               </span>
               <div className='notificationsDetailHeading'>
-                <span className='notificationsDetailType'>{detailMeta.label}</span>
+                <span className='notificationsDetailType'>{t(detailMeta.label, detailMeta.labelEn)}</span>
                 <h2 id='notificationDetailTitle'>{selectedNotification.title}</h2>
               </div>
               <button
                 type='button'
                 className='notificationsDetailClose'
                 onClick={closeNotificationDetail}
-                aria-label='Закрыть'
+                aria-label={t('Закрыть', 'Close')}
               >
                 ×
               </button>
@@ -1388,7 +1439,7 @@ function Notifications () {
                     closeNotificationDetail()
                   }}
                 >
-                  Полил
+                  {t('Полил', 'Watered')}
                 </button>
               )}
 
@@ -1399,7 +1450,7 @@ function Notifications () {
                     className='notificationsDetailPrimary'
                     onClick={() => openCareFromNotification(selectedNotification)}
                   >
-                    Выполнено
+                    {t('Выполнено', 'Done')}
                   </button>
                   {selectedNotification.plant_id !== null &&
                     selectedNotification.plant_id !== undefined && (
@@ -1408,7 +1459,7 @@ function Notifications () {
                         className='notificationsDetailSecondary'
                         onClick={() => goToPlantFromNotification(selectedNotification)}
                       >
-                        К растению
+                        {t('К растению', 'Go to plant')}
                       </button>
                     )}
                 </>
@@ -1423,7 +1474,7 @@ function Notifications () {
                     navigate('/home')
                   }}
                 >
-                  Смотреть на главной
+                  {t('Смотреть на главной', 'View on home')}
                 </button>
               )}
 
@@ -1438,7 +1489,7 @@ function Notifications () {
                       navigate('/my-plants')
                     }}
                   >
-                    К растениям
+                    {t('К растениям', 'Go to plants')}
                   </button>
                 )}
 
@@ -1447,7 +1498,7 @@ function Notifications () {
                 className='notificationsDetailSecondary'
                 onClick={closeNotificationDetail}
               >
-                Закрыть
+                {t('Закрыть', 'Close')}
               </button>
             </div>
           </section>
@@ -1477,7 +1528,7 @@ function Notifications () {
         onSaved={() => setCareSheet(null)}
       />
 
-      <nav className='notificationsBottomNav' aria-label='Основная навигация'>
+      <nav className='notificationsBottomNav' aria-label={t('Основная навигация', 'Main navigation')}>
         {TABS.map(tab => (
           <button
             key={tab.id}

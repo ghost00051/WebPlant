@@ -1,0 +1,167 @@
+[
+  {
+    "slug": "jade-plant",
+    "name": "Jade plant",
+    "latin": "Crassula ovata",
+    "intervalDays": "14–21",
+    "intervalLabel": "every 14–21 days",
+    "light": "Sunny window",
+    "lightDetail": "Introduce direct sun gradually. Long gaps between new leaf pairs indicate insufficient light.",
+    "watering": "Wait for the mix to dry throughout. Lift the pot to compare its weight with the freshly watered pot, then soak and drain.",
+    "humidity": "Normal household air suits jade plants.",
+    "soil": "Choose a sturdy shallow pot with a drainage hole and a gritty succulent mix.",
+    "seasonal": "In cool winter rooms the pot may take a month to dry. Firm leaves and damp soil mean you can wait. Check more often during summer heat.",
+    "pests": "Inspect branch joints for cottony clusters of mealybugs.",
+    "note": "Thick leaves store water. A single ageing leaf near the base can yellow naturally.",
+    "updated": "2026-12-25",
+    "image": "/plants/jade-plant.svg",
+    "imageAlt": "Jade plant in a pot",
+    "problems": [
+      {
+        "title": "Soft leaves",
+        "reason": "Both drought and damaged roots can cause limp leaves.",
+        "action": "Check the bottom of the pot. Inspect roots before adding water if the mix is wet and the stem feels soft."
+      }
+    ],
+    "faq": [
+      {
+        "question": "How often should I water a jade plant in winter?",
+        "answer": "Slide a wooden skewer down the inside of the pot. If damp soil sticks to it, wait and check again in a few days."
+      }
+    ],
+    "metaTitle": "Jade plant: watering and seasonal care | Watered",
+    "metaDescription": "How often to water jade plant, check pot moisture and adjust for winter. Light, humidity, potting mix and practical advice for soft leaves."
+  },
+  {
+    "slug": "aloe-vera",
+    "name": "Aloe vera",
+    "latin": "Aloe vera",
+    "intervalDays": "14–21",
+    "intervalLabel": "every 14–21 days",
+    "light": "Bright light",
+    "lightDetail": "Move closer to a sunny window in stages after winter to prevent scorching.",
+    "watering": "Wait until the mix is dry all the way down. Water around the edge and drain thoroughly. Keep water out of the centre of the rosette.",
+    "humidity": "No extra misting is needed.",
+    "soil": "Use a coarse potting mix with perlite in a pot just wider than the roots.",
+    "seasonal": "In low winter light drying takes longer. Look for new central leaves as growth resumes in spring.",
+    "pests": "Look for scale near the leaf bases and separate affected plants.",
+    "note": "Offsets with their own roots can be divided when repotting.",
+    "updated": "2026-12-25",
+    "image": "/plants/aloe-vera.svg",
+    "imageAlt": "Aloe vera in a pot",
+    "problems": [
+      {
+        "title": "Translucent patches",
+        "reason": "Cold or prolonged moisture can damage leaf tissue.",
+        "action": "Move the pot away from cold glass and empty standing water from the cover pot."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Why are my aloe leaves thin?",
+        "answer": "In dry soil the leaves may use their stored water. If the mix stays moist for days, inspect the roots."
+      }
+    ],
+    "metaTitle": "Aloe vera: watering and seasonal care | Watered",
+    "metaDescription": "How often to water aloe vera, check pot moisture and adjust for winter. Light, humidity, potting mix and practical advice for translucent patches."
+  },
+  {
+    "slug": "mammillaria",
+    "name": "Mammillaria cactus",
+    "latin": "Mammillaria",
+    "intervalDays": "14–28",
+    "intervalLabel": "every 14–28 days",
+    "light": "Sunny windowsill",
+    "lightDetail": "Provide several hours of sun and ventilation. Acclimate slowly after cloudy weather.",
+    "watering": "During active growth soak the dry mix thoroughly and let it drain. Wait until it is completely dry again before watering.",
+    "humidity": "Dry air with good circulation.",
+    "soil": "Use a mineral mix with fine grit and keep the base of the stem above the surface.",
+    "seasonal": "During a cool winter rest these cacti often stay dry. Suspend routine watering reminders until growth resumes.",
+    "pests": "Check between the tubercles for mealybugs.",
+    "note": "These instructions are for desert cacti. Christmas cacti need different conditions.",
+    "updated": "2026-12-25",
+    "image": "/plants/mammillaria.svg",
+    "imageAlt": "Mammillaria cactus in a pot",
+    "problems": [
+      {
+        "title": "Narrow stretched tip",
+        "reason": "The plant grew with too little light.",
+        "action": "Increase light gradually. Existing elongated growth will keep its shape."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Can I water a cactus every Sunday?",
+        "answer": "Use Sunday to check moisture. Wait for the mix to dry completely, even if it takes several weeks."
+      }
+    ],
+    "metaTitle": "Mammillaria cactus: watering and seasonal care | Watered",
+    "metaDescription": "How often to water mammillaria cactus, check pot moisture and adjust for winter. Light, humidity, potting mix and practical advice for narrow stretched tip."
+  },
+  {
+    "slug": "anthurium",
+    "name": "Anthurium",
+    "latin": "Anthurium andraeanum",
+    "intervalDays": "5–9",
+    "intervalLabel": "every 5–9 days",
+    "light": "Bright filtered light",
+    "lightDetail": "Protect leaves from midday sun. Flowering slows in deep shade.",
+    "watering": "When the surface dries, feel the mix below the bark. Use soft water and empty the outer pot immediately.",
+    "humidity": "Humid air away from radiators.",
+    "soil": "Mix fine bark, coir and perlite for air around the roots.",
+    "seasonal": "Keep away from cold glass in winter. Check more frequently when new leaves emerge in spring.",
+    "pests": "Look for thrips on young leaves, especially near silvery streaks and small black dots.",
+    "note": "The colourful spathe often turns green with age.",
+    "updated": "2026-12-25",
+    "image": "/plants/anthurium.svg",
+    "imageAlt": "Anthurium in a pot",
+    "problems": [
+      {
+        "title": "Several leaves turning yellow",
+        "reason": "Roots may lack oxygen in compact wet soil.",
+        "action": "Check the drainage holes and roots and remove standing water."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Why is my anthurium not blooming?",
+        "answer": "Check light and temperature. A window behind a sheer curtain usually provides more light than a shelf across the room."
+      }
+    ],
+    "metaTitle": "Anthurium: watering and seasonal care | Watered",
+    "metaDescription": "How often to water anthurium, check pot moisture and adjust for winter. Light, humidity, potting mix and practical advice for several leaves turning yellow."
+  },
+  {
+    "slug": "calathea",
+    "name": "Calathea orbifolia",
+    "latin": "Goeppertia orbifolia",
+    "intervalDays": "4–7",
+    "intervalLabel": "every 4–7 days",
+    "light": "Soft indirect light",
+    "lightDetail": "An east window behind a thin curtain protects broad leaves from overheating.",
+    "watering": "Feel the surface. When it starts drying, moisten evenly with room temperature soft water. Keep the centre slightly moist.",
+    "humidity": "Steady high humidity away from draughts.",
+    "soil": "Use a loose moisture-retentive mix with perlite and unobstructed drainage.",
+    "seasonal": "Avoid cold windowsills and hot air from radiators in winter. Allow the surface to dry slightly.",
+    "pests": "Inspect leaf undersides in bright light for fine spider mite webs.",
+    "note": "Leaves change angle in the evening. Compare them at the same time each morning.",
+    "updated": "2026-12-25",
+    "image": "/plants/calathea.svg",
+    "imageAlt": "Calathea orbifolia in a pot",
+    "problems": [
+      {
+        "title": "Crisp brown tips",
+        "reason": "Dry air, mineral deposits or uneven watering may damage the tips.",
+        "action": "Check humidity near the radiator, try soft water and monitor new leaves."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Why are my calathea leaves curling?",
+        "answer": "Check for direct sun or a cold draught. Wait before watering again if the soil is still moist."
+      }
+    ],
+    "metaTitle": "Calathea orbifolia: watering and seasonal care | Watered",
+    "metaDescription": "How often to water calathea orbifolia, check pot moisture and adjust for winter. Light, humidity, potting mix and practical advice for crisp brown tips."
+  }
+]

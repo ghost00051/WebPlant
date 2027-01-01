@@ -1,6 +1,7 @@
 node_modules/
 state/
 document/
+_report_work/
 
 *.log
 

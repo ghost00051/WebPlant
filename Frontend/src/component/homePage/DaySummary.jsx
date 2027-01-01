@@ -1,4 +1,5 @@
 import droplets from '../../assets/droplets.svg'
+import { t } from '../../i18n/ui.js'
 
 function DaySummary ({ title, summaryText, hint, busy, disabled, onWaterAll }) {
   return (
@@ -21,9 +22,13 @@ function DaySummary ({ title, summaryText, hint, busy, disabled, onWaterAll }) {
         onClick={onWaterAll}
         disabled={busy || disabled}
         aria-busy={busy || undefined}
-        aria-label={busy ? 'Отмечаем полив' : 'Полить все растения из сводки дня'}
+        aria-label={
+          busy
+            ? t('Отмечаем полив', 'Marking as watered')
+            : t('Полить все растения из сводки дня', 'Water all plants in the day summary')
+        }
       >
-        {busy ? 'Поливаем…' : 'Полить'}
+        {busy ? t('Поливаем…', 'Watering…') : t('Полить', 'Water')}
       </button>
     </section>
   )

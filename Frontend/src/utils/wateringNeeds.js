@@ -1,4 +1,5 @@
 import { APP_TIME_ZONE } from './date.js'
+import { t } from '../i18n/ui.js'
 
 const MS_PER_DAY = 86_400_000
 const ISO_DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
@@ -83,11 +84,6 @@ function missedSortValue(entry) {
   return entry.dueDay || '9999-12-31'
 }
 
-function intervalDaysOf(plant) {
-  const value = Number(plant?.watering_interval_days)
-  return Number.isInteger(value) && value > 0 ? value : null
-}
-
 export function splitNeedWateringPlants(
   plants,
   { now = new Date(), timeZone = APP_TIME_ZONE } = {}
@@ -102,7 +98,6 @@ export function splitNeedWateringPlants(
     const missedSince = toInstant(plant.metadata?.missed_since)
     const plannedDay = zonedIsoDay(plant.next_watering_at, timeZone)
     const plannedInPast = Boolean(todayDay && plannedDay && plannedDay < todayDay)
-    const plannedToday = Boolean(todayDay && plannedDay && plannedDay === todayDay)
 
     if (!missedSince && !plannedInPast) {
       today.push(plant)
@@ -119,17 +114,10 @@ export function splitNeedWateringPlants(
       daysLate
     })
 
-    const intervalDays = intervalDaysOf(plant)
-    const nextOccurrenceArrived = Boolean(
-      missedSince && intervalDays && daysLate >= intervalDays
-    )
-
-    if (plannedToday || nextOccurrenceArrived) {
-      today.push({
-        ...plant,
-        previousMissedWatering: { dueDay: dueDay || null, daysLate }
-      })
-    }
+    today.push({
+      ...plant,
+      previousMissedWatering: { dueDay: dueDay || null, daysLate }
+    })
   }
 
   missed.sort((a, b) => {
@@ -143,7 +131,10 @@ export function splitNeedWateringPlants(
 
 export function missedWateringLabel(daysLate) {
   const days = Number(daysLate)
-  if (!Number.isInteger(days) || days < 1) return 'Пропущен полив'
-  if (days === 1) return 'Полив просрочен на 1 день'
-  return `Полив просрочен на ${days} ${plural(days, DAY_WORD_FORMS)}`
+  if (!Number.isInteger(days) || days < 1) return t('Пропущен полив', 'Watering missed')
+  if (days === 1) return t('Полив просрочен на 1 день', 'Watering is 1 day overdue')
+  return t(
+    `Полив просрочен на ${days} ${plural(days, DAY_WORD_FORMS)}`,
+    `Watering is ${days} ${days === 1 ? 'day' : 'days'} overdue`
+  )
 }

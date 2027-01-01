@@ -8,6 +8,7 @@ import { normalizeEmail } from '../utils/validation.js'
 import {
     RESET_MAX_REQUESTS_PER_HOUR,
     RESET_TOKEN_TTL_MS,
+    buildAndroidResetUrl,
     buildResetUrl,
     generateResetToken,
     hashResetToken,
@@ -54,7 +55,8 @@ export async function requestPasswordReset({
     ip = null,
     userAgent = '',
     frontendUrl = process.env.FRONTEND_URL,
-    env = process.env
+    env = process.env,
+    platform = 'web'
 }) {
     const user = await findUserByEmail(email)
     if (!user) return { status: 'unknown' }
@@ -80,7 +82,9 @@ export async function requestPasswordReset({
         }, { transaction })
     })
 
-    const resetUrl = buildResetUrl(token, frontendUrl)
+    const resetUrl = platform === 'android'
+        ? buildAndroidResetUrl(token)
+        : buildResetUrl(token, frontendUrl)
     const recipientName = typeof user.name === 'string' ? user.name.trim().split(/\s+/)[0] : ''
 
     void sendPasswordResetEmail({

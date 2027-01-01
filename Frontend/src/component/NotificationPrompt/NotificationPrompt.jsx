@@ -20,6 +20,7 @@ import dropletIcon from '../../assets/droplet.svg'
 import alertIcon from '../../assets/alert-triangle.svg'
 import appIcon from '../../assets/AppIcon.svg'
 import ThemedIcon from '../ThemedIcon/ThemedIcon'
+import { t } from '../../i18n/ui.js'
 
 const PROMPT_FALLBACK_DELAY_MS = 30000
 const USER_ACTION_EVENTS = ['click', 'keydown', 'scroll', 'touchstart']
@@ -139,7 +140,10 @@ function NotificationPrompt({ onClose }) {
     try {
       if (Notification.permission === 'denied') {
         setError(
-          'Уведомления заблокированы в настройках браузера. Разрешите их для этого сайта и попробуйте снова.'
+          t(
+            'Уведомления заблокированы в настройках браузера. Разрешите их для этого сайта и попробуйте снова.',
+            'Notifications are blocked in your browser settings. Allow them for this site and try again.'
+          )
         )
         return
       }
@@ -148,7 +152,10 @@ function NotificationPrompt({ onClose }) {
       if (!granted) {
 
         setError(
-          'Разрешение не получено. Разрешите уведомления в настройках браузера и нажмите «Включить» ещё раз.'
+          t(
+            'Разрешение не получено. Разрешите уведомления в настройках браузера и нажмите «Включить» ещё раз.',
+            'Permission not granted. Allow notifications in your browser settings and tap "Enable" again.'
+          )
         )
         return
       }
@@ -161,7 +168,10 @@ function NotificationPrompt({ onClose }) {
 
       console.error('❌ Ошибка подписки:', err)
       setError(
-        err.message || 'Не удалось включить уведомления. Проверьте подключение и попробуйте ещё раз.'
+        err.message || t(
+          'Не удалось включить уведомления. Проверьте подключение и попробуйте ещё раз.',
+          'Could not enable notifications. Check your connection and try again.'
+        )
       )
     } finally {
       setLoading(false)
@@ -192,28 +202,31 @@ function NotificationPrompt({ onClose }) {
           </div>
           {needsIOSInstall ? (
             <>
-              <h2 id='notification-prompt-title'>Уведомления на iPhone и iPad</h2>
+              <h2 id='notification-prompt-title'>{t('Уведомления на iPhone и iPad', 'Notifications on iPhone and iPad')}</h2>
               <p className='notification-prompt-text' id='notification-prompt-description'>
-                Сначала добавьте «Лейку» на экран «Домой»: в Safari нажмите
-                «Поделиться» → «На экран Домой», затем откройте приложение с
-                иконки. Push-уведомления доступны начиная с iOS/iPadOS 16.4.
+                {t(
+                  'Сначала добавьте «Лейку» на экран «Домой»: в Safari нажмите «Поделиться» → «На экран Домой», затем откройте приложение с иконки. Push-уведомления доступны начиная с iOS/iPadOS 16.4.',
+                  'First, add Watered to your Home Screen: in Safari tap Share → Add to Home Screen, then open the app from its icon. Push notifications are available starting with iOS/iPadOS 16.4.'
+                )}
               </p>
             </>
           ) : (
             <>
-              <h2 id='notification-prompt-title'>«Лейка» хочет отправлять вам уведомления</h2>
+              <h2 id='notification-prompt-title'>{t('«Лейка» хочет отправлять вам уведомления', 'Watered wants to send you notifications')}</h2>
               <p className='notification-prompt-text' id='notification-prompt-description'>
-                Уведомления помогают не забыть о поливе: напомним в нужный момент и
-                предупредим, если растение пересохло.
+                {t(
+                  'Уведомления помогают не забыть о поливе: напомним в нужный момент и предупредим, если растение пересохло.',
+                  "Notifications help you remember to water: we'll remind you at the right time and warn you if a plant dries out."
+                )}
               </p>
               <div>
                 <div className='whetToWater'>
-                  <img src={dropletIcon} alt='когда полить' />
-                  <p>Напомним, когда пора полить</p>
+                  <img src={dropletIcon} alt={t('когда полить', 'when to water')} />
+                  <p>{t('Напомним, когда пора полить', "We'll remind you when it's time to water")}</p>
                 </div>
                 <div className='driedOut'>
-                  <img src={alertIcon} alt='предупреждение' />
-                  <p>Предупредим, если почва пересохнет</p>
+                  <img src={alertIcon} alt={t('предупреждение', 'warning')} />
+                  <p>{t('Предупредим, если почва пересохнет', "We'll warn you if the soil dries out")}</p>
                 </div>
               </div>
             </>
@@ -232,7 +245,7 @@ function NotificationPrompt({ onClose }) {
             disabled={loading}
             ref={secondaryButtonRef}
           >
-            {needsIOSInstall ? 'Понятно' : 'Не сейчас'}
+            {needsIOSInstall ? t('Понятно', 'Got it') : t('Не сейчас', 'Not now')}
           </button>
           {!needsIOSInstall && <div className='line'></div>}
           {!needsIOSInstall && (
@@ -244,7 +257,7 @@ function NotificationPrompt({ onClose }) {
               aria-busy={loading}
               ref={primaryButtonRef}
             >
-              {loading ? 'Подключение...' : 'Включить'}
+              {loading ? t('Подключение...', 'Connecting...') : t('Включить', 'Enable')}
             </button>
           )}
         </div>

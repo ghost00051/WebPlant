@@ -16,9 +16,12 @@ function bodyWith(events, extra = {}) {
     return { events, ...extra }
 }
 
-test('ALLOWED_EVENTS: allowlist F01 ровно из 10 событий', () => {
+test('ALLOWED_EVENTS: allowlist F01 для продуктовой воронки', () => {
     assert.deepEqual(ALLOWED_EVENTS, [
         'landing_view',
+        'guide_view',
+        'plant_selected',
+        'register_view',
         'register',
         'plant_created',
         'watering_marked',

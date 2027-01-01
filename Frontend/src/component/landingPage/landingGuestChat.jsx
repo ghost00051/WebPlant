@@ -5,10 +5,17 @@ import {
     GUEST_CHAT_SAVE_PROMPT_AFTER_ANSWERS,
     appendGuestChatMessage,
     countGuestChatAnswers,
+    guestChatStorageKey,
     readGuestChatHistory,
     saveGuestChatHistory
 } from '../../utils/guestChat.js'
 import { trackEvent } from '../../utils/productEvents.js'
+import {
+    GUEST_CHAT_GREETING as EN_GREETING,
+    GUEST_CHAT_SAVE_PROMPT_AFTER_ANSWERS as EN_SAVE_PROMPT_AFTER_ANSWERS,
+    GUEST_CHAT_SUGGESTIONS as EN_SUGGESTIONS,
+    MAX_QUESTION_LENGTH as EN_MAX_QUESTION_LENGTH
+} from './en/enGuestChatData.js'
 import './landingGuestChat.css'
 
 const MAX_QUESTION_LENGTH = 1000
@@ -21,8 +28,158 @@ const SUGGESTIONS = [
     'Сколько света нужно сансевиерии?'
 ]
 
-function describeChatError(error) {
+const CYRILLIC = /[А-Яа-яЁё]/
+
+const COPY = {
+    ru: {
+        lang: 'ru',
+        titleId: 'landingGuestChatTitle',
+        inputId: 'landing-guest-chat-input',
+        inputName: 'guest-chat-question',
+        greeting: GREETING,
+        suggestions: SUGGESTIONS,
+        maxQuestionLength: MAX_QUESTION_LENGTH,
+        savePromptAfterAnswers: GUEST_CHAT_SAVE_PROMPT_AFTER_ANSWERS,
+        eyebrow: 'Попробуйте до регистрации',
+        title: 'Спросите о своих растениях',
+        lead: 'Опишите, что происходит с растением, или спросите, как часто его поливать. ИИ-помощник «Лейки» ответит сразу — без аккаунта.',
+        facts: [
+            'Достаточно вопроса словами — фото не обязательно.',
+            'Гостю доступно до 40 вопросов в день.',
+            'После трёх ответов предложим сохранить переписку в аккаунте.'
+        ],
+        panelAria: 'Гостевой чат с ИИ-помощником «Лейки»',
+        assistantName: 'Алиса',
+        assistantRole: 'Помощник «Лейки» · онлайн',
+        counter: count => `Ответов: ${count}`,
+        counterEmpty: 'Без регистрации',
+        logAria: 'Переписка с Алисой',
+        typing: 'Алиса печатает…',
+        suggestionsAria: 'Примеры вопросов',
+        retry: 'Повторить вопрос',
+        registerLink: 'Создать аккаунт и сохранить вопросы',
+        inputLabel: 'Ваш вопрос о растении',
+        placeholder: 'Например: почему желтеют листья у фикуса?',
+        sending: 'Ждём ответ…',
+        send: 'Спросить',
+        saveStrong: 'Сохраните вопросы и продолжите.',
+        saveText: 'Переписка и рекомендации перенесутся в новый аккаунт — начинать заново не придётся.',
+        saveAction: 'Сохранить и продолжить',
+        policyBefore: 'Ответы ИИ — ориентир по уходу, а не диагноз. Регистрация бесплатная,',
+        policyLink: 'начать можно за минуту',
+        policyAfter: '.',
+        tooLong: 'Вопрос слишком длинный: до 1000 символов. Сократите его.'
+    },
+    en: {
+        lang: 'en',
+        titleId: 'enLandingGuestChatTitle',
+        inputId: 'en-landing-guest-chat-input',
+        inputName: 'en-guest-chat-question',
+        greeting: EN_GREETING,
+        suggestions: EN_SUGGESTIONS,
+        maxQuestionLength: EN_MAX_QUESTION_LENGTH,
+        savePromptAfterAnswers: EN_SAVE_PROMPT_AFTER_ANSWERS,
+        eyebrow: 'Try it before you sign up',
+        title: 'Ask about your plants',
+        lead: "Describe what is going on with a plant, or ask how often to water it. Try Watered's AI assistant right here — no account needed.",
+        facts: [
+            'Just ask in plain words — no photo required.',
+            'Guests get up to 40 questions a day in the app.',
+            'After three answers, we will offer to save your chat to an account.'
+        ],
+        panelAria: "Guest chat with Watered's AI assistant",
+        assistantName: 'Alice',
+        assistantRole: "Watered's assistant · online",
+        counter: count => `Answers: ${count}`,
+        counterEmpty: 'No sign-up needed',
+        logAria: 'Conversation with Alice',
+        typing: 'Alice is typing…',
+        suggestionsAria: 'Example questions',
+        retry: 'Try again',
+        registerLink: 'Create an account and save your questions',
+        inputLabel: 'Your plant question',
+        placeholder: 'For example: why are my ficus leaves turning yellow?',
+        sending: 'Waiting…',
+        send: 'Ask',
+        saveStrong: 'Save your questions and keep going.',
+        saveText: "Your chat and recommendations will carry over to your new account — you won't have to start over.",
+        saveAction: 'Save and continue',
+        policyBefore: 'AI answers are care guidance, not a diagnosis. The app interface is currently in Russian. Registration is free, and',
+        policyLink: 'you can get started in a minute',
+        policyAfter: '.',
+        tooLong: 'That question is a little long — please keep it under 1,000 characters.'
+    }
+}
+
+function englishServerMessage(error, fallback) {
+    const message = typeof error?.message === 'string' ? error.message.trim() : ''
+    return message && !CYRILLIC.test(message) ? message : fallback
+}
+
+function describeChatError(error, lang = 'ru') {
     const status = Number(error?.status) || 0
+
+    if (lang === 'en') {
+        if (error?.code === 'timeout') {
+            return {
+                kind: 'unavailable',
+                message:
+                    'Alice did not answer in time. Check your connection and try again — your question was not lost.'
+            }
+        }
+
+        if (error?.code === 'network') {
+            return {
+                kind: 'unavailable',
+                message:
+                    "We couldn't reach the server. Check your connection and try again — or create an account and we'll save your questions."
+            }
+        }
+
+        if (status === 401) {
+            return {
+                kind: 'auth',
+                message:
+                    'The guest chat could not be opened. Sign in or create an account — Alice can answer your questions there.'
+            }
+        }
+
+        if (status === 429) {
+            return {
+                kind: 'limit',
+                message: englishServerMessage(
+                    error,
+                    "You've reached today's guest question limit. Create an account to keep going."
+                )
+            }
+        }
+
+        if (status === 503) {
+            return {
+                kind: 'unavailable',
+                message: englishServerMessage(
+                    error,
+                    "Alice is temporarily unavailable. Try again a little later — or create an account and we'll keep your questions."
+                )
+            }
+        }
+
+        if (isApiError(error) && error.message) {
+            return {
+                kind: 'error',
+                message: englishServerMessage(
+                    error,
+                    'Something went wrong while getting an answer. Check your connection and try again.'
+                )
+            }
+        }
+
+        return {
+            kind: 'error',
+            message:
+                'Something went wrong while getting an answer. Check your connection and try again.'
+        }
+    }
 
     if (error?.code === 'timeout') {
         return {
@@ -81,9 +238,12 @@ function canRetryChatError(error) {
     return error?.kind === 'unavailable' || error?.kind === 'error'
 }
 
-function LandingGuestChat() {
+function LandingGuestChat({ lang = 'ru' }) {
+    const copy = COPY[lang] ?? COPY.ru
+    const storageKey = guestChatStorageKey(lang)
+
     const [messages, setMessages] = useState(() => [
-        { id: 'greeting', role: 'assistant', text: GREETING }
+        { id: 'greeting', role: 'assistant', text: copy.greeting }
     ])
     const [input, setInput] = useState('')
     const [isSending, setIsSending] = useState(false)
@@ -101,7 +261,7 @@ function LandingGuestChat() {
         if (hydratedRef.current) return
         hydratedRef.current = true
 
-        const stored = readGuestChatHistory()
+        const stored = readGuestChatHistory({ storageKey })
         if (!stored.messages.length) return
 
         storedRef.current = stored
@@ -115,7 +275,7 @@ function LandingGuestChat() {
             }))
         ])
         setAnswerCount(countGuestChatAnswers(stored))
-    }, [])
+    }, [storageKey])
 
     useEffect(() => {
         return () => {
@@ -141,6 +301,7 @@ function LandingGuestChat() {
             const answer = await sendGuestChatMessage({
                 message: question,
                 sessionId: sessionIdRef.current,
+                lang: copy.lang,
                 signal: controller.signal
             })
 
@@ -165,7 +326,7 @@ function LandingGuestChat() {
             })
             history.sessionId = sessionIdRef.current
             storedRef.current = history
-            saveGuestChatHistory(history)
+            saveGuestChatHistory(history, { storageKey })
             setAnswerCount(countGuestChatAnswers(history))
             setLastQuestion('')
             trackEvent('chat_message', { hasPhoto: false, isGuest: true })
@@ -173,7 +334,7 @@ function LandingGuestChat() {
             if (requestError?.name === 'AbortError' || requestError?.code === 'aborted') {
                 return
             }
-            setError(describeChatError(requestError))
+            setError(describeChatError(requestError, copy.lang))
         } finally {
             requestRef.current = null
             setIsSending(false)
@@ -184,10 +345,10 @@ function LandingGuestChat() {
         const question = (rawQuestion ?? input).trim()
         if (!question || isSending) return
 
-        if (question.length > MAX_QUESTION_LENGTH) {
+        if (question.length > copy.maxQuestionLength) {
             setError({
                 kind: 'validation',
-                message: 'Вопрос слишком длинный: до 1000 символов. Сократите его.'
+                message: copy.tooLong
             })
             return
         }
@@ -212,39 +373,38 @@ function LandingGuestChat() {
     }
 
     const showSuggestions = messages.length === 1 && !isSending
-    const showSaveCta = answerCount >= GUEST_CHAT_SAVE_PROMPT_AFTER_ANSWERS
+    const showSaveCta = answerCount >= copy.savePromptAfterAnswers
 
     return (
-        <section className='landingGuestChat' aria-labelledby='landingGuestChatTitle'>
+        <section className='landingGuestChat' aria-labelledby={copy.titleId}>
             <div className='landingGuestChatIntro'>
-                <p className='landingEyebrow'>Попробуйте до регистрации</p>
-                <h2 id='landingGuestChatTitle'>Спросите о своих растениях</h2>
-                <p className='landingGuestChatLead'>
-                    Опишите, что происходит с растением, или спросите, как часто его
-                    поливать. ИИ-помощник «Лейки» ответит сразу — без аккаунта.
-                </p>
+                <p className='landingEyebrow'>{copy.eyebrow}</p>
+                <h2 id={copy.titleId}>{copy.title}</h2>
+                <p className='landingGuestChatLead'>{copy.lead}</p>
                 <ul className='landingGuestChatFacts'>
-                    <li>Достаточно вопроса словами — фото не обязательно.</li>
-                    <li>Гостю доступно до 40 вопросов в день.</li>
-                    <li>После трёх ответов предложим сохранить переписку в аккаунте.</li>
+                    {copy.facts.map(fact => (
+                        <li key={fact}>{fact}</li>
+                    ))}
                 </ul>
             </div>
 
             <div
                 className='landingChatPanel'
                 role='group'
-                aria-label='Гостевой чат с ИИ-помощником «Лейки»'
+                aria-label={copy.panelAria}
             >
                 <div className='landingChatHeader'>
                     <span className='landingChatAvatar' aria-hidden='true'>
                         ✦
                     </span>
                     <span className='landingChatHeaderText'>
-                        <strong>Алиса</strong>
-                        <small>Помощник «Лейки» · онлайн</small>
+                        <strong>{copy.assistantName}</strong>
+                        <small>{copy.assistantRole}</small>
                     </span>
                     <span className='landingChatCounter'>
-                        {answerCount > 0 ? `Ответов: ${answerCount}` : 'Без регистрации'}
+                        {answerCount > 0
+                            ? copy.counter(answerCount)
+                            : copy.counterEmpty}
                     </span>
                 </div>
 
@@ -254,7 +414,7 @@ function LandingGuestChat() {
                     aria-live='polite'
                     aria-relevant='additions'
                     aria-busy={isSending}
-                    aria-label='Переписка с Алисой'
+                    aria-label={copy.logAria}
                     ref={logRef}
                 >
                     {messages.map(message => (
@@ -267,7 +427,7 @@ function LandingGuestChat() {
                     ))}
                     {isSending && (
                         <p className='landingChatMessage landingChatMessage-assistant landingChatTyping'>
-                            <span aria-hidden='true'>Алиса печатает…</span>
+                            <span aria-hidden='true'>{copy.typing}</span>
                             <span className='landingChatDots' aria-hidden='true'>
                                 <i />
                                 <i />
@@ -281,9 +441,9 @@ function LandingGuestChat() {
                     <div
                         className='landingChatSuggestions'
                         role='group'
-                        aria-label='Примеры вопросов'
+                        aria-label={copy.suggestionsAria}
                     >
-                        {SUGGESTIONS.map(suggestion => (
+                        {copy.suggestions.map(suggestion => (
                             <button
                                 key={suggestion}
                                 type='button'
@@ -307,29 +467,29 @@ function LandingGuestChat() {
                                     onClick={retryLastQuestion}
                                     disabled={isSending}
                                 >
-                                    Повторить вопрос
+                                    {copy.retry}
                                 </button>
                             )}
                             <Link className='landingChatRegisterLink' to='/register'>
-                                Создать аккаунт и сохранить вопросы
+                                {copy.registerLink}
                             </Link>
                         </div>
                     </div>
                 )}
 
                 <form className='landingChatForm' onSubmit={handleSubmit}>
-                    <label className='landingChatInputLabel' htmlFor='landing-guest-chat-input'>
-                        Ваш вопрос о растении
+                    <label className='landingChatInputLabel' htmlFor={copy.inputId}>
+                        {copy.inputLabel}
                     </label>
                     <div className='landingChatFormRow'>
                         <input
-                            id='landing-guest-chat-input'
+                            id={copy.inputId}
                             className='landingChatInput'
                             type='text'
-                            name='guest-chat-question'
-                            placeholder='Например: почему желтеют листья у фикуса?'
+                            name={copy.inputName}
+                            placeholder={copy.placeholder}
                             autoComplete='off'
-                            maxLength={MAX_QUESTION_LENGTH}
+                            maxLength={copy.maxQuestionLength}
                             value={input}
                             disabled={isSending}
                             onChange={event => setInput(event.target.value)}
@@ -339,7 +499,7 @@ function LandingGuestChat() {
                             className='landingChatSend'
                             disabled={isSending || !input.trim()}
                         >
-                            {isSending ? 'Ждём ответ…' : 'Спросить'}
+                            {isSending ? copy.sending : copy.send}
                         </button>
                     </div>
                 </form>
@@ -347,19 +507,18 @@ function LandingGuestChat() {
                 {showSaveCta && (
                     <div className='landingChatSave'>
                         <p>
-                            <strong>Сохраните вопросы и продолжите.</strong> Переписка и
-                            рекомендации перенесутся в новый аккаунт — начинать заново не
-                            придётся.
+                            <strong>{copy.saveStrong}</strong> {copy.saveText}
                         </p>
                         <Link className='landingChatSaveAction' to='/register'>
-                            Сохранить и продолжить
+                            {copy.saveAction}
                         </Link>
                     </div>
                 )}
 
                 <p className='landingChatPolicy'>
-                    Ответы ИИ — ориентир по уходу, а не диагноз. Регистрация бесплатная,{' '}
-                    <Link to='/register'>начать можно за минуту</Link>.
+                    {copy.policyBefore}{' '}
+                    <Link to='/register'>{copy.policyLink}</Link>
+                    {copy.policyAfter}
                 </p>
             </div>
         </section>

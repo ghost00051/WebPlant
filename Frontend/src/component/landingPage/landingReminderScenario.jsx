@@ -22,11 +22,11 @@ function LandingReminderScenario({ dueLeft }) {
                 <span className='landingReminderIcon' aria-hidden='true'>
                     ☀
                 </span>
-                <p className='landingReminderTitle'>Сегодня полить нечего</p>
+                <p className='landingReminderTitle'>{remaining ? 'Полив на сегодня' : 'Все растения политы'}</p>
             </div>
             <p className='landingReminderText' aria-live='polite'>
                 {remaining > 0
-                    ? `В демо-саде ещё ждут полива: ${remaining} ${pluralizePlants(remaining)}. Отметьте полив справа — и день опустеет: «Лейка» сразу пересчитает следующий.`
+                    ? `В демо-саде ещё ждут полива: ${remaining} ${pluralizePlants(remaining)}. Нажмите «Полить» в демо-саде, чтобы увидеть следующий полив.`
                     : 'Все растения в демо политы. В приложении «Лейка» в такой день покажет, когда следующий полив, и напомнит заранее.'}
             </p>
             {remindersOn ? (

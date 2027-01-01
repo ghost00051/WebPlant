@@ -1,4 +1,5 @@
 import { Component } from 'react'
+import { t } from '../../i18n/ui.js'
 
 function buildErrorDetail(error, errorInfo) {
     const isError = error instanceof Error
@@ -64,10 +65,10 @@ class ErrorBoundary extends Component {
                         textAlign: 'center'
                     }}
                 >
-                    <h1>Что-то пошло не так</h1>
-                    <p>Произошла непредвиденная ошибка. Перезагрузите страницу, чтобы продолжить.</p>
+                    <h1>{t('Что-то пошло не так', 'Something went wrong')}</h1>
+                    <p>{t('Произошла непредвиденная ошибка. Перезагрузите страницу, чтобы продолжить.', 'An unexpected error occurred. Reload the page to continue.')}</p>
                     <button type='button' onClick={this.handleReload}>
-                        Перезагрузить страницу
+                        {t('Перезагрузить страницу', 'Reload page')}
                     </button>
                 </div>
             )

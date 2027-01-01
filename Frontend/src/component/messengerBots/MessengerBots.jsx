@@ -7,6 +7,7 @@ import {
   updateMessengerPreferences
 } from '../../utils/api.js'
 import { monthGenitive } from '../../utils/date.js'
+import { t, getUiLang } from '../../i18n/ui.js'
 import telegramIcon from '../../assets/messenger-telegram.svg'
 import maxIcon from '../../assets/messenger-max.svg'
 import './messengerBots.css'
@@ -22,10 +23,14 @@ const CHANNEL_ICONS = {
 }
 
 const CHANNEL_HINTS = {
-  telegram:
-    'Напоминания о поливе, советы по уходу и итоги недели будут приходить в чат с ботом «Лейка».',
-  max:
-    'Напоминания о поливе, советы по уходу и итоги недели будут приходить в чат с ботом «Лейка» в MAX.'
+  telegram: {
+    ru: 'Напоминания о поливе, советы по уходу и итоги недели будут приходить в чат с ботом «Лейка».',
+    en: 'Watering reminders, care tips, and weekly summaries will arrive in the chat with the Watered bot.'
+  },
+  max: {
+    ru: 'Напоминания о поливе, советы по уходу и итоги недели будут приходить в чат с ботом «Лейка» в MAX.',
+    en: 'Watering reminders, care tips, and weekly summaries will arrive in the chat with the Watered bot in MAX.'
+  }
 }
 
 const CHANNEL_TITLES = {
@@ -34,7 +39,12 @@ const CHANNEL_TITLES = {
 }
 
 function channelTitle (channel) {
-  return channel?.title || CHANNEL_TITLES[channel?.channel] || 'Мессенджер'
+  return channel?.title || CHANNEL_TITLES[channel?.channel] || t('Мессенджер', 'Messenger')
+}
+
+function channelHint (channel) {
+  const hint = CHANNEL_HINTS[channel]
+  return hint ? t(hint.ru, hint.en) : ''
 }
 
 function formatUsername (value) {
@@ -47,6 +57,9 @@ function formatDate (value) {
   if (!value) return ''
   const date = new Date(value)
   if (!Number.isFinite(date.getTime())) return ''
+  if (getUiLang() === 'en') {
+    return new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long' }).format(date)
+  }
   return `${date.getDate()} ${monthGenitive(date)}`
 }
 
@@ -54,36 +67,64 @@ function formatClock (value) {
   if (!value) return ''
   const date = new Date(value)
   if (!Number.isFinite(date.getTime())) return ''
-  return new Intl.DateTimeFormat('ru-RU', {
+  return new Intl.DateTimeFormat(getUiLang() === 'en' ? 'en-US' : 'ru-RU', {
     hour: '2-digit',
     minute: '2-digit'
   }).format(date)
 }
 
+function minuteWord (count) {
+  if (getUiLang() === 'en') return count === 1 ? 'minute' : 'minutes'
+  return 'минут'
+}
+
 function expiresLabel (linkCode, ttlMinutes) {
   const clock = formatClock(linkCode?.expiresAt)
-  if (clock) return `Код действует до ${clock}. Если не успели — получите новый.`
+  if (clock) {
+    return t(
+      `Код действует до ${clock}. Если не успели — получите новый.`,
+      `The code is valid until ${clock}. If it expires, get a new one.`
+    )
+  }
   const minutes = Math.max(1, Math.round(Number(ttlMinutes) || 15))
-  return `Код действует ${minutes} минут. Если не успели — получите новый.`
+  return t(
+    `Код действует ${minutes} минут. Если не успели — получите новый.`,
+    `The code is valid for ${minutes} ${minuteWord(minutes)}. If it expires, get a new one.`
+  )
 }
 
 function describeLoadError (error) {
   if (error?.status === 401) {
-    return 'Нужно снова войти в аккаунт, чтобы настроить мессенджеры.'
+    return t(
+      'Нужно снова войти в аккаунт, чтобы настроить мессенджеры.',
+      'Please sign in again to set up messengers.'
+    )
   }
   if (error?.code === 'network' || error?.code === 'timeout') {
-    return 'Не удалось связаться с сервером. Проверьте подключение и попробуйте ещё раз.'
+    return t(
+      'Не удалось связаться с сервером. Проверьте подключение и попробуйте ещё раз.',
+      'Could not reach the server. Check your connection and try again.'
+    )
   }
   if (isApiUnavailable(error)) {
-    return 'Подключение мессенджеров пока недоступно: сервер ещё не обновился. Напоминания продолжат приходить в приложение.'
+    return t(
+      'Подключение мессенджеров пока недоступно: сервер ещё не обновился. Напоминания продолжат приходить в приложение.',
+      'Messenger connections are not available yet: the server has not been updated. Reminders will continue to arrive in the app.'
+    )
   }
-  return error?.message || 'Не удалось загрузить настройки мессенджеров. Попробуйте ещё раз.'
+  return error?.message || t(
+    'Не удалось загрузить настройки мессенджеров. Попробуйте ещё раз.',
+    'Could not load messenger settings. Please try again.'
+  )
 }
 
 function describeActionError (error, fallback) {
-  if (error?.status === 401) return 'Нужно снова войти в аккаунт.'
+  if (error?.status === 401) return t('Нужно снова войти в аккаунт.', 'Please sign in again.')
   if (error?.status === 429) {
-    return 'Слишком много попыток. Подождите немного и попробуйте ещё раз.'
+    return t(
+      'Слишком много попыток. Подождите немного и попробуйте ещё раз.',
+      'Too many attempts. Please wait a moment and try again.'
+    )
   }
   return error?.message || fallback
 }
@@ -191,7 +232,10 @@ function MessengerBots ({ headingLevel = 'h2' }) {
             delete next[channel]
             return next
           })
-          finish(`${channelTitle(target)} подключён. Напоминания будут приходить сюда.`)
+          finish(t(
+            `${channelTitle(target)} подключён. Напоминания будут приходить сюда.`,
+            `${channelTitle(target)} connected. Reminders will arrive here.`
+          ))
           return
         }
       } catch (error) {
@@ -200,7 +244,10 @@ function MessengerBots ({ headingLevel = 'h2' }) {
 
       if (Date.now() - startedAt >= CHECK_TIMEOUT_MS) {
         finish(
-          'Пока не видим подключения. Отправьте боту код из сообщения выше и нажмите «Проверить подключение» ещё раз.'
+          t(
+            'Пока не видим подключения. Отправьте боту код из сообщения выше и нажмите «Проверить подключение» ещё раз.',
+            'We do not see a connection yet. Send the code from the message above to the bot and click “Check connection” again.'
+          )
         )
       }
     }
@@ -234,7 +281,10 @@ function MessengerBots ({ headingLevel = 'h2' }) {
       setLinkCodes(current => ({ ...current, [channel.channel]: linkCode }))
       showChannelStatus(
         channel.channel,
-        'Код готов. Откройте бота по ссылке или отправьте ему код — и нажмите «Проверить подключение».'
+        t(
+          'Код готов. Откройте бота по ссылке или отправьте ему код — и нажмите «Проверить подключение».',
+          'The code is ready. Open the bot via the link or send it the code — then click “Check connection”.'
+        )
       )
     } catch (error) {
       console.warn('Не удалось получить код подключения:', error)
@@ -242,7 +292,7 @@ function MessengerBots ({ headingLevel = 'h2' }) {
         channel.channel,
         describeActionError(
           error,
-          'Не удалось получить код подключения. Попробуйте ещё раз.'
+          t('Не удалось получить код подключения. Попробуйте ещё раз.', 'Could not get a connection code. Please try again.')
         )
       )
     } finally {
@@ -261,7 +311,7 @@ function MessengerBots ({ headingLevel = 'h2' }) {
 
     try {
       if (!navigator.clipboard?.writeText) {
-        throw new Error('Clipboard API недоступен')
+        throw new Error(t('Clipboard API недоступен', 'Clipboard API is unavailable'))
       }
       await navigator.clipboard.writeText(code)
       setCopiedChannel(channel)
@@ -273,7 +323,7 @@ function MessengerBots ({ headingLevel = 'h2' }) {
       console.warn('Не удалось скопировать код подключения:', error)
       showChannelError(
         channel,
-        'Не удалось скопировать код. Выделите его и скопируйте вручную.'
+        t('Не удалось скопировать код. Выделите его и скопируйте вручную.', 'Could not copy the code. Select it and copy it manually.')
       )
     }
   }
@@ -308,14 +358,20 @@ function MessengerBots ({ headingLevel = 'h2' }) {
       })
       showChannelStatus(
         channel.channel,
-        `${channelTitle(channel)} отвязан. Подключить снова можно в любой момент.`
+        t(
+          `${channelTitle(channel)} отвязан. Подключить снова можно в любой момент.`,
+          `${channelTitle(channel)} disconnected. You can reconnect it at any time.`
+        )
       )
       void refreshChannels().catch(() => {})
     } catch (error) {
       console.warn('Не удалось отвязать мессенджер:', error)
       showChannelError(
         channel.channel,
-        describeActionError(error, 'Не удалось отвязать мессенджер. Попробуйте ещё раз.')
+        describeActionError(
+          error,
+          t('Не удалось отвязать мессенджер. Попробуйте ещё раз.', 'Could not disconnect the messenger. Please try again.')
+        )
       )
     } finally {
       setBusy('')
@@ -340,14 +396,20 @@ function MessengerBots ({ headingLevel = 'h2' }) {
       showChannelStatus(
         channel.channel,
         result.notificationsEnabled
-          ? 'Напоминания снова будут приходить сюда.'
-          : 'Напоминания в этот мессенджер приостановлены. Подключение сохранится.'
+          ? t('Напоминания снова будут приходить сюда.', 'Reminders will arrive here again.')
+          : t(
+            'Напоминания в этот мессенджер приостановлены. Подключение сохранится.',
+            'Reminders to this messenger are paused. The connection will be kept.'
+          )
       )
     } catch (error) {
       console.warn('Не удалось изменить настройку напоминаний:', error)
       showChannelError(
         channel.channel,
-        describeActionError(error, 'Не удалось сохранить настройку. Попробуйте ещё раз.')
+        describeActionError(
+          error,
+          t('Не удалось сохранить настройку. Попробуйте ещё раз.', 'Could not save the setting. Please try again.')
+        )
       )
     } finally {
       setBusy('')
@@ -368,9 +430,9 @@ function MessengerBots ({ headingLevel = 'h2' }) {
     const error = channelErrors[channel.channel]
     const status = channelStatuses[channel.channel]
 
-    let stateLabel = 'Не подключён'
-    if (!channel.configured) stateLabel = 'Канал пока недоступен'
-    else if (channel.linked) stateLabel = 'Подключён'
+    let stateLabel = t('Не подключён', 'Not connected')
+    if (!channel.configured) stateLabel = t('Канал пока недоступен', 'Channel is not available yet')
+    else if (channel.linked) stateLabel = t('Подключён', 'Connected')
 
     return (
       <article
@@ -398,27 +460,32 @@ function MessengerBots ({ headingLevel = 'h2' }) {
             </p>
           </div>
           {channel.linked && !channel.notificationsEnabled && (
-            <span className='messengerBadge'>Напоминания выключены</span>
+            <span className='messengerBadge'>{t('Напоминания выключены', 'Reminders off')}</span>
           )}
         </header>
 
         {!channel.configured ? (
           <p className='messengerCardText'>
-            Подключение {name} пока не настроено на сервере. Как только канал
-            станет доступен, здесь появится кнопка подключения.
+            {t(
+              `Подключение ${name} пока не настроено на сервере. Как только канал станет доступен, здесь появится кнопка подключения.`,
+              `Connecting ${name} is not configured on the server yet. As soon as the channel becomes available, a connect button will appear here.`
+            )}
           </p>
         ) : channel.linked ? (
           <>
             <p className='messengerCardText'>
-              {CHANNEL_HINTS[channel.channel]}
-              {linkedDate ? ` Подключён ${linkedDate}.` : ''}
+              {channelHint(channel.channel)}
+              {linkedDate ? t(` Подключён ${linkedDate}.`, ` Connected ${linkedDate}.`) : ''}
             </p>
 
             <div className='messengerToggleRow'>
               <div className='messengerToggleText'>
-                <p className='messengerToggleTitle'>Присылать напоминания сюда</p>
+                <p className='messengerToggleTitle'>{t('Присылать напоминания сюда', 'Send reminders here')}</p>
                 <p className='messengerToggleHint'>
-                  Полив, советы и итоги недели — в {name}
+                  {t(
+                    `Полив, советы и итоги недели — в ${name}`,
+                    `Watering, tips, and weekly summaries — in ${name}`
+                  )}
                 </p>
               </div>
               <label className='messengerSwitch'>
@@ -426,7 +493,7 @@ function MessengerBots ({ headingLevel = 'h2' }) {
                   type='checkbox'
                   checked={channel.notificationsEnabled}
                   disabled={isBusy}
-                  aria-label={`Присылать напоминания в ${name}`}
+                  aria-label={t(`Присылать напоминания в ${name}`, `Send reminders to ${name}`)}
                   aria-busy={isSaving}
                   onChange={event =>
                     handleNotificationsToggle(channel, event.target.checked)
@@ -438,8 +505,10 @@ function MessengerBots ({ headingLevel = 'h2' }) {
 
             {channel.lastError && (
               <p className='messengerCardText messengerCardText--warning'>
-                Последнее сообщение не доставлено. Проверьте, что бот не
-                заблокирован в {name}.
+                {t(
+                  `Последнее сообщение не доставлено. Проверьте, что бот не заблокирован в ${name}.`,
+                  `The last message was not delivered. Check that the bot is not blocked in ${name}.`
+                )}
               </p>
             )}
 
@@ -450,8 +519,10 @@ function MessengerBots ({ headingLevel = 'h2' }) {
                 aria-labelledby={`messengerConfirmText-${channel.channel}`}
               >
                 <p id={`messengerConfirmText-${channel.channel}`}>
-                  Отвязать {name}? Напоминания сюда больше не придут, но
-                  подключить его можно снова.
+                  {t(
+                    `Отвязать ${name}? Напоминания сюда больше не придут, но подключить его можно снова.`,
+                    `Disconnect ${name}? Reminders will no longer arrive here, but you can connect it again.`
+                  )}
                 </p>
                 <div className='messengerActions'>
                   <button
@@ -460,7 +531,7 @@ function MessengerBots ({ headingLevel = 'h2' }) {
                     onClick={() => handleUnlink(channel)}
                     disabled={isBusy}
                   >
-                    {isUnlinking ? 'Отвязываем…' : 'Да, отвязать'}
+                    {isUnlinking ? t('Отвязываем…', 'Disconnecting…') : t('Да, отвязать', 'Yes, disconnect')}
                   </button>
                   <button
                     type='button'
@@ -468,7 +539,7 @@ function MessengerBots ({ headingLevel = 'h2' }) {
                     onClick={() => setConfirmUnlink('')}
                     disabled={isBusy}
                   >
-                    Отмена
+                    {t('Отмена', 'Cancel')}
                   </button>
                 </div>
               </div>
@@ -480,7 +551,7 @@ function MessengerBots ({ headingLevel = 'h2' }) {
                   onClick={() => setConfirmUnlink(channel.channel)}
                   disabled={isBusy || isPolling}
                 >
-                  Отвязать
+                  {t('Отвязать', 'Disconnect')}
                 </button>
               </div>
             )}
@@ -488,12 +559,14 @@ function MessengerBots ({ headingLevel = 'h2' }) {
         ) : linkCode ? (
           <>
             <p className='messengerCardText'>
-              Откройте бота по кнопке ниже — привязка произойдёт автоматически.
-              Если бот не открылся, отправьте ему код сообщением.
+              {t(
+                'Откройте бота по кнопке ниже — привязка произойдёт автоматически. Если бот не открылся, отправьте ему код сообщением.',
+                'Open the bot with the button below — linking will happen automatically. If the bot did not open, send it the code as a message.'
+              )}
             </p>
 
-            <p className='messengerCodeLabel'>Код подключения</p>
-            <p className='messengerCode' aria-label={`Код подключения ${linkCode.code}`}>
+            <p className='messengerCodeLabel'>{t('Код подключения', 'Connection code')}</p>
+            <p className='messengerCode' aria-label={t(`Код подключения ${linkCode.code}`, `Connection code ${linkCode.code}`)}>
               {linkCode.code}
             </p>
             <p className='messengerCardText messengerCardText--muted'>
@@ -507,14 +580,16 @@ function MessengerBots ({ headingLevel = 'h2' }) {
                 target='_blank'
                 rel='noopener noreferrer'
               >
-                Открыть {name}
+                {t(`Открыть ${name}`, `Open ${name}`)}
               </a>
               <button
                 type='button'
                 className='messengerButton messengerButton--secondary'
                 onClick={() => handleCopyCode(channel.channel, linkCode.code)}
               >
-                {copiedChannel === channel.channel ? 'Скопировано' : 'Скопировать код'}
+                {copiedChannel === channel.channel
+                  ? t('Скопировано', 'Copied')
+                  : t('Скопировать код', 'Copy code')}
               </button>
             </div>
 
@@ -526,7 +601,9 @@ function MessengerBots ({ headingLevel = 'h2' }) {
                 disabled={isBusy || isPolling}
                 aria-busy={isPolling}
               >
-                {isPolling ? 'Проверяем подключение…' : 'Проверить подключение'}
+                {isPolling
+                  ? t('Проверяем подключение…', 'Checking connection…')
+                  : t('Проверить подключение', 'Check connection')}
               </button>
               <button
                 type='button'
@@ -534,13 +611,13 @@ function MessengerBots ({ headingLevel = 'h2' }) {
                 onClick={() => handleConnect(channel)}
                 disabled={isBusy || isPolling}
               >
-                {isLinking ? 'Получаем код…' : 'Новый код'}
+                {isLinking ? t('Получаем код…', 'Getting code…') : t('Новый код', 'New code')}
               </button>
             </div>
           </>
         ) : (
           <>
-            <p className='messengerCardText'>{CHANNEL_HINTS[channel.channel]}</p>
+            <p className='messengerCardText'>{channelHint(channel.channel)}</p>
             <div className='messengerActions'>
               <button
                 type='button'
@@ -549,7 +626,7 @@ function MessengerBots ({ headingLevel = 'h2' }) {
                 disabled={isBusy || isPolling}
                 aria-busy={isLinking}
               >
-                {isLinking ? 'Получаем код…' : 'Подключить'}
+                {isLinking ? t('Получаем код…', 'Getting code…') : t('Подключить', 'Connect')}
               </button>
             </div>
           </>
@@ -557,8 +634,10 @@ function MessengerBots ({ headingLevel = 'h2' }) {
 
         {isPolling && (
           <p className='messengerCardMessage' role='status'>
-            Ждём, пока бот получит код. Проверяем каждые несколько секунд, это
-            может занять до двух минут.
+            {t(
+              'Ждём, пока бот получит код. Проверяем каждые несколько секунд, это может занять до двух минут.',
+              'Waiting for the bot to receive the code. We check every few seconds; this can take up to two minutes.'
+            )}
           </p>
         )}
         {status && !isPolling && (
@@ -581,16 +660,17 @@ function MessengerBots ({ headingLevel = 'h2' }) {
       aria-labelledby='messengerBotsTitle'
       aria-busy={loading}
     >
-      <HeadingTag id='messengerBotsTitle'>Мессенджеры</HeadingTag>
+      <HeadingTag id='messengerBotsTitle'>{t('Мессенджеры', 'Messengers')}</HeadingTag>
       <p className='messengerBotsIntro'>
-        Напоминания о поливе и итоги недели могут приходить в Telegram или MAX —
-        даже если уведомления в браузере выключены. Подключение займёт меньше
-        минуты.
+        {t(
+          'Напоминания о поливе и итоги недели могут приходить в Telegram или MAX — даже если уведомления в браузере выключены. Подключение займёт меньше минуты.',
+          'Watering reminders and weekly summaries can arrive in Telegram or MAX — even if browser notifications are off. Connecting takes less than a minute.'
+        )}
       </p>
 
       {loading ? (
         <p className='messengerBotsStatus' role='status'>
-          Проверяем подключение мессенджеров…
+          {t('Проверяем подключение мессенджеров…', 'Checking messenger connections…')}
         </p>
       ) : loadError ? (
         <div className='messengerBotsNotice'>
@@ -600,7 +680,7 @@ function MessengerBots ({ headingLevel = 'h2' }) {
             className='messengerButton messengerButton--secondary'
             onClick={handleReload}
           >
-            Проверить снова
+            {t('Проверить снова', 'Check again')}
           </button>
         </div>
       ) : (
@@ -609,8 +689,10 @@ function MessengerBots ({ headingLevel = 'h2' }) {
             {channels.map(renderChannelCard)}
           </div>
           <p className='messengerBotsHint'>
-            Код подключения одноразовый и действует недолго. Отвязать мессенджер
-            можно в любой момент — напоминания останутся в приложении.
+            {t(
+              'Код подключения одноразовый и действует недолго. Отвязать мессенджер можно в любой момент — напоминания останутся в приложении.',
+              'The connection code is one-time and short-lived. You can disconnect a messenger at any time — reminders will remain in the app.'
+            )}
           </p>
         </>
       )}
